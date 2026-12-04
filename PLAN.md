@@ -189,5 +189,18 @@ Reading so far: a small negative gap that is not significant against UWS/UES, wi
 - [x] Cleaning log: `reports/cleaning_log.json`
 - [x] Model comparison table and SHAP plot (`reports/model_results.json`, `reports/figures/shap_summary.png`)
 - [x] Event-study chart and diff-in-diff table (`reports/figures/event_study.png`, `reports/policy_results.json`)
-- [ ] Report (methods, results, limitations)
+- [x] Report rewrite around five business questions (models frozen): `reports/drafts/ALY6630_Five_Questions_Draft.docx` (+ `.md`); validation in `src/validate_report.py` → `reports/validation_results.json`
 - [ ] Slides
+
+### Five-question report structure (instructor rewrite)
+Each section answers the same sentence—zone prices vs outside after 2025-01-05—with a fixed four-beat reading (check → figure → finding → implication). Existing cleaning, event-study, and diagnostic results are reused; only named validations are new; models stay frozen.
+
+| Section | Uses | New validation |
+|---|---|---|
+| 1. Which sales can be compared? | Cleaning log; price skew / $250m max | Year-built < 1800 or > sale year; numeric validity table; open $250m deed; price thresholds 0 / 1k / 10k / 100k |
+| 2. Without area, what explains price? | 99.8% area missing; age U-shape; correlations | Missingness by type × group; tenure × age × neighborhood × era medians; state PLUTO fields are building-level |
+| 3. Pre-toll comparability? | Sale mix; condo/co-op gaps; event study; placebos; CIs | Place figures in section; season; CPI prices; mortgage rates; 2020 vs 2021–24; parallel trends as **warning** |
+| 4. Wrong side of the zone? | 2,155 buffer sales; boundary map | Polygon-only vs buffer; profile the 2,155; donuts + 59–60 St in-section |
+| 5. Repeat sales? | −3.7% (p = .11); ~20% co-ops lack unit #; 2021 nearly all missing | Whether missing-unit co-ops are cheaper or group-concentrated |
+
+311 is one supporting paragraph. Closing keeps baseline −4.3% (−8.7% to +0.4%) as an association and lists identification weakenings. Build with `python3 -m src.validate_report` then `python3 -m src.build_report`.

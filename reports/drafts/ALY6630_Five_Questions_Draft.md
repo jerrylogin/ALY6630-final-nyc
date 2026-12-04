@@ -1,0 +1,199 @@
+# Congestion Pricing and Manhattan Sale Prices: Five Questions
+
+Draft rewrite for team review. Models remain frozen. New work is limited to the named validation checks.
+
+New York’s congestion pricing program began on **January 5, 2025**, covering Manhattan local streets south of and including 60th Street (Metropolitan Transportation Authority [MTA], n.d.-a). This report asks one question in five ways: **did residential sale prices inside the toll zone change, relative to nearby areas outside it, after tolling began?** Each section follows a fixed reading order: what is being checked, the figure for that check, what the figure shows, and what that implies for reading a toll effect. 311 evidence is one supporting paragraph, not its own section. Price models are not re-estimated.
+
+---
+
+## 1. Which sales can be compared?
+
+**What we are checking.** Before any toll comparison, the sample must be market apartment sales with usable prices and building fields. Cleaning decisions are reported only as row counts. Impossible values are flagged with a fixed rule: year built before 1800 or after the sale year is missing (and filled from MapPLUTO only when that year is reasonable). The same validity pass covers area, floors, units, lot area, coordinates, and price. The $250 million sale is opened as a possible package. Price screens are judged by whether the zone–comparison median gap moves materially across thresholds of $0, $1,000, $10,000, and $100,000.
+
+**Figure (here).** Sale-price distributions under successive screens, plus the cleaning and validity tables.
+
+![Price distributions](../figures/validation/01_price_distributions.png)
+
+*Figure 1. Sale-price distributions: residential sales before the price screen; after dropping package rows and sales at or above $250 million; then after the $10,000 screen. Display is capped at $10 million; medians use the uncapped sample.*
+
+![Original price distribution from EDA](../figures/eda/03_price_distribution.png)
+
+*Figure 2. Original and log sale-price distributions in the cleaned sample (EDA). Median price is about $1.08 million; the right tail reaches $250 million.*
+
+**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). One year-built value equals 190 (118 West 13th Street, sold 2025-07-30); MapPLUTO has no usable replacement, so the field should be missing and building age should not be 1,835 years. Building-unit and lot-area fields show 419 and 153 nonpositive values; coordinates and sale prices show none under the stated rules. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package (`n_in_deal = 1`). Later unit sales at that address are separate deeds. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only 0.015 (not material under the pre-fixed rule).
+
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers and the impossible year built should be treated as measurement flags, not as evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later −4.3% associations are not an artifact of picking $10,000 alone.
+
+### Table 1. Cleaning decisions (rows only)
+
+| Stage | Records retained | Removed |
+|---|---:|---:|
+| Raw extraction | 151,996 | — |
+| keep_market_sales | 119,505 | 32,491 |
+| keep_residential | 103,025 | 16,480 |
+| collapse_package_deals | 99,708 | 3,317 |
+| flag_low_prices | 99,708 | 0 |
+| parse_units | 99,708 | 0 |
+| attach_pluto | 99,708 | 0 |
+
+### Table 2. Validity flags (frozen clean table unchanged)
+
+| Field | Rule | Flagged | Fillable from MapPLUTO |
+|---|---|---:|---:|
+| year_built | < 1800 or > sale year | 1 | 0 |
+| gross_square_feet | < 0 | 0 | 0 |
+| building_floors | <= 0 | 0 | 0 |
+| building_units | <= 0 | 419 | 0 |
+| lot_area | <= 0 | 153 | 0 |
+| latitude | outside NYC box | 0 | 0 |
+| longitude | outside NYC box | 0 | 0 |
+| sale_price | <= 0 | 0 | 0 |
+
+### Table 3. Price-threshold sensitivity (zone vs comparison)
+
+| Minimum price | N | Median | Log median gap (zone − comparison) |
+|---|---:|---:|---:|
+| $0 | 79,509 | $1.18 million | 0.020 |
+| $1,000 | 78,905 | $1.20 million | 0.020 |
+| $10,000 | 78,870 | $1.20 million | 0.017 |
+| $100,000 | 78,460 | $1.20 million | 0.004 |
+
+---
+
+## 2. Without square footage, what still explains price?
+
+**What we are checking.** Usable unit area is almost entirely absent. The correlation matrix is retained as a descriptive map, not as a multivariate model. Prices are read as grouped medians: condominiums and cooperatives separately, then by building age, neighborhood, and construction era. MapPLUTO floors, residential units, and lot area are whole-building fields; they do not measure the size of the apartment sold.
+
+**Figure (here).**
+
+![Area missingness](../figures/eda/02_sqft_missing_by_year.png)
+
+*Figure 3. Square-footage unavailability by year and ownership type (EDA). Area is unusable when null or zero; overall share is 99.8%.*
+
+![Area missing by group](../figures/validation/02_area_missing_by_group.png)
+
+*Figure 4. Area missingness by study group and ownership type.*
+
+![Price by tenure and age](../figures/validation/02_price_by_tenure_age.png)
+
+*Figure 5. Median price by ownership type and building age (zone and comparison sales).*
+
+![Correlations](../figures/eda/04_correlations.png)
+
+*Figure 6. Spearman correlations among log price and building fields (descriptive only).*
+
+**What the figures show.** Unusable square footage is 99.8% overall and remains near-complete in every study group and ownership type; it is a limitation, not a variable to impute. Condominium medians sit well above cooperatives (about $1.52 million vs $0.78 million in the cleaned sample). Age medians are U-shaped for condominiums: highest for the newest and oldest buildings, lower in middle ages. Building-level floors and unit counts correlate with each other more than either does with log price; lot area’s rank correlation with price is near zero.
+
+**What this means for a toll-effect reading.** Any zone–outside price gap mixes ownership mix, building age, and neighborhood with possible toll effects. Missing unit size blocks a size-adjusted comparison. Building attributes can absorb some building-level differences but cannot stand in for apartment area. The frozen price model’s use of building fields is a pragmatic control set, not a claim that unit quality is observed.
+
+---
+
+## 3. Before tolling, were the two groups comparable?
+
+**What we are checking.** Whether the −4.3% baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
+
+**Figure (here).**
+
+![Sale mix](../figures/eda/05_sale_mix.png)
+
+*Figure 7. Annual volume and housing composition by study group (EDA).*
+
+![Zone–comparison gap](../figures/eda/06_zone_comparison_gap.png)
+
+*Figure 8. Quarterly median log-price gap, zone minus comparison, by ownership type (EDA).*
+
+![Event study](../figures/event_study.png)
+
+*Figure 9. Event-study coefficients with neighborhood-clustered confidence intervals (reference 2024Q3).*
+
+![Placebos](../figures/diagnostics_placebos.png)
+
+*Figure 10. Pre-toll placebo DiD estimates.*
+
+![Real prices and rates](../figures/validation/03_real_prices_and_rates.png)
+
+*Figure 11. CPI-adjusted median sale prices by group and the shared 30-year mortgage rate.*
+
+![Seasonal volume](../figures/validation/03_seasonal_volume.png)
+
+*Figure 12. Seasonal sales volume by group (quarters pooled across years).*
+
+**What the figures show.** The zone sells a higher condominium share than the Upper West/East Side comparison in every year (about 53% vs 36% in 2025). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks are not significant. 2020 volumes fall in both groups (zone 4,133; comparison 3,123); 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021, with rates rising from under 4% to the mid-6% range for both groups alike.
+
+**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating −4.3% as the toll’s causal effect. Sale-mix differences and pandemic disruption further weaken a simple parallel-trends story. Shared mortgage-rate movements are absorbed in spirit by time effects but do not repair group-specific shocks. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
+
+---
+
+## 4. Were homes assigned to the wrong side of the zone?
+
+**What we are checking.** Main analysis uses the official MTA polygon. The 0.004° edge buffer is added back only as sensitivity. The 2,155 buffer sales are profiled on their own. 200 m and 400 m donuts and the 59th–60th Street strip stay in this section.
+
+**Figure (here).**
+
+![Boundary map](../figures/eda/07_boundary_map.png)
+
+*Figure 13. Sales near the tolling geofence; edge-buffer assignments highlighted (EDA).*
+
+![Edge buffer profile](../figures/validation/04_edge_buffer_profile.png)
+
+*Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.*
+
+**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums (1,815 vs 340 cooperatives), concentrated in Tribeca (1,024) and the Lower East Side (734), with median price about $1.37 million. Dropping the buffer reduces the zone from 45,896 to 43,741 sales; those 2,155 move to “other,” not into the UWS/UES comparison. The descriptive zone–comparison log-median gap barely changes (0.0271 polygon-only vs 0.0279 with buffer). The 59th–60th Street strip inside the polygon but in boards 107/108 covers 604 sales (median about $1.85 million). Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%, both inside the main confidence interval; the near-vs-far comparison-area check was inconclusive.
+
+**What this means for a toll-effect reading.** Possible boundary misclassification is real for the buffered edges, but adding or removing those 2,155 sales does not move the descriptive price gap under the pre-fixed materiality rule. Boundary uncertainty still weakens causal confidence—especially alongside spillover diagnostics—but it does not by itself create the baseline negative association.
+
+---
+
+## 5. What do repeat sales of the same unit show?
+
+**What we are checking.** Repeat sales ask whether the homes sold after tolling are different units from those sold before. Reading rule fixed first: if co-ops without unit numbers are more than 10% cheaper at the median, or missingness differs by more than 15 points across groups, the repeat-sale sample cannot represent all sales.
+
+**Figure (here).**
+
+![Missing unit shares](../figures/validation/05_missing_unit_shares.png)
+
+*Figure 15. Share of co-op sales without an apartment number, by year and group.*
+
+**What the figure shows.** The frozen repeat-sales estimate is about −3.7% (p = .11; 14,701 pairs, 1,845 post). About 18.6% of co-op sales lack a unit number in both the zone and the comparison group. Those without numbers are only about 1.8% cheaper at the median ($834,662 vs $850,000), so the price and group-concentration rules do not trip a selection warning. The year pattern does: in 2021, about 98% of zone co-ops and 95% of comparison co-ops lack apartment numbers, so almost no 2021 co-op sales can enter repeat-sale pairs.
+
+**What this means for a toll-effect reading.** The repeat-sales association is in the same direction as the baseline and also insignificant. It answers “same identified units” only for units that can be identified. The 2021 co-op identifier collapse means the repeat-sale panel under-represents co-ops from that year in both groups; the sample is not the full market even though missingness is balanced across zone and comparison.
+
+---
+
+## 311 (supporting paragraph)
+
+Traffic-related 311 complaints are supporting context only. After collapsing duplicate calls, a Poisson DiD on traffic-topic counts gives about −6.7% in the zone relative to the comparison area (95% CI −17.5% to +5.5%, p = .27). Topic labels are not yet validated against the held-out hand-label sample, and complaint shares are not vehicle counts. This paragraph does not identify a housing-price mechanism.
+
+![311 topic shift](../figures/eda/09_311_topic_shift.png)
+
+*Figure 16. Relative changes in complaint topic shares (exploratory; post window in the EDA figure extends past 2025).*
+
+---
+
+## Closing
+
+The baseline association remains **−4.3%** (95% CI **−8.7% to +0.4%**, p = .07). That is an association between zone location and post-toll sale prices after the frozen controls, not an established causal effect of congestion pricing.
+
+Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) boundary assignment can misclassify edge sales even though the descriptive gap is stable with or without the buffer; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected results are kept as estimated: the insignificant −4.3% baseline, the insignificant −3.7% repeat-sales check, and the insignificant 311 traffic DiD are not replaced by more significant alternatives. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
+
+---
+
+## References
+
+Callaway, B., & Sant’Anna, P. H. C. (2026, July 30). Introduction to DiD with multiple time periods. *did*. https://bcallaway11.github.io/did/articles/multi-period-did.html
+
+City of New York. (n.d.). 311 service requests from 2020 to present [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/erm2-nwe9
+
+Metropolitan Transportation Authority. (n.d.-a). A new congestion relief zone for New York [Fact sheet]. https://www.mta.info/document/131571
+
+Metropolitan Transportation Authority. (n.d.-b). MTA Central Business District geofence beginning June 2024 [Data set]. New York State Open Data. https://data.ny.gov/d/srxy-5nxn
+
+New York City Department of City Planning. (n.d.). Primary Land Use Tax Lot Output (PLUTO) [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/64uk-42ks
+
+New York City Department of Finance. (n.d.-a). Digital tax map: Condominium units [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/eguu-7ie3
+
+New York City Department of Finance. (n.d.-b). Digital tax map: Condominiums [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/p8u6-a6it
+
+New York City Department of Finance. (n.d.-c). NYC citywide annualized calendar sales update [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/w2pb-icbu
+
+Roth, J. (2022). Pretest with caution: Event-study estimates after testing for parallel trends. *American Economic Review: Insights, 4*(3), 305–322. https://doi.org/10.1257/aeri.20210236

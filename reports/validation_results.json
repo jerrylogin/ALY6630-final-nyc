@@ -1,0 +1,994 @@
+{
+  "section1_comparable_sales": {
+    "validity": {
+      "rows_checked": 99708,
+      "rows_changed_if_applied": 1,
+      "checks": [
+        {
+          "field": "year_built",
+          "rule": "< 1800 or > sale year",
+          "flagged": 1,
+          "fillable_from_pluto": 0,
+          "examples": [
+            {
+              "year_built": 190.0,
+              "pluto_year_built": NaN,
+              "sale_date": "2025-07-30",
+              "sale_price": 10250000,
+              "year": 2025
+            }
+          ]
+        },
+        {
+          "field": "gross_square_feet",
+          "rule": "< 0",
+          "flagged": 0,
+          "fillable_from_pluto": 0,
+          "examples": []
+        },
+        {
+          "field": "building_floors",
+          "rule": "<= 0",
+          "flagged": 0,
+          "fillable_from_pluto": 0,
+          "examples": []
+        },
+        {
+          "field": "building_units",
+          "rule": "<= 0",
+          "flagged": 419,
+          "fillable_from_pluto": 0,
+          "examples": []
+        },
+        {
+          "field": "lot_area",
+          "rule": "<= 0",
+          "flagged": 153,
+          "fillable_from_pluto": 0,
+          "examples": []
+        },
+        {
+          "field": "latitude",
+          "rule": "outside NYC box",
+          "flagged": 0,
+          "fillable_from_pluto": 0,
+          "examples": []
+        },
+        {
+          "field": "longitude",
+          "rule": "outside NYC box",
+          "flagged": 0,
+          "fillable_from_pluto": 0,
+          "examples": []
+        },
+        {
+          "field": "sale_price",
+          "rule": "<= 0",
+          "flagged": 0,
+          "fillable_from_pluto": 0,
+          "examples": []
+        }
+      ]
+    },
+    "extreme_and_packages": {
+      "extreme_sales": [
+        {
+          "borough": "1",
+          "block": "224",
+          "street_address": "450 WASHINGTON STREET",
+          "address": "450 WASHINGTON STREET, COOP",
+          "apartment": "COOP",
+          "sale_date": "2023-05-11",
+          "sale_price": 250000000,
+          "n_in_deal": 1,
+          "tenure": "coop",
+          "neighborhood": "TRIBECA",
+          "building_class_category": "17 CONDO COOPS",
+          "group": "zone"
+        }
+      ],
+      "packages": {
+        "package_rows": 1346,
+        "package_deals": 1346,
+        "max_n_in_deal": 106,
+        "extreme_is_package": false
+      }
+    },
+    "price_thresholds": {
+      "thresholds": [
+        {
+          "min_price": 0,
+          "n": 79509,
+          "median": 1175000.0,
+          "zone_median": 1188000.0,
+          "comparison_median": 1165000.0,
+          "log_median_gap": 0.019550133922789925
+        },
+        {
+          "min_price": 1000,
+          "n": 78905,
+          "median": 1195000.0,
+          "zone_median": 1200000.0,
+          "comparison_median": 1176580.0,
+          "log_median_gap": 0.019709631620411727
+        },
+        {
+          "min_price": 10000,
+          "n": 78870,
+          "median": 1195000.0,
+          "zone_median": 1200000.0,
+          "comparison_median": 1180000.0,
+          "log_median_gap": 0.01680711831638071
+        },
+        {
+          "min_price": 100000,
+          "n": 78460,
+          "median": 1200000.0,
+          "zone_median": 1200000.0,
+          "comparison_median": 1194662.5,
+          "log_median_gap": 0.004457838078677057
+        }
+      ],
+      "gap_range_log": 0.01525179354173467,
+      "threshold_material": false,
+      "source": "pre_price_screen_rebuild"
+    }
+  },
+  "section2_price_without_area": {
+    "area_missingness": {
+      "overall_missing_share": 0.9982147871785614,
+      "by_group_tenure": [
+        {
+          "group": "backup",
+          "tenure": "condo",
+          "n": 7873,
+          "missing": 7846,
+          "missing_share": 0.9965705576019307
+        },
+        {
+          "group": "backup",
+          "tenure": "coop",
+          "n": 4356,
+          "missing": 4356,
+          "missing_share": 1.0
+        },
+        {
+          "group": "comparison",
+          "tenure": "condo",
+          "n": 11085,
+          "missing": 11045,
+          "missing_share": 0.9963915200721696
+        },
+        {
+          "group": "comparison",
+          "tenure": "coop",
+          "n": 21889,
+          "missing": 21889,
+          "missing_share": 1.0
+        },
+        {
+          "group": "other",
+          "tenure": "condo",
+          "n": 3759,
+          "missing": 3735,
+          "missing_share": 0.9936153232242618
+        },
+        {
+          "group": "other",
+          "tenure": "coop",
+          "n": 4850,
+          "missing": 4850,
+          "missing_share": 1.0
+        },
+        {
+          "group": "zone",
+          "tenure": "condo",
+          "n": 24514,
+          "missing": 24427,
+          "missing_share": 0.996451007587501
+        },
+        {
+          "group": "zone",
+          "tenure": "coop",
+          "n": 21382,
+          "missing": 21382,
+          "missing_share": 1.0
+        }
+      ]
+    },
+    "grouped_medians": {
+      "by_tenure_age": [
+        {
+          "tenure": "condo",
+          "age_band": "0\u20135",
+          "n": 6026,
+          "median": 2550000.0
+        },
+        {
+          "tenure": "condo",
+          "age_band": "6\u201320",
+          "n": 8433,
+          "median": 2237200.0
+        },
+        {
+          "tenure": "condo",
+          "age_band": "21\u201340",
+          "n": 6966,
+          "median": 1200000.0
+        },
+        {
+          "tenure": "condo",
+          "age_band": "41\u201360",
+          "n": 2895,
+          "median": 1015000.0
+        },
+        {
+          "tenure": "condo",
+          "age_band": "61\u2013100",
+          "n": 5536,
+          "median": 1350000.0
+        },
+        {
+          "tenure": "condo",
+          "age_band": "101\u2013200",
+          "n": 5344,
+          "median": 2262500.0
+        },
+        {
+          "tenure": "coop",
+          "age_band": "0\u20135",
+          "n": 42,
+          "median": 1177125.0
+        },
+        {
+          "tenure": "coop",
+          "age_band": "6\u201320",
+          "n": 363,
+          "median": 1550000.0
+        },
+        {
+          "tenure": "coop",
+          "age_band": "21\u201340",
+          "n": 560,
+          "median": 920000.0
+        },
+        {
+          "tenure": "coop",
+          "age_band": "41\u201360",
+          "n": 10353,
+          "median": 775000.0
+        },
+        {
+          "tenure": "coop",
+          "age_band": "61\u2013100",
+          "n": 22579,
+          "median": 865000.0
+        },
+        {
+          "tenure": "coop",
+          "age_band": "101\u2013200",
+          "n": 8968,
+          "median": 914371.0
+        }
+      ],
+      "by_tenure_era": [
+        {
+          "tenure": "condo",
+          "era": "pre-1920",
+          "n": 4442,
+          "median": 2250000.0
+        },
+        {
+          "tenure": "condo",
+          "era": "1920\u201345",
+          "n": 4661,
+          "median": 1725000.0
+        },
+        {
+          "tenure": "condo",
+          "era": "1946\u201379",
+          "n": 4302,
+          "median": 960000.0
+        },
+        {
+          "tenure": "condo",
+          "era": "1980\u201399",
+          "n": 6668,
+          "median": 1180000.0
+        },
+        {
+          "tenure": "condo",
+          "era": "2000+",
+          "n": 15132,
+          "median": 2360000.0
+        },
+        {
+          "tenure": "coop",
+          "era": "pre-1920",
+          "n": 7185,
+          "median": 950000.0
+        },
+        {
+          "tenure": "coop",
+          "era": "1920\u201345",
+          "n": 15338,
+          "median": 913878.5
+        },
+        {
+          "tenure": "coop",
+          "era": "1946\u201379",
+          "n": 19140,
+          "median": 785000.0
+        },
+        {
+          "tenure": "coop",
+          "era": "1980\u201399",
+          "n": 750,
+          "median": 875000.0
+        },
+        {
+          "tenure": "coop",
+          "era": "2000+",
+          "n": 452,
+          "median": 1475000.0
+        }
+      ],
+      "by_tenure_group": [
+        {
+          "tenure": "condo",
+          "group": "comparison",
+          "n": 10979,
+          "median": 1664948.0
+        },
+        {
+          "tenure": "condo",
+          "group": "zone",
+          "n": 24348,
+          "median": 1800000.0
+        },
+        {
+          "tenure": "coop",
+          "group": "comparison",
+          "n": 21742,
+          "median": 955000.0
+        },
+        {
+          "tenure": "coop",
+          "group": "zone",
+          "n": 21128,
+          "median": 775000.0
+        }
+      ],
+      "top_neighborhoods": [
+        {
+          "tenure": "condo",
+          "neighborhood": "JAVITS CENTER",
+          "n": 440,
+          "median": 4945356.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "GREENWICH VILLAGE-CENTRAL",
+          "n": 688,
+          "median": 3001794.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "CIVIC CENTER",
+          "n": 936,
+          "median": 2950000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "SOHO",
+          "n": 1135,
+          "median": 2800000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "GREENWICH VILLAGE-WEST",
+          "n": 1028,
+          "median": 2750000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "TRIBECA",
+          "n": 2101,
+          "median": 2650000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "LITTLE ITALY",
+          "n": 195,
+          "median": 2600000.0
+        },
+        {
+          "tenure": "coop",
+          "neighborhood": "TRIBECA",
+          "n": 394,
+          "median": 2350000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "FLATIRON",
+          "n": 897,
+          "median": 2346215.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "CHELSEA",
+          "n": 2391,
+          "median": 2290000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "SOUTHBRIDGE",
+          "n": 286,
+          "median": 2241802.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "FASHION",
+          "n": 257,
+          "median": 2034311.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "UPPER WEST SIDE (59-79)",
+          "n": 3541,
+          "median": 1985588.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "MIDTOWN CBD",
+          "n": 726,
+          "median": 1900000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "GRAMERCY",
+          "n": 1092,
+          "median": 1900000.0
+        },
+        {
+          "tenure": "coop",
+          "neighborhood": "SOHO",
+          "n": 568,
+          "median": 1825000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "UPPER EAST SIDE (59-79)",
+          "n": 2493,
+          "median": 1780000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "UPPER EAST SIDE (79-96)",
+          "n": 2793,
+          "median": 1660000.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "UPPER WEST SIDE (96-116)",
+          "n": 498,
+          "median": 1572500.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "MURRAY HILL",
+          "n": 1689,
+          "median": 1560000.0
+        }
+      ],
+      "note": "MapPLUTO floors, units, and lot area are building-level, not unit size."
+    }
+  },
+  "section3_pre_toll_comparability": {
+    "seasonal": [
+      {
+        "group": "comparison",
+        "quarter_of_year": 1,
+        "n": 7344,
+        "median": 1150000.0
+      },
+      {
+        "group": "comparison",
+        "quarter_of_year": 2,
+        "n": 8863,
+        "median": 1249000.0
+      },
+      {
+        "group": "comparison",
+        "quarter_of_year": 3,
+        "n": 9156,
+        "median": 1150000.0
+      },
+      {
+        "group": "comparison",
+        "quarter_of_year": 4,
+        "n": 7611,
+        "median": 1125000.0
+      },
+      {
+        "group": "zone",
+        "quarter_of_year": 1,
+        "n": 10234,
+        "median": 1185000.0
+      },
+      {
+        "group": "zone",
+        "quarter_of_year": 2,
+        "n": 12785,
+        "median": 1250000.0
+      },
+      {
+        "group": "zone",
+        "quarter_of_year": 3,
+        "n": 12304,
+        "median": 1175000.0
+      },
+      {
+        "group": "zone",
+        "quarter_of_year": 4,
+        "n": 10573,
+        "median": 1189000.0
+      }
+    ],
+    "annual": [
+      {
+        "group": "comparison",
+        "year": 2019,
+        "n": 4117,
+        "median": 1115000.0,
+        "cpi": 80.95823095823096,
+        "real_median": 1377253.4142640363,
+        "mortgage_rate": 3.94
+      },
+      {
+        "group": "comparison",
+        "year": 2020,
+        "n": 3123,
+        "median": 1150000.0,
+        "cpi": 82.77641277641278,
+        "real_median": 1389284.6542000594,
+        "mortgage_rate": 3.11
+      },
+      {
+        "group": "comparison",
+        "year": 2021,
+        "n": 6430,
+        "median": 1100000.0,
+        "cpi": 84.81572481572482,
+        "real_median": 1296929.3163383545,
+        "mortgage_rate": 2.96
+      },
+      {
+        "group": "comparison",
+        "year": 2022,
+        "n": 5606,
+        "median": 1210000.0,
+        "cpi": 89.63144963144963,
+        "real_median": 1349972.5877192982,
+        "mortgage_rate": 5.34
+      },
+      {
+        "group": "comparison",
+        "year": 2023,
+        "n": 4273,
+        "median": 1195000.0,
+        "cpi": 94.61916461916462,
+        "real_median": 1262957.6733316022,
+        "mortgage_rate": 6.81
+      },
+      {
+        "group": "comparison",
+        "year": 2024,
+        "n": 4417,
+        "median": 1180000.0,
+        "cpi": 100.0,
+        "real_median": 1180000.0,
+        "mortgage_rate": 6.72
+      },
+      {
+        "group": "comparison",
+        "year": 2025,
+        "n": 5008,
+        "median": 1235000.0,
+        "cpi": 103.68550368550369,
+        "real_median": 1191101.895734597,
+        "mortgage_rate": 6.58
+      },
+      {
+        "group": "zone",
+        "year": 2019,
+        "n": 6339,
+        "median": 1272000.0,
+        "cpi": 80.95823095823096,
+        "real_median": 1571180.5766312594,
+        "mortgage_rate": 3.94
+      },
+      {
+        "group": "zone",
+        "year": 2020,
+        "n": 4133,
+        "median": 1115000.0,
+        "cpi": 82.77641277641278,
+        "real_median": 1347002.0777678834,
+        "mortgage_rate": 3.11
+      },
+      {
+        "group": "zone",
+        "year": 2021,
+        "n": 8859,
+        "median": 1200000.0,
+        "cpi": 84.81572481572482,
+        "real_median": 1414831.9814600232,
+        "mortgage_rate": 2.96
+      },
+      {
+        "group": "zone",
+        "year": 2022,
+        "n": 8305,
+        "median": 1225000.0,
+        "cpi": 89.63144963144963,
+        "real_median": 1366707.7850877193,
+        "mortgage_rate": 5.34
+      },
+      {
+        "group": "zone",
+        "year": 2023,
+        "n": 5868,
+        "median": 1187750.0,
+        "cpi": 94.61916461916462,
+        "real_median": 1255295.3778239419,
+        "mortgage_rate": 6.81
+      },
+      {
+        "group": "zone",
+        "year": 2024,
+        "n": 5833,
+        "median": 1180000.0,
+        "cpi": 100.0,
+        "real_median": 1180000.0,
+        "mortgage_rate": 6.72
+      },
+      {
+        "group": "zone",
+        "year": 2025,
+        "n": 6559,
+        "median": 1195000.0,
+        "cpi": 103.68550368550369,
+        "real_median": 1152523.6966824643,
+        "mortgage_rate": 6.58
+      }
+    ],
+    "covid_2020": {
+      "n_zone": 4133,
+      "n_comparison": 3123,
+      "median_zone": 1115000.0,
+      "median_comparison": 1150000.0
+    },
+    "recovery_2021_2024": {
+      "n_zone": 28865,
+      "n_comparison": 20726,
+      "median_zone": 1200000.0,
+      "median_comparison": 1160000.0
+    },
+    "parallel_trends_reading_rule": "Write parallel trends as a warning when any pre-toll placebo is significant at 5%; do not claim pre-toll trends were parallel."
+  },
+  "section4_zone_misclassification": {
+    "polygon_only": {
+      "n_zone": 43741,
+      "n_comparison": 32974,
+      "median_zone": 1199000.0,
+      "median_comparison": 1167000.0,
+      "log_median_gap": 0.027051522740958234
+    },
+    "with_buffer": {
+      "n_zone": 45896,
+      "n_comparison": 32974,
+      "median_zone": 1200000.0,
+      "median_comparison": 1167000.0,
+      "log_median_gap": 0.027885203489535826
+    },
+    "buffer_adds_zone_sales": 2155,
+    "log_median_gap_shift": 0.0008336807485775921,
+    "buffer_material_for_descriptive_gap": false,
+    "edge_buffer_sales": {
+      "n": 2155,
+      "all_outside_polygon": true,
+      "by_tenure": {
+        "condo": 1815,
+        "coop": 340
+      },
+      "by_neighborhood": {
+        "TRIBECA": 1024,
+        "LOWER EAST SIDE": 734,
+        "GREENWICH VILLAGE-WEST": 120,
+        "MIDTOWN EAST": 119,
+        "FINANCIAL": 117,
+        "CHELSEA": 20,
+        "SOHO": 11,
+        "SOUTHBRIDGE": 10
+      },
+      "median_price": 1365782.0,
+      "p25": 750000.0,
+      "p75": 2419514.0,
+      "poly_group_if_unbuffered": {
+        "other": 2155
+      }
+    },
+    "strip_59_60": {
+      "n": 604,
+      "by_board": {
+        "107": 338,
+        "108": 266
+      },
+      "median_price": 1850000.0
+    },
+    "donuts": {
+      "200m": {
+        "dropped": 12575,
+        "n_zone": 34987,
+        "n_comparison": 31308,
+        "log_median_gap": 0.008810629682155735
+      },
+      "400m": {
+        "dropped": 24249,
+        "n_zone": 24983,
+        "n_comparison": 29638,
+        "log_median_gap": 0.045508242139142396
+      }
+    },
+    "reading_rule": "Main analysis uses the official polygon. Report whether adding the 2,155 buffer sales changes the zone\u2013comparison gap by more than 5 log points; if so, boundary rules are material to the toll-effect reading."
+  },
+  "section5_repeat_sales": {
+    "overall_missing_unit_share": 0.10611132242931406,
+    "coop_missing_share": 0.18626793926648333,
+    "by_year_tenure_group": [
+      {
+        "year": 2019,
+        "tenure": "condo",
+        "group": "comparison",
+        "n": 1307,
+        "missing": 19,
+        "missing_share": 0.014537107880642693
+      },
+      {
+        "year": 2019,
+        "tenure": "condo",
+        "group": "zone",
+        "n": 3537,
+        "missing": 95,
+        "missing_share": 0.02685891998869098
+      },
+      {
+        "year": 2019,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 2810,
+        "missing": 5,
+        "missing_share": 0.0017793594306049821
+      },
+      {
+        "year": 2019,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 2802,
+        "missing": 0,
+        "missing_share": 0.0
+      },
+      {
+        "year": 2020,
+        "tenure": "condo",
+        "group": "comparison",
+        "n": 1080,
+        "missing": 12,
+        "missing_share": 0.011111111111111112
+      },
+      {
+        "year": 2020,
+        "tenure": "condo",
+        "group": "zone",
+        "n": 2120,
+        "missing": 46,
+        "missing_share": 0.02169811320754717
+      },
+      {
+        "year": 2020,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 2043,
+        "missing": 12,
+        "missing_share": 0.005873715124816446
+      },
+      {
+        "year": 2020,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 2013,
+        "missing": 10,
+        "missing_share": 0.004967709885742673
+      },
+      {
+        "year": 2021,
+        "tenure": "condo",
+        "group": "comparison",
+        "n": 2151,
+        "missing": 8,
+        "missing_share": 0.003719200371920037
+      },
+      {
+        "year": 2021,
+        "tenure": "condo",
+        "group": "zone",
+        "n": 4833,
+        "missing": 68,
+        "missing_share": 0.014069935857645354
+      },
+      {
+        "year": 2021,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 4279,
+        "missing": 4050,
+        "missing_share": 0.9464828230895069
+      },
+      {
+        "year": 2021,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 4026,
+        "missing": 3960,
+        "missing_share": 0.9836065573770492
+      },
+      {
+        "year": 2022,
+        "tenure": "condo",
+        "group": "comparison",
+        "n": 1822,
+        "missing": 5,
+        "missing_share": 0.0027442371020856204
+      },
+      {
+        "year": 2022,
+        "tenure": "condo",
+        "group": "zone",
+        "n": 4380,
+        "missing": 6,
+        "missing_share": 0.0013698630136986301
+      },
+      {
+        "year": 2022,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 3784,
+        "missing": 2,
+        "missing_share": 0.0005285412262156448
+      },
+      {
+        "year": 2022,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 3925,
+        "missing": 1,
+        "missing_share": 0.00025477707006369424
+      },
+      {
+        "year": 2023,
+        "tenure": "condo",
+        "group": "comparison",
+        "n": 1403,
+        "missing": 7,
+        "missing_share": 0.004989308624376337
+      },
+      {
+        "year": 2023,
+        "tenure": "condo",
+        "group": "zone",
+        "n": 3112,
+        "missing": 12,
+        "missing_share": 0.0038560411311053984
+      },
+      {
+        "year": 2023,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 2870,
+        "missing": 7,
+        "missing_share": 0.0024390243902439024
+      },
+      {
+        "year": 2023,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 2756,
+        "missing": 2,
+        "missing_share": 0.000725689404934688
+      },
+      {
+        "year": 2024,
+        "tenure": "condo",
+        "group": "comparison",
+        "n": 1507,
+        "missing": 5,
+        "missing_share": 0.0033178500331785005
+      },
+      {
+        "year": 2024,
+        "tenure": "condo",
+        "group": "zone",
+        "n": 3056,
+        "missing": 10,
+        "missing_share": 0.0032722513089005235
+      },
+      {
+        "year": 2024,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 2910,
+        "missing": 1,
+        "missing_share": 0.0003436426116838488
+      },
+      {
+        "year": 2024,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 2777,
+        "missing": 2,
+        "missing_share": 0.0007202016564638099
+      },
+      {
+        "year": 2025,
+        "tenure": "condo",
+        "group": "comparison",
+        "n": 1815,
+        "missing": 0,
+        "missing_share": 0.0
+      },
+      {
+        "year": 2025,
+        "tenure": "condo",
+        "group": "zone",
+        "n": 3476,
+        "missing": 16,
+        "missing_share": 0.004602991944764097
+      },
+      {
+        "year": 2025,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 3193,
+        "missing": 3,
+        "missing_share": 0.0009395552771688068
+      },
+      {
+        "year": 2025,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 3083,
+        "missing": 5,
+        "missing_share": 0.001621796951021732
+      }
+    ],
+    "coop_median_with_unit": 850000.0,
+    "coop_median_without_unit": 834662.0,
+    "coop_price_gap_without_unit": -0.018044705882352963,
+    "coop_missing_share_zone": 0.1861378729772706,
+    "coop_missing_share_comparison": 0.18639499291881767,
+    "selection_bias_warning": false,
+    "reading_rule": "If co-ops without unit numbers are >10% cheaper at the median or missingness differs by >15 points across groups, state that the repeat-sale sample cannot represent all sales."
+  },
+  "figures": {
+    "price_distributions": "reports/figures/validation/01_price_distributions.png",
+    "area_missing": "reports/figures/validation/02_area_missing_by_group.png",
+    "price_by_tenure_age": "reports/figures/validation/02_price_by_tenure_age.png",
+    "real_prices_rates": "reports/figures/validation/03_real_prices_and_rates.png",
+    "seasonal_volume": "reports/figures/validation/03_seasonal_volume.png",
+    "edge_buffer": "reports/figures/validation/04_edge_buffer_profile.png",
+    "missing_units": "reports/figures/validation/05_missing_unit_shares.png"
+  },
+  "models_frozen": true,
+  "cleaning_table_unchanged": true
+}
