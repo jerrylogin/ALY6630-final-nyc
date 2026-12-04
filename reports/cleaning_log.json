@@ -1,0 +1,56 @@
+[
+  {
+    "step": "raw",
+    "rows_out": 151996
+  },
+  {
+    "step": "keep_market_sales",
+    "rows_in": 151996,
+    "rows_out": 119505,
+    "dropped": 32491
+  },
+  {
+    "step": "keep_residential",
+    "rows_in": 119505,
+    "rows_out": 103025,
+    "dropped": 16480,
+    "by_category": {
+      "13": 46190,
+      "10": 42178,
+      "17": 5992,
+      "09": 5439,
+      "15": 2171,
+      "12": 1055
+    }
+  },
+  {
+    "step": "collapse_package_deals",
+    "rows_in": 103025,
+    "rows_out": 99708,
+    "dropped": 3317,
+    "deals": 1346
+  },
+  {
+    "step": "flag_low_prices",
+    "rows_in": 99708,
+    "rows_out": 99708,
+    "dropped": 0,
+    "flagged": 997
+  },
+  {
+    "step": "parse_units",
+    "rows_in": 99708,
+    "rows_out": 99708,
+    "dropped": 0,
+    "missing_unit_id": 11907
+  },
+  {
+    "step": "attach_pluto",
+    "rows_in": 99708,
+    "rows_out": 99708,
+    "dropped": 0,
+    "matched": 92375,
+    "year_built_filled": 8192,
+    "year_built_missing": 247
+  }
+]

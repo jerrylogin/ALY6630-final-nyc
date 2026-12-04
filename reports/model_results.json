@@ -1,0 +1,167 @@
+{
+  "rows": {
+    "train": 56595,
+    "test": 10173
+  },
+  "linear": {
+    "cv": [
+      {
+        "params": {
+          "model__alpha": 10.0
+        },
+        "rmse_mean": 0.8758735499454814,
+        "rmse_std": 0.21776970286242092,
+        "fold_rmse": [
+          1.1838325170621917,
+          0.7193600662909669,
+          0.7244280664832855
+        ]
+      },
+      {
+        "params": {
+          "model__alpha": 1.0
+        },
+        "rmse_mean": 0.8763966999384558,
+        "rmse_std": 0.21874606126735854,
+        "fold_rmse": [
+          1.1857358405630354,
+          0.719132705179503,
+          0.7243215540728293
+        ]
+      },
+      {
+        "params": {
+          "model__alpha": 0.1
+        },
+        "rmse_mean": 0.8764315236425965,
+        "rmse_std": 0.21881433834503447,
+        "fold_rmse": [
+          1.1858671429322125,
+          0.7191117658427254,
+          0.7243156621528513
+        ]
+      }
+    ],
+    "best_params": {
+      "model__alpha": 10.0
+    },
+    "test_2024": {
+      "rmse": 0.7116483429731054,
+      "mae": 0.5545186863707255,
+      "r2": 0.3463257215226888
+    }
+  },
+  "random_forest": {
+    "cv": [
+      {
+        "params": {
+          "model__n_estimators": 300,
+          "model__min_samples_leaf": 5,
+          "model__max_features": 0.5
+        },
+        "rmse_mean": 0.5341400837002693,
+        "rmse_std": 0.0010915558084384476,
+        "fold_rmse": [
+          0.5326593791314765,
+          0.534502445760757,
+          0.5352584262085746
+        ]
+      },
+      {
+        "params": {
+          "model__n_estimators": 300,
+          "model__min_samples_leaf": 2,
+          "model__max_features": 0.5
+        },
+        "rmse_mean": 0.5384011835589005,
+        "rmse_std": 0.004943237292620949,
+        "fold_rmse": [
+          0.5319770346217418,
+          0.5392255551101052,
+          0.5440009609448546
+        ]
+      },
+      {
+        "params": {
+          "model__n_estimators": 300,
+          "model__min_samples_leaf": 10,
+          "model__max_features": 0.5
+        },
+        "rmse_mean": 0.5390269647531429,
+        "rmse_std": 0.0024714915758174555,
+        "fold_rmse": [
+          0.5423165122901641,
+          0.538405207927436,
+          0.5363591740418286
+        ]
+      }
+    ],
+    "best_params": {
+      "model__n_estimators": 300,
+      "model__min_samples_leaf": 5,
+      "model__max_features": 0.5
+    },
+    "test_2024": {
+      "rmse": 0.5130394248966708,
+      "mae": 0.37633246553029126,
+      "r2": 0.6602714923175199
+    }
+  },
+  "xgboost": {
+    "cv": [
+      {
+        "params": {
+          "model__n_estimators": 600,
+          "model__learning_rate": 0.05,
+          "model__max_depth": 6
+        },
+        "rmse_mean": 0.530393344873041,
+        "rmse_std": 0.0035999899015379325,
+        "fold_rmse": [
+          0.5282895425856579,
+          0.5274302238638094,
+          0.5354602681696558
+        ]
+      },
+      {
+        "params": {
+          "model__n_estimators": 600,
+          "model__learning_rate": 0.05,
+          "model__max_depth": 8
+        },
+        "rmse_mean": 0.537981598993473,
+        "rmse_std": 0.007198242403918955,
+        "fold_rmse": [
+          0.5387171964382949,
+          0.528820836444357,
+          0.5464067640977671
+        ]
+      },
+      {
+        "params": {
+          "model__n_estimators": 600,
+          "model__learning_rate": 0.05,
+          "model__max_depth": 4
+        },
+        "rmse_mean": 0.5402275206983891,
+        "rmse_std": 0.005837635424242977,
+        "fold_rmse": [
+          0.535068371668155,
+          0.5372254855010271,
+          0.5483887049259852
+        ]
+      }
+    ],
+    "best_params": {
+      "model__n_estimators": 600,
+      "model__learning_rate": 0.05,
+      "model__max_depth": 6
+    },
+    "test_2024": {
+      "rmse": 0.5155370600189724,
+      "mae": 0.37994075862196475,
+      "r2": 0.6569556330066597
+    }
+  },
+  "best_model": "xgboost"
+}

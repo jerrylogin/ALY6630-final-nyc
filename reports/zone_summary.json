@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "zone": 45896,
+    "comparison": 32974,
+    "backup": 12229,
+    "other": 8609
+  },
+  "zone_source": {
+    "polygon": 96021,
+    "edge_buffer": 2155,
+    "board_proxy": 1532
+  },
+  "polygon_vs_proxy_disagree": 604,
+  "disagree_by_board": {
+    "107": 338,
+    "108": 266
+  }
+}

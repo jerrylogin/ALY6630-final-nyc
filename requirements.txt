@@ -1,0 +1,11 @@
+pandas==3.0.6
+pyarrow==26.0.0
+requests==2.34.2
+scikit-learn==1.9.1
+xgboost==3.4.1
+shapely==2.2.0
+statsmodels==0.15.0
+shap==0.54.1
+matplotlib==3.11.2
+pytest==9.1.1
+ftfy==6.3.1

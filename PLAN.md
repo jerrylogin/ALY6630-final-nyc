@@ -1,0 +1,193 @@
+# ALY6630 Final Project: Congestion Pricing and Manhattan Sale Prices
+
+Draft pipeline, 2026-11-02. Team plan: *Team Plan: Congestion Pricing and Manhattan Sale Prices* (Nov 2, 2026).
+
+## Question
+Did Manhattan residential sale prices inside the congestion-pricing toll zone change, relative to nearby areas outside it, in the first year after tolling began on **January 5, 2025**? Framing: early impact in the first year, not the long-run effect.
+
+## Change plan after instructor feedback (2026-11-16)
+The instructor's comments on the team plan ask for a more defensible policy analysis and more validation, not more models. The question and pipeline stay; the changes below come first, and the price models are frozen (no new model types).
+
+**Order of work:** 0 EDA → 0b assumption diagnostics → 1 boundary → 2 pre-trends and comparison groups → 3 rolling 2026 sales → 4 traffic validation for 311 → 5 confounders and square footage → 6 report.
+
+| # | Feedback | Current state | Change | Kind | Status |
+|---|---|---|---|---|---|
+| 0 | (supports 2, 3, 4, 8) | Profiling only in the team data profile | Comprehensive EDA notebook: data quality, missingness, distributions, raw price and volume trends by group, sale mix over time, boundary geography, 311 overview | EDA | Done (`notebooks/01_eda.ipynb`) |
+| 0b | (supports 1, 2, 4, 7) | Partial checks only: pre-trend slope (p = 0.92), one placebo (2023-01-01), drop 2025Q1 | Systematic DiD assumption diagnostics before any other estimation change; see the table below | Code | Done (2026-11-20); results below |
+| 1 | Sales near the boundary may be misclassified | CB 101–106 sales within 0.004° (~330–440 m) of the polygon count as in the zone (2,155 sales, 4.7% of zone sales) | Main spec uses the official polygon only. Sensitivity: buffer added back; donut excluding sales within 200 m and 400 m on either side of the boundary; drop the 59th–60th St strip | Code | To do |
+| 2 | Show similar pre-2025 trends; other comparisons, matching, placebos | 1-df pre-trend slope test (p = 0.92), one placebo (2023-01-01), backup group BK 302 + QN 402 | Raw quarterly price-trend chart by group; several placebo dates; reweight comparison sales to match the zone's mix (category, price tier, building age); widen the backup group; wild cluster bootstrap (~30 clusters) | Code | To do |
+| 3 | Square footage missing (93% in the team plan; 99.8% of clean condo and co-op sales in the EDA) | Left out; PLUTO building fields used instead | Check DOF assessment data for unit-level area; add PLUTO building area ÷ residential units as an average-unit-size proxy; otherwise state as a limitation | Data + write-up | To do |
+| 4 | Mortgage rates, inventory, volume, new development | Quarter fixed effects absorb citywide shocks only | Test whether volume and sale mix (condo vs co-op, new construction share) changed differently in the zone; rerun without new construction; discuss rates (common to both groups, but cash-buyer share may differ) | Analysis + write-up | To do |
+| 5 | 311 analysis beyond traffic | NMF (k = 9) built, only the 2 traffic topics are tested | DiD on every topic's share, to see whether the kind of complaint changed | Code (small) | To do |
+| 6 | 311 reporting bias; validate with traffic data | Only check: confirmed share rose equally in both groups | Add NYC DOT traffic speeds (pre-period available) and MTA zone entry data (likely 2025 on); 311 becomes supporting evidence only | New data | To do |
+| 7 | Uncertainty and causal language | CIs reported, SEs clustered by neighborhood | Add bootstrap CIs (from 2); report results as associations | Write-up | To do |
+| 8 | Is the 2026 rolling sales data complete? | `usep-8jbt` not pulled yet | Before using it: compare monthly counts with the same months of prior years, drop months visibly incomplete; de-duplicate Oct–Dec 2025 overlap | Data | To do |
+| 9 | Validation over model count | 3 price models, several text methods | Freeze models; put time into 1, 2, 6, 8 and the 311 hand labels | Scope | Adopted |
+
+### 0b · DiD assumption diagnostics (`diagnostics` in `reports/policy_results.json`)
+Zone and comparison buyers are different people in each period (repeated cross-sections), so DiD does not need the same buyers; it needs the four assumptions below. Each check can only raise a warning sign or fail to raise one: a non-significant result does not show that an assumption holds.
+
+Verdicts (`verdict` in `src/event_study.py`): **warning** if any p ≤ 0.05; **inconclusive** if any p ≤ 0.10 or fewer than 10 clusters; otherwise **no clear evidence of a violation**.
+
+| Assumption | Checks |
+|---|---|
+| Parallel trends | Pre-trend slope of the price-model residuals, separately for condos and co-ops; placebo start dates 2021-01, 2021-07, 2022-01, 2022-07, 2023-01, 2023-07 (log-price DiD, sales before 2024-06-05); residual pre-trend after reweighting comparison sales to the zone's mix (category × decade built × building size, within each year) |
+| No anticipation | DiD with a separate zone × (2024-06-05 to 2025-01-04) term; start dates 2024-06-05 and 2024-11-14 as alternatives; event study with reference quarter 2023Q3 |
+| No spillover (SUTVA) | Within the comparison group, sales < 400 m from the boundary vs farther ones (near × post DiD); main DiD with a 200 m and a 400 m donut around the boundary (warning if a donut estimate falls outside the main 95% CI) |
+| Composition stability | Linear-probability DiD (zone × post, quarter FE) on new-construction share (age ≤ 3), top price quintile of the year, and condo share |
+
+**Results (run of 2026-11-20; charts `reports/figures/diagnostics_*.png`)**
+
+| Assumption | Result | Verdict |
+|---|---|---|
+| Parallel trends | Placebo DiDs on log price: 2021-01 −5.4% (p = 0.06), 2021-07 −5.9% (p = 0.01), 2022-01 −8.0% (p < 0.001), 2022-07 −5.9% (p = 0.03), 2023-01 −4.2% (p = 0.10), 2023-07 −2.0% (p = 0.45); 3 of 6 significant. Residual pre-trend slopes: condo p = 0.62, co-op p = 0.39, reweighted p = 0.79. These test a linear trend in the residuals, not in raw log price, so they do not by themselves support parallel trends for the log-price DiD | Warning |
+| No anticipation | Zone × (2024-06-05 to 2025-01-04) +1.9% (p = 0.31); start 2024-06-05 −1.8% (p = 0.31); start 2024-11-14 −3.0% (p = 0.17); event study vs 2023Q3: every 2024 quarter's CI covers 0 | No clear evidence of anticipation |
+| No spillover (SUTVA) | Near (< 400 m, 3,311 sales) vs far comparison sales −7.9% (95% CI −15.1% to 0.0%, p = 0.051, 8 clusters). Donut 200 m −5.8% (p = 0.03, 12,479 sales dropped); donut 400 m −7.2% (p = 0.02, 24,103 dropped); both inside the main CI | Inconclusive: the evidence does not support assuming no spillover |
+| Composition stability | Zone × post on top price quintile −3.2 points (p = 0.02); new construction −2.8 points (p = 0.14); condo −3.8 points (p = 0.16). The top quintile is defined by the sale price itself, so it cannot separate a change in what sold from a change in the price of comparable homes | Warning |
+
+Reweighting comparison sales to the zone's mix of observed building traits (category × decade built × building size, within year) gives a DiD of −7.4% (95% CI −11.6% to −3.0%). The negative estimate remains after rebalancing on the observed traits; its cause is not identified.
+
+### Headline specification and supplementary analyses (team decision, 2026-11-20)
+- **Baseline: (c), the current specification**, reported as an association, not as the causal effect of the toll.
+- **Supplementary, reported in full whatever they show** (`supplementary` in `reports/policy_results.json`); fixed before their results were seen, and neither replaces the baseline:
+
+| Estimate | Effect | 95% CI | p | Sales | Clusters |
+|---|---|---|---|---|---|
+| Baseline DiD, 2019–2025 (c) | −4.3% | −8.7% to +0.4% | 0.07 | 78,197 | 31 |
+| (a) DiD on sales from 2023-01-01 | −2.6% | −7.7% to +2.9% | 0.35 | 31,656 | 30 |
+| (b) DiD on cross-fitted residuals | −2.9% | −6.2% to +0.7% | 0.11 | 78,197 | 31 |
+
+**Reading for the report.** The baseline DiD estimate is −4.3% (95% CI −8.7% to +0.4%). Pre-policy placebo start dates produce negative estimates in the same direction and of similar or larger size, which is a warning about identification; on their own they do not establish a structural break in 2021–2022. Together with possible spillover and limited comparability of the homes sold, this weakens a causal reading. With the current data and comparison design, the relative price change cannot be reliably attributed to congestion pricing; this does not show that the toll had no effect. The report leads with the baseline estimate and its identification limits, presents the supplementary analyses in full, and does not pick the most significant or the flattest result as the answer.
+
+## Data (pulled by `src/ingest.py`)
+| Source | ID | Use |
+|---|---|---|
+| NYC Citywide Annualized Calendar Sales | `w2pb-icbu` | Sales 2019–2025: all of Manhattan, plus BK CB 302 (Downtown Brooklyn) and QN CB 402 (Long Island City) |
+| MTA CBD geofence | `srxy-5nxn` (data.ny.gov) | Toll zone polygon (152 vertices) |
+| MapPLUTO | `64uk-42ks` | Lot area, floors, residential units, year built |
+| DOF condo units | `eguu-7ie3` | Condo unit BBL → condo key |
+| DOF condo billing | `p8u6-a6it` | Condo key → billing BBL (the BBL MapPLUTO uses) |
+
+Set `SOCRATA_APP_TOKEN` for faster pulls (works without one). The pull on 2026-11-02 returned 128,912 Manhattan rows, which matches the team data profile.
+
+Added 2026-11-05:
+| Source | ID | Use | Status |
+|---|---|---|---|
+| 311 Service Requests from 2020 to Present | `erm2-nwe9` | Text analysis; `python -m src.ingest --311` writes `data/raw/311/YYYY-MM.parquet`, resumable | Pulled: 3,313,376 rows, MN CB 1–8 + BK 2 + QN 2, 2020-01 to 2026-09 |
+| NYC Citywide Rolling Calendar Sales | `usep-8jbt` | Sales Oct 2025 – Sep 2026 (19,615 Manhattan rows); de-duplicate the Oct–Dec 2025 overlap | **Not in `ingest.py` yet** |
+
+The 311 pull filters to the 10 boards the study uses, so requests filed as "Unspecified MANHATTAN" (~2%) are left out. Without `SOCRATA_APP_TOKEN` the API throttles (HTTP 429); `_get` retries with backoff.
+
+## 311 text analysis (`src/text311.py`, approved by the team 2026-11-05)
+Mechanism check: did traffic-related complaints fall in the zone vs UWS/UES after the toll?
+- **Text available:** 180 complaint types, 855 descriptors and 600 distinct resolution texts (Manhattan, 2025). All are short and agency-written, so no sentiment analysis. Resolution text has mojibake (`â€™`) → repaired with `ftfy` 6.3.
+- **Coverage:** `erm2-nwe9` starts 2020-01-01, so the 311 pre-period is 2020–2024, not 2019.
+- **Prep:** same polygon/edge-buffer zone assignment as sales; duplicate calls (same type, address, hour) collapsed: 306,417 dropped, 3,006,959 kept.
+- **Decision, document = complaint type + descriptor.** With location type added, "street"/"sidewalk" glued encampment, sidewalk and driveway complaints into one topic, which was then flagged as traffic (48% of all requests). Location type is kept as a column, not in the text.
+- **Themes:** TF-IDF + NMF on the 1,357 distinct documents (rows weighted by √count), k = 8–15 by UMass coherence → **k = 9**. A topic is traffic if ≥ 2 of its top 8 words are traffic terms. Two topics qualify: illegal parking (posted/permit/double-parked) and blocked hydrant/bike lane/driveway. Topic flag 23.3% of requests, keyword rule 23.9%.
+- **Decision, taxi/for-hire complaints are not traffic** (service complaints, not congestion); "taxi"/"hire" are not traffic terms.
+- **Validation:** `reports/text311_label_sample.csv` has 400 random requests with blank `label_a`/`label_b`. **Two team members need to fill these in** (1 = about traffic/vehicles). The file is never overwritten; rerunning `src.text311` then reports kappa and precision/recall/F1 for both flags.
+- **Outcomes, decision:** naming k-means clusters from their top terms failed. "Police action was *not* necessary" was named "action taken", and the 2025 NYPD wording ("observed no criminal violation") fell into "other", halving the confirmed share. Each resolution text is now named by ordered phrase rules (negation first). k-means stays as the discovery step, reported with each cluster's purity (`reports/text311_outcomes.csv`). Among traffic complaints: no violation 19%, no action needed 15%, action taken 15%, summons 14%, gone on arrival 11%, other/none ~25%.
+- **Test:** Poisson DiD on traffic counts by area (ZIP × group) × quarter, area + quarter FE, clustered by area; areas with < 50 traffic requests dropped.
+
+### 311 first-run results (2026-11-05, unvalidated until the hand labels are in)
+| Estimate | Change in zone | 95% CI | p | Areas |
+|---|---|---|---|---|
+| Traffic topic flag (main) | −6.7% | −17.5% to +5.5% | 0.27 | 52 |
+| Keyword flag | −4.6% | −16.5% to +8.9% | 0.49 | 54 |
+| Confirmed traffic (summons or action taken) | −7.9% | −26.1% to +14.8% | 0.46 | 39 |
+| Placebo start 2023-01-01 | +1.3% | −10.8% to +15.1% | 0.84 | 52 |
+
+Confirmed share of traffic complaints rose about 5 points in both groups after 2025 (zone 26% → 31%, comparison 25% → 30%), so there is no sign of a zone-specific change in reporting.
+
+Reading: traffic complaints fell a little in the zone, but not significantly, and the 2023 placebo is not significant (+1.3%, p = 0.84). In the event-study chart most quarters sit near −10% because 2024Q3, the reference, was a high quarter. The DiD compares pre and post averages, so it shows the smaller −6.7%. 2020Q2 is a COVID outlier (−30%).
+
+## Pipeline
+Run from `final_nyc/` with the repo `.venv`:
+
+```
+python -m src.ingest        # data/raw/
+python -m src.clean         # data/processed/sales_clean.parquet, reports/cleaning_log.json
+python -m src.zone          # data/processed/sales_zoned.parquet, reports/zone_summary.json
+python -m src.model         # reports/model_results.json, reports/figures/shap_summary.png
+python -m src.event_study   # reports/policy_results.json, reports/figures/event_study.png
+python -m src.ingest --311  # data/raw/311/ (slow without an app token)
+python -m src.text311       # reports/text311_*.csv|json, reports/figures/text311_event_study.png
+pytest
+```
+
+### Cleaning (rows kept, run of 2026-11-02)
+| Step | Rows out | Note |
+|---|---|---|
+| Raw (MN + BK 302 + QN 402) | 151,996 | |
+| Price > $10,000 | 119,505 | |
+| Condo/co-op categories 09, 10, 12, 13, 15, 17 | 103,025 | Category matched on its 2-digit code; the text has spacing variants (`13 CONDOS` vs `13  CONDOS`) |
+| Package deals collapsed | 99,708 | Key: borough + block + street address + date + price; 1,346 deals |
+| Low-price flag (< 1st pct of price per unit by category) | 99,708 | 997 flagged, dropped from the models |
+| unit_id built | 99,708 | Condo: unit BBL. Co-op: BBL + apartment. 20% of co-op sales have no apartment number, so no unit_id |
+| MapPLUTO joined | 99,708 | 92,375 matched; year built filled for 8,192, still missing for 247 |
+
+### Groups (`src/zone.py`)
+| Group | Definition | Sales 2019–2025 |
+|---|---|---|
+| zone | Inside the geofence polygon | 45,896 |
+| comparison | MN CB 107 (UWS) + 108 (UES), outside the polygon | 32,974 |
+| backup | BK CB 302 + QN CB 402 | 12,229 |
+| other | Rest of Manhattan (Harlem, Washington Heights, ...); not used | 8,609 |
+
+**Decision, edge buffer (to be revised, see change plan item 1):** the geofence follows tolled streets and leaves out the West Side Highway and FDR edges. About 2,150 sales in CB 101–106 (e.g. 20 and 50 West Street, Tribeca, Lower East Side) are geocoded just outside it. CB 101–106 sales within 0.004° (about 330–440 m) of the polygon count as in the zone (`zone_source = "edge_buffer"`). After this the polygon and the CB 101–106 proxy disagree only on 604 sales in CB 107/108 between 59th and 60th St, which are inside the zone by definition.
+
+Sales without coordinates (1,532) use the CB proxy.
+
+## Models
+1. **Price model** (`src/model.py`, the ML deliverable). Target is log price. Features: building class category, tenure, building class, neighborhood, year built, building age, residential units (sale row and building), floors, lot area, quarter index, quarter of year, 2020 flag. No square footage (93% missing). Models: linear (ridge with a small penalty), random forest, XGBoost. Expanding-window CV on 2019–2023 (validate 2021, 2022, 2023), refit on 2019–2023, test on 2024. **The best model is chosen on CV RMSE, not on 2024**, so 2024 stays a clean test. Sample: zone and comparison sales.
+2. **Event study** (`src/event_study.py`). **Decision, cross-fitted residuals:** each pre-period year is predicted by a model trained on the other pre-period years, and 2025 by a model trained on all of 2019–2024. A single in-sample fit would shrink the pre-period residuals (random forests nearly memorize training rows) and make 2025 look different for that reason alone. Then: residual ~ zone + quarter FE + zone × quarter, reference 2024Q3, SEs clustered by neighborhood.
+3. **Difference-in-differences.** log price ~ zone + zone × post + building class category + decade built + quarter FE; clustered by neighborhood. The zone × post coefficient is the headline (in %).
+4. **Repeat sales.** Consecutive sales of the same unit (first sale before the toll), Bailey-Muth-Nourse quarter index plus zone × post on the price change. Same-quarter resales are dropped.
+
+## Robustness
+- **Pre-trend:** **Decision:** a 1-df test of the pre-period zone × time slope instead of a joint test of every pre-period quarter. With ~30 neighborhood clusters the clustered covariance cannot support a 22-restriction F-test (it over-rejects even on simulated data with no pre-trend).
+- Placebo launch 2023-01-01 on 2019–2024 data.
+- Drop 2025Q1 (closings lag agreed prices by 1–3 months); drop 2020 (COVID).
+- Condo only, co-op only.
+- Backup comparison: zone vs BK 302 + QN 402.
+- Minimum detectable effect = 2.8 × SE (80% power, 5% two-sided), so a null reads as "no effect larger than X%".
+
+Key dates on every chart: toll paused 2024-06-05, revived at $9 2024-11-14, toll starts 2025-01-05.
+
+## First-run results (2026-11-02, draft, not checked yet)
+Price model, 2024 test (train 56,595 / test 10,173 sales; log price):
+
+| Model | CV RMSE | Test RMSE | Test MAE | Test R² |
+|---|---|---|---|---|
+| Linear (ridge) | 0.876 | 0.712 | 0.555 | 0.35 |
+| Random forest | 0.534 | 0.513 | 0.376 | 0.66 |
+| **XGBoost** (best on CV) | 0.530 | 0.516 | 0.380 | 0.66 |
+
+Policy (zone vs UWS/UES, 31 neighborhood clusters):
+
+| Estimate | Effect | 95% CI | p | MDE |
+|---|---|---|---|---|
+| Diff-in-diff | −4.3% | −8.7% to +0.4% | 0.07 | 7.0% |
+| Repeat sales (14,701 pairs, 1,845 post) | −3.7% | | 0.11 | 6.8% |
+| Pre-trend slope (per year) | −0.04 pts | | 0.92 | |
+| Placebo 2023-01-01 | −2.6% | −6.5% to +1.5% | 0.21 | |
+| Drop 2025Q1 | −4.6% | | 0.07 | |
+| Drop 2020 | −3.5% | | 0.15 | |
+| Condo only / co-op only | −6.5% / −3.4% | | 0.15 / 0.17 | |
+| Backup comparison (BK 302 + QN 402) | −12.0% | −19.7% to −3.5% | 0.007 | |
+
+Reading so far: a small negative gap that is not significant against UWS/UES, with no pre-trend. A placebo of −2.6% is about half the main estimate, so some of the gap may be ordinary noise. The backup comparison is much larger, probably because Downtown Brooklyn and LIC had their own new-construction boom, not because of the toll. Treat it with care.
+
+## Open questions for the team
+- Backup comparison is only two boards. Widen to more Brooklyn/Queens waterfront boards?
+- Co-op sales without apartment numbers (20%) can't enter repeat sales. Worth parsing the address harder?
+- Neighborhood clusters number about 30, so clustered SEs are on the edge. Consider wild cluster bootstrap for the final report.
+- The CB 107/108 strip between 59th and 60th St is in the zone by the polygon. Keep it there, or drop it as a border band?
+
+## Deliverables
+- [x] Cleaning log: `reports/cleaning_log.json`
+- [x] Model comparison table and SHAP plot (`reports/model_results.json`, `reports/figures/shap_summary.png`)
+- [x] Event-study chart and diff-in-diff table (`reports/figures/event_study.png`, `reports/policy_results.json`)
+- [ ] Report (methods, results, limitations)
+- [ ] Slides
