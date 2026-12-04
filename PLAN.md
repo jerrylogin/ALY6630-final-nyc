@@ -14,8 +14,8 @@ The instructor's comments on the team plan ask for a more defensible policy anal
 |---|---|---|---|---|---|
 | 0 | (supports 2, 3, 4, 8) | Profiling only in the team data profile | Comprehensive EDA notebook: data quality, missingness, distributions, raw price and volume trends by group, sale mix over time, boundary geography, 311 overview | EDA | Done (`notebooks/01_eda.ipynb`) |
 | 0b | (supports 1, 2, 4, 7) | Partial checks only: pre-trend slope (p = 0.92), one placebo (2023-01-01), drop 2025Q1 | Systematic DiD assumption diagnostics before any other estimation change; see the table below | Code | Done (2026-11-20); results below |
-| 1 | Sales near the boundary may be misclassified | CB 101–106 sales within 0.004° (~330–440 m) of the polygon count as in the zone (2,155 sales, 4.7% of zone sales) | Main spec uses the official polygon only. Sensitivity: buffer added back; donut excluding sales within 200 m and 400 m on either side of the boundary; drop the 59th–60th St strip | Code | To do |
-| 2 | Show similar pre-2025 trends; other comparisons, matching, placebos | 1-df pre-trend slope test (p = 0.92), one placebo (2023-01-01), backup group BK 302 + QN 402 | Raw quarterly price-trend chart by group; several placebo dates; reweight comparison sales to match the zone's mix (category, price tier, building age); widen the backup group; wild cluster bootstrap (~30 clusters) | Code | To do |
+| 1 | Sales near the boundary may be misclassified | CB 101–106 sales within 0.004° (~330–440 m) of the polygon count as in the zone (2,155 sales, 4.7% of zone sales) | Main spec uses the official polygon only. Sensitivity: buffer added back; donut excluding sales within 200 m and 400 m on either side of the boundary; drop the 59th–60th St strip | Code | Done (2026-12-04): `group` = polygon; `group_buffered` = sensitivity |
+| 2 | Show similar pre-2025 trends; other comparisons, matching, placebos | 1-df pre-trend slope test (p = 0.92), one placebo (2023-01-01), backup group BK 302 + QN 402 | Raw quarterly price-trend chart by group; several placebo dates; reweight comparison sales to match the zone's mix (category, price tier, building age); widen the backup group; wild cluster bootstrap (~30 clusters) | Code | Partly done: placebos/reweight/diagnostics done earlier; wild cluster bootstrap added; widen backup still open |
 | 3 | Square footage missing (93% in the team plan; 99.8% of clean condo and co-op sales in the EDA) | Left out; PLUTO building fields used instead | Check DOF assessment data for unit-level area; add PLUTO building area ÷ residential units as an average-unit-size proxy; otherwise state as a limitation | Data + write-up | To do |
 | 4 | Mortgage rates, inventory, volume, new development | Quarter fixed effects absorb citywide shocks only | Test whether volume and sale mix (condo vs co-op, new construction share) changed differently in the zone; rerun without new construction; discuss rates (common to both groups, but cash-buyer share may differ) | Analysis + write-up | To do |
 | 5 | 311 analysis beyond traffic | NMF (k = 9) built, only the 2 traffic topics are tested | DiD on every topic's share, to see whether the kind of complaint changed | Code (small) | To do |
@@ -47,17 +47,20 @@ Verdicts (`verdict` in `src/event_study.py`): **warning** if any p ≤ 0.05; **i
 
 Reweighting comparison sales to the zone's mix of observed building traits (category × decade built × building size, within year) gives a DiD of −7.4% (95% CI −11.6% to −3.0%). The negative estimate remains after rebalancing on the observed traits; its cause is not identified.
 
-### Headline specification and supplementary analyses (team decision, 2026-11-20)
-- **Baseline: (c), the current specification**, reported as an association, not as the causal effect of the toll.
-- **Supplementary, reported in full whatever they show** (`supplementary` in `reports/policy_results.json`); fixed before their results were seen, and neither replaces the baseline:
+### Headline specification and supplementary analyses (updated 2026-12-04)
+- **Baseline: official-polygon DiD**, reported as an association, not as the causal effect of the toll.
+- Edge buffer, strip drop, drop-new-construction, wild cluster bootstrap, and other checks are **sensitivities only** and do not replace the baseline—even when more significant.
+- **Supplementary, reported in full whatever they show** (`supplementary` in `reports/policy_results.json`); fixed before their results were seen:
 
 | Estimate | Effect | 95% CI | p | Sales | Clusters |
 |---|---|---|---|---|---|
-| Baseline DiD, 2019–2025 (c) | −4.3% | −8.7% to +0.4% | 0.07 | 78,197 | 31 |
-| (a) DiD on sales from 2023-01-01 | −2.6% | −7.7% to +2.9% | 0.35 | 31,656 | 30 |
-| (b) DiD on cross-fitted residuals | −2.9% | −6.2% to +0.7% | 0.11 | 78,197 | 31 |
+| Baseline DiD, official polygon, 2019–2025 | −4.6% | −9.1% to +0.1% (clustered) | 0.05 | 76,049 | 31 |
+| Same point, wild cluster bootstrap | −4.6% | −8.9% to −0.2% (percentile) | — | 76,049 | 31 |
+| With 0.004° edge buffer (sensitivity) | −4.3% | −8.7% to +0.4% | 0.07 | 78,197 | 31 |
+| (a) DiD on sales from 2023-01-01 | −2.6% | −7.7% to +2.9% | 0.35 | — | — |
+| (b) DiD on cross-fitted residuals | −2.9% | −6.2% to +0.7% | 0.11 | — | — |
 
-**Reading for the report.** The baseline DiD estimate is −4.3% (95% CI −8.7% to +0.4%). Pre-policy placebo start dates produce negative estimates in the same direction and of similar or larger size, which is a warning about identification; on their own they do not establish a structural break in 2021–2022. Together with possible spillover and limited comparability of the homes sold, this weakens a causal reading. With the current data and comparison design, the relative price change cannot be reliably attributed to congestion pricing; this does not show that the toll had no effect. The report leads with the baseline estimate and its identification limits, presents the supplementary analyses in full, and does not pick the most significant or the flattest result as the answer.
+**Reading for the report.** The locked baseline is −4.6% under the official polygon. Pre-policy placebos remain a parallel-trends **warning**. More-significant sensitivities (e.g. drop new construction ≈ −5.6%) are shown in the ledger and not promoted. The relative price change cannot be reliably attributed to congestion pricing; that does not show the toll had no effect.
 
 ## Data (pulled by `src/ingest.py`)
 | Source | ID | Use |
@@ -182,7 +185,7 @@ Reading so far: a small negative gap that is not significant against UWS/UES, wi
 ## Open questions for the team
 - Backup comparison is only two boards. Widen to more Brooklyn/Queens waterfront boards?
 - Co-op sales without apartment numbers (20%) can't enter repeat sales. Worth parsing the address harder?
-- Neighborhood clusters number about 30, so clustered SEs are on the edge. Consider wild cluster bootstrap for the final report.
+- Neighborhood clusters number about 30, so clustered SEs are on the edge. Wild cluster bootstrap added (399 draws); still report as uncertainty only.
 - The CB 107/108 strip between 59th and 60th St is in the zone by the polygon. Keep it there, or drop it as a border band?
 
 ## Deliverables
@@ -204,11 +207,11 @@ Each section answers the same sentence—zone prices vs outside after 2025-01-05
 | 5 | Alternatives when 99.8% area missing; building ≠ unit | Done |
 | 6 | Interactions: type × age × neighborhood × era × price | Done (era, interaction, neighborhood panels) |
 | 7 | Pre-toll treatment/control comparability; CIs; event study | Done (+ pre-toll trait table; ref-2023Q3 chart) |
-| 8 | Buffer vs polygon; inspect 2,155 | Done (+ same-spec DiD sensitivity ≈ −4.6% vs −4.3%) |
+| 8 | Buffer vs polygon; inspect 2,155 | Done (polygon locked as main; buffer ≈ −4.3% sensitivity) |
 | 9 | Season, CPI prices, mortgage rates, pandemic/recovery | Done (volume + seasonal prices) |
 | 10 | Repeat sales; missing unit-id selection bias | Done |
 | 11 | Predictor visuals; missingness by type/region; outliers; cleaning/transform viz | Done (`11_*.png`) |
 | 12 | Cut repetitive methods; reproducible sensitivity; keep unexpected findings | Done |
 | 13 | Two weeks: validation + multivariate + storytelling, not more models | Adopted |
 
-311 is one supporting paragraph. Closing keeps baseline −4.3% (−8.7% to +0.4%) as an association. Build: `python3 -m src.validate_report && python3 -m src.build_report`.
+311 is one supporting paragraph. Closing locks baseline −4.6% (clustered CI −9.1% to +0.1%; wild bootstrap −8.9% to −0.2%) as an association with a sensitivity ledger. Build: `python3 -m src.validate_report && python3 -m src.build_report`.

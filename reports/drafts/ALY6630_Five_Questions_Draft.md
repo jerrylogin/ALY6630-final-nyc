@@ -22,7 +22,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 **What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only 0.015 (not material under the pre-fixed rule).
 
-**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later −4.3% associations are not an artifact of picking $10,000 alone.
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later -4.6% associations are not an artifact of picking $10,000 alone.
 
 ### Table 1. Cleaning decisions (rows only)
 
@@ -124,7 +124,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ## 3. Before tolling, were the two groups comparable?
 
-**What we are checking.** Whether the −4.3% baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
+**What we are checking.** Whether the -4.6% polygon baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
 
 **Figure (here).**
 
@@ -169,13 +169,13 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 **What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks (including the 2023Q3-referenced event study) are not significant. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
 
-**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating −4.3% as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
+**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating -4.6% as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
 
 ---
 
 ## 4. Were homes assigned to the wrong side of the zone?
 
-**What we are checking.** Main analysis uses the official MTA polygon. The 0.004° edge buffer is added back only as sensitivity. The 2,155 buffer sales are profiled on their own. 200 m and 400 m donuts and the 59th–60th Street strip stay in this section.
+**What we are checking.** **Baseline treatment uses the official MTA polygon.** The 0.004° edge buffer is sensitivity only. The 2,155 buffer sales are profiled on their own. 200 m and 400 m donuts and the 59th–60th Street strip stay in this section.
 
 **Figure (here).**
 
@@ -187,9 +187,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.*
 
-**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums (1,815 vs 340 cooperatives), concentrated in Tribeca (1,024) and the Lower East Side (734), with median price about $1.37 million. Dropping the buffer reduces the zone from 45,896 to 43,741 sales; those 2,155 move to “other,” not into the UWS/UES comparison. The descriptive zone–comparison log-median gap barely changes. Re-estimating the **same** frozen DiD specification on polygon-only groups yields -4.6% (95% CI -9.1% to 0.1%), versus -4.3% with the buffer—a shift of about -0.30 percentage points. The 59th–60th Street strip covers 604 sales. Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%, both inside the main confidence interval.
+**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums, concentrated in Tribeca and the Lower East Side. Under the locked baseline they are **not** in the zone (they sit in `other`); adding them back is the `with_edge_buffer` sensitivity (-4.3% vs baseline -4.6%). Dropping the 59–60 St strip yields -4.3%. Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%.
 
-**What this means for a toll-effect reading.** Edge misclassification is real, but neither the descriptive gap nor the same-spec DiD moves enough under polygon-only assignment to change the association reading. Boundary uncertainty still weakens causal confidence alongside spillover diagnostics; it does not by itself create the baseline negative association. The reported baseline remains the buffered specification for continuity with prior results; polygon-only is the documented sensitivity.
+**What this means for a toll-effect reading.** Edge sales are a real classification issue, but moving them in or out of the zone does not flip the association reading. Spillover diagnostics remain inconclusive. Boundary rules are therefore documented as sensitivities around a polygon baseline, not as a search for a preferred estimate.
 
 ---
 
@@ -221,9 +221,27 @@ Traffic-related 311 complaints are supporting context only. After collapsing dup
 
 ## Closing
 
-The baseline association remains **−4.3%** (95% CI **−8.7% to +0.4%**, p = .07). That is an association between zone location and post-toll sale prices after the frozen controls, not an established causal effect of congestion pricing.
+### Locked baseline and sensitivity ledger
 
-Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) boundary assignment can misclassify edge sales even though the descriptive gap is stable with or without the buffer; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected results are kept as estimated: the insignificant −4.3% baseline, the insignificant −3.7% repeat-sales check, and the insignificant 311 traffic DiD are not replaced by more significant alternatives. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
+| Specification | Estimate | 95% CI | p | Main result? |
+|---|---:|---|---:|---|
+| Baseline: official polygon | -4.6% | -9.1% to 0.1% | 0.05 | yes |
+| Wild cluster bootstrap CI (same point) | -4.6% | -8.9% to -0.2% | — | no |
+| With 0.004° edge buffer | -4.3% | -8.7% to 0.4% | 0.07 | no |
+| Drop 59–60 St strip | -4.3% | -8.7% to 0.2% | 0.06 | no |
+| Drop new construction (age ≤ 3) | -5.6% | -9.5% to -1.6% | 0.01 | no |
+| Drop 2020 | -3.8% | -8.4% to 1.0% | 0.12 | no |
+| Condo only | -7.5% | -15.5% to 1.2% | 0.09 | no |
+| Co-op only | -2.7% | -7.6% to 2.6% | 0.31 | no |
+| Short window from 2023 | -2.7% | -7.9% to 2.8% | 0.33 | no |
+| Cross-fitted residual DiD | -3.7% | -6.8% to -0.4% | 0.03 | no |
+| Backup BK/QN comparison | -12.5% | -20.2% to -3.9% | 0.00 | no |
+
+*Reading rule (fixed before seeing the ledger): the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
+
+The locked baseline association is **-4.6%** (clustered 95% CI **-9.1% to 0.1%**, p = 0.05; n = 76,049). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **-8.9% to -0.2%** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
+
+Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) edge-buffer and strip assignment can move sales across the boundary without changing the association story; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected or more-significant sensitivities (including drop-new-construction at about -5.6%) are retained in the ledger and are not promoted. The insignificant repeat-sales check (about -3.6%, p = 0.12) and the insignificant 311 traffic DiD stay as estimated. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
 
 ---
 

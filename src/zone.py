@@ -8,19 +8,17 @@ Tags every clean sale with its study group:
     backup      Downtown Brooklyn (BK 302) or Long Island City (QN 402)
     other       everything else (e.g. Harlem, Washington Heights); not used
 
-The geofence follows the tolled streets, so it leaves out the West Side
-Highway and FDR Drive edges. Buildings geocoded onto those edges (e.g.
-20 West Street in the Financial District) land just outside it. A sale
-in MN 101-106 within ZONE_BUFFER_DEG of the polygon therefore counts as
-in the zone. Sales without coordinates (about 2%) fall back to the
-community board proxy (MN 101-106). zone_source records which rule
-decided: "polygon", "edge_buffer" or "board_proxy".
+Main assignment uses the official geofence only (plus a community-board
+proxy when coordinates are missing). The geofence follows tolled streets
+and leaves out West Side Highway / FDR edges, so about 2,150 CB 101-106
+sales geocode just outside it. Those sales are flagged as edge_buffer and
+enter group_buffered for sensitivity only — they are not in the main zone.
 
 Functions:
     load_zone_polygon - shapely polygon from data/raw/zone_polygon.geojson
     in_zone           - point-in-polygon for longitude/latitude columns
     boundary_distance_m - signed distance to the polygon edge in metres
-    assign_groups     - in_zone, zone_proxy, zone_source and group columns
+    assign_groups     - in_zone, group, group_buffered, zone_source, ...
     run_zone          - all of the above on the clean table
 
 Author: Jerry Sun
@@ -97,15 +95,26 @@ def boundary_distance_m(longitude, latitude, polygon):
     return pd.Series(signed, index=longitude.index)
 
 
+def _label_groups(in_zone_flag, manhattan, board, is_backup):
+    """Map a boolean in-zone flag to zone / comparison / backup / other."""
+    return np.select(
+        [in_zone_flag, manhattan & board.isin(COMPARISON_BOARDS), is_backup],
+        ["zone", "comparison", "backup"],
+        default="other",
+    )
+
+
 def assign_groups(sales, polygon):
     """
-    Add in_zone, zone_proxy, zone_source and group.
+    Add in_zone, in_zone_buffered, zone_proxy, zone_source, group and
+    group_buffered.
+
+    Main `group` uses the official polygon only (board proxy if no
+    coordinates). `group_buffered` adds the 0.004° edge band for CB 101-106.
 
     Returns
     -------
     tuple (pd.DataFrame, dict)
-        Summary has group counts and how often the polygon and the
-        board proxy disagree in Manhattan.
     """
     sales = sales.copy()
     board = sales["community_board"].astype("string")
@@ -113,27 +122,42 @@ def assign_groups(sales, polygon):
 
     sales["zone_proxy"] = manhattan & board.isin(ZONE_PROXY_BOARDS)
     polygon_flag = in_zone(sales["longitude"], sales["latitude"], polygon)
-    edge_flag = in_zone(sales["longitude"], sales["latitude"], polygon.buffer(ZONE_BUFFER_DEG))
+    edge_flag = in_zone(
+        sales["longitude"], sales["latitude"], polygon.buffer(ZONE_BUFFER_DEG)
+    )
     on_edge = (~polygon_flag & edge_flag & sales["zone_proxy"]).fillna(False)
-    sales["zone_source"] = np.select([polygon_flag.isna(), on_edge],
-                                     ["board_proxy", "edge_buffer"], default="polygon")
-    sales["in_zone"] = ((polygon_flag | on_edge).fillna(sales["zone_proxy"]) & manhattan).astype(bool)
+
+    sales["zone_source"] = np.select(
+        [polygon_flag.isna(), on_edge],
+        ["board_proxy", "edge_buffer"],
+        default="polygon",
+    )
+    # Main treatment: official polygon (or board proxy when coords missing).
+    sales["in_zone"] = (
+        polygon_flag.fillna(sales["zone_proxy"]) & manhattan
+    ).astype(bool)
+    sales["in_zone_buffered"] = (
+        (polygon_flag | on_edge).fillna(sales["zone_proxy"]) & manhattan
+    ).astype(bool)
 
     pairs = list(zip(sales["borough"].astype("string"), board))
     is_backup = pd.Series([pair in BACKUP_BOARDS for pair in pairs], index=sales.index)
-    sales["group"] = np.select(
-        [sales["in_zone"], manhattan & board.isin(COMPARISON_BOARDS), is_backup],
-        ["zone", "comparison", "backup"],
-        default="other",
+    sales["group"] = _label_groups(sales["in_zone"], manhattan, board, is_backup)
+    sales["group_buffered"] = _label_groups(
+        sales["in_zone_buffered"], manhattan, board, is_backup
     )
 
     checked = manhattan & polygon_flag.notna()
-    disagree = checked & (sales["in_zone"] != sales["zone_proxy"])
+    # 59th–60th St strip: inside the official polygon but in CB 107/108.
+    strip = checked & polygon_flag.fillna(False) & board.isin(COMPARISON_BOARDS)
     summary = {
+        "main_assignment": "official_polygon",
         "groups": sales["group"].value_counts().to_dict(),
+        "groups_buffered": sales["group_buffered"].value_counts().to_dict(),
         "zone_source": sales["zone_source"].value_counts().to_dict(),
-        "polygon_vs_proxy_disagree": int(disagree.sum()),
-        "disagree_by_board": board[disagree].value_counts().to_dict(),
+        "edge_buffer_sales": int(on_edge.sum()),
+        "polygon_vs_proxy_disagree": int(strip.sum()),
+        "disagree_by_board": board[strip].value_counts().to_dict(),
     }
     return sales, summary
 

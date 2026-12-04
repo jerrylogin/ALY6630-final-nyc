@@ -964,38 +964,25 @@ def pretrend_similarity(sales):
 
 def polygon_only_did(sales):
     """
-    Same frozen DiD specification on polygon-only vs buffered groups
-    (point 8 sensitivity; not a new model type).
+    Baseline = official polygon (`group`). Sensitivity = edge buffer
+    (`group_buffered`). Same DiD specification; not a new model type.
     """
     from src.event_study import diff_in_diff, policy_sample
 
-    polygon = zone.load_zone_polygon()
-    board = sales["community_board"].astype("string")
-    manhattan = sales["borough"].astype("string") == "1"
-    polygon_flag = zone.in_zone(sales["longitude"], sales["latitude"], polygon)
-    in_zone_poly = (
-        polygon_flag.fillna(manhattan & board.isin(zone.ZONE_PROXY_BOARDS)) & manhattan
-    )
-    pairs = list(zip(sales["borough"].astype("string"), board))
-    is_backup = pd.Series([pair in zone.BACKUP_BOARDS for pair in pairs], index=sales.index)
-    group_poly = np.select(
-        [in_zone_poly, manhattan & board.isin(zone.COMPARISON_BOARDS), is_backup],
-        ["zone", "comparison", "backup"],
-        default="other",
-    )
-    poly_sales = sales.copy()
-    poly_sales["group"] = group_poly
-
-    buffered = diff_in_diff(policy_sample(sales))
-    polygon_only = diff_in_diff(policy_sample(poly_sales))
+    polygon_only = diff_in_diff(policy_sample(sales))
+    buffered_sales = sales.copy()
+    if "group_buffered" in buffered_sales.columns:
+        buffered_sales["group"] = buffered_sales["group_buffered"]
+    buffered = diff_in_diff(policy_sample(buffered_sales))
     return {
-        "with_buffer": buffered,
         "polygon_only": polygon_only,
-        "pct_point_shift": float(polygon_only["pct"] - buffered["pct"]),
+        "with_buffer": buffered,
+        "pct_point_shift": float(buffered["pct"] - polygon_only["pct"]),
+        "baseline": "official_polygon",
         "reading": (
-            "Same log-price DiD controls and clustering; only the zone "
-            "definition changes. A shift under 1 percentage point leaves "
-            "the association reading unchanged."
+            "Baseline uses the official polygon. Adding the edge buffer is a "
+            "sensitivity; a shift under 1 percentage point leaves the "
+            "association reading unchanged."
         ),
     }
 
@@ -1038,7 +1025,7 @@ def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
 
     section4 = boundary_sensitivity(sales)
     # DiD sensitivity uses the uncorrected zoned frame so it matches the
-    # frozen baseline (−4.3%); numeric corrections above are for EDA only.
+    # frozen models; polygon-only baseline (−4.6%); numeric corrections above are for EDA only.
     section4["did_sensitivity"] = polygon_only_did(raw_sales)
     figures["edge_buffer"] = plot_edge_buffer_profile(sales)
 

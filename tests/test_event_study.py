@@ -122,3 +122,12 @@ def test_supplementary_estimates_recover_the_effect(simulated):
     result = event_study.supplementary(simulated)
     assert result["did_from_2023"]["coef"] == pytest.approx(EFFECT, abs=0.01)
     assert result["did_residual"]["coef"] == pytest.approx(EFFECT, abs=0.01)
+
+
+def test_wild_cluster_bootstrap_covers_the_effect(simulated):
+    boot = event_study.wild_cluster_bootstrap(simulated, n_boot=99, seed=2)
+    assert boot["ci_pct"][0] < boot["ci_pct"][1]
+    assert boot["coef"] == pytest.approx(EFFECT, abs=0.015)
+    assert boot["n_boot"] == 99
+    # Percentile CI should cover the known simulated effect.
+    assert boot["ci_pct"][0] <= EFFECT * 100 <= boot["ci_pct"][1]

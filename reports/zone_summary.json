@@ -1,5 +1,12 @@
 {
+  "main_assignment": "official_polygon",
   "groups": {
+    "zone": 43741,
+    "comparison": 32974,
+    "backup": 12229,
+    "other": 10764
+  },
+  "groups_buffered": {
     "zone": 45896,
     "comparison": 32974,
     "backup": 12229,
@@ -10,6 +17,7 @@
     "edge_buffer": 2155,
     "board_proxy": 1532
   },
+  "edge_buffer_sales": 2155,
   "polygon_vs_proxy_disagree": 604,
   "disagree_by_board": {
     "107": 338,

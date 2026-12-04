@@ -252,18 +252,72 @@ def policy_sample(sales, comparison="comparison"):
     return frame.reset_index(drop=True)
 
 
-def robustness(frame, backup_frame):
-    """Every check in PLAN.md as one DiD each."""
+def wild_cluster_bootstrap(frame, post_column="post", outcome="log_price",
+                           controls=DID_CONTROLS, cluster="neighborhood",
+                           n_boot=399, seed=42):
+    """
+    Wild cluster bootstrap (Rademacher) CI for the zone x post coefficient.
+
+    ~30 neighborhood clusters make conventional clustered SEs fragile; the
+    percentile interval from re-fitting on cluster-weighted residuals is the
+    preferred uncertainty for the headline association.
+    """
+    extra = f" + {controls}" if controls else ""
+    formula = f"{outcome} ~ treated + treated:{post_column}{extra} + C(quarter)"
+    term = f"treated:{post_column}"
+    fit = _cluster_fit(formula, frame)
+    beta = float(fit.params[term])
+    fitted = fit.fittedvalues.to_numpy()
+    resid = fit.resid.to_numpy()
+    groups = pd.factorize(frame[cluster])[0]
+    unique = np.unique(groups)
+    rng = np.random.default_rng(seed)
+    boots = np.empty(n_boot)
+    y_col = outcome
+    work = frame.copy()
+    for b in range(n_boot):
+        weights = rng.choice([-1.0, 1.0], size=len(unique))
+        w = weights[groups]
+        work[y_col] = fitted + w * resid
+        try:
+            boots[b] = float(smf.ols(formula, data=work).fit().params[term])
+        except Exception:
+            boots[b] = np.nan
+    boots = boots[np.isfinite(boots)]
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    return {
+        "coef": beta,
+        "pct": pct(beta),
+        "ci_pct": [pct(lo), pct(hi)],
+        "n_boot": int(len(boots)),
+        "n_clusters": int(len(unique)),
+        "seed": seed,
+    }
+
+
+def robustness(frame, backup_frame, buffered_frame=None, strip_mask=None):
+    """Headline sensitivities; none of these replace the polygon baseline."""
     placebo = frame[frame["year"].isin(PRE_YEARS)].copy()
     placebo["placebo_post"] = (placebo["sale_date"] >= PLACEBO_START).astype(int)
-    return {
+    out = {
         "placebo_2023": diff_in_diff(placebo, post_column="placebo_post"),
         "drop_2025q1": diff_in_diff(frame[frame["quarter"] != "2025Q1"]),
         "drop_2020": diff_in_diff(frame[frame["year"] != 2020]),
         "condo_only": diff_in_diff(frame[frame["tenure"] == "condo"]),
         "coop_only": diff_in_diff(frame[frame["tenure"] == "coop"]),
         "backup_comparison": diff_in_diff(backup_frame),
+        "drop_new_construction": diff_in_diff(
+            frame[~(frame["building_age"].notna() & (frame["building_age"] <= NEW_CONSTRUCTION_AGE))]
+        ),
+        "wild_cluster_bootstrap": wild_cluster_bootstrap(frame),
     }
+    if buffered_frame is not None:
+        out["with_edge_buffer"] = diff_in_diff(buffered_frame)
+    if strip_mask is not None:
+        # strip_mask aligns to the full sales index before policy_sample; callers
+        # pass a boolean series on the policy frame instead when already sampled.
+        out["drop_59_60_strip"] = diff_in_diff(frame.loc[~strip_mask])
+    return out
 
 
 def plot_event_study(coefs, path=EVENT_CHART_PATH, reference=features.REFERENCE_QUARTER):
@@ -509,7 +563,11 @@ def diagnostics(frame, polygon):
 # ---------------------------------------------------------------------------
 def run_policy(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
     """Residuals, event study, DiD, repeat sales, robustness, supplementary
-    estimates and diagnostics; write results."""
+    estimates and diagnostics; write results.
+
+    Baseline treatment uses the official polygon (`group`). The edge-buffer
+    assignment is a sensitivity only (`group_buffered`).
+    """
     sales = features.add_features(pd.read_parquet(zoned_path))
     best = json.loads(model.RESULTS_PATH.read_text())
     name = best["best_model"]
@@ -520,13 +578,39 @@ def run_policy(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
     coefs, pre_trend = event_study(frame)
     plot_event_study(coefs)
 
+    # Buffer sensitivity: same controls, alternative group labels.
+    buffered_sales = sales.copy()
+    if "group_buffered" in buffered_sales.columns:
+        buffered_sales["group"] = buffered_sales["group_buffered"]
+    buffered_frame = policy_sample(buffered_sales)
+
+    # 59–60 St strip: CB 107/108 sales that the official polygon puts in zone.
+    strip_mask = (
+        (frame["community_board"].astype("string").isin(["107", "108"]))
+        & (frame["treated"] == 1)
+    ) if "community_board" in frame.columns else pd.Series(False, index=frame.index)
+
     results = {
+        "baseline_spec": {
+            "treatment": "official_polygon",
+            "comparison": "MN_107_108_outside_polygon",
+            "reading": "association",
+            "note": (
+                "Baseline uses the official MTA polygon. Edge-buffer and "
+                "other checks are sensitivities and do not replace the baseline."
+            ),
+        },
         "price_model": {"name": name, "params": params},
         "event_study": coefs.to_dict(orient="records"),
         "pre_trend_test": pre_trend,
         "diff_in_diff": diff_in_diff(frame),
         "repeat_sales": repeat_sales(frame),
-        "robustness": robustness(frame, policy_sample(sales, comparison="backup")),
+        "robustness": robustness(
+            frame,
+            policy_sample(sales, comparison="backup"),
+            buffered_frame=buffered_frame,
+            strip_mask=strip_mask,
+        ),
         "supplementary": supplementary(frame),
         "diagnostics": diagnostics(frame, zone.load_zone_polygon()),
     }
@@ -536,6 +620,12 @@ def run_policy(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
 
 if __name__ == "__main__":
     policy = run_policy()
-    print(json.dumps({k: policy[k] for k in ("pre_trend_test", "diff_in_diff", "repeat_sales")},
-                     indent=2))
+    print(json.dumps({
+        "baseline_spec": policy["baseline_spec"],
+        "diff_in_diff": policy["diff_in_diff"],
+        "wild_bootstrap": policy["robustness"]["wild_cluster_bootstrap"],
+        "with_edge_buffer": policy["robustness"].get("with_edge_buffer"),
+        "drop_new_construction": policy["robustness"]["drop_new_construction"],
+        "repeat_sales": policy["repeat_sales"],
+    }, indent=2))
     sys.exit(0)

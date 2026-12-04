@@ -89,9 +89,35 @@ def build_markdown(cleaning, policy, validation, zone, text311):
     s5 = validation["section5_repeat_sales"]
     did = policy["diff_in_diff"]
     repeat = policy["repeat_sales"]
+    rob = policy.get("robustness", {})
     did_sens = s4.get("did_sensitivity", {})
     corrections = s1.get("corrections", {}).get("corrections", [])
     pre_traits = s3.get("pre_toll_similarity", {}).get("pre_toll_traits", [])
+    baseline_pct = did["pct"]
+    boot = rob.get("wild_cluster_bootstrap", {})
+
+    def _spec_row(name, d, main="no"):
+        if not d:
+            return ""
+        ci = d.get("ci_pct")
+        ci_txt = f"{ci[0]:.1f}% to {ci[1]:.1f}%" if ci else "—"
+        p = d.get("p")
+        p_txt = f"{p:.2f}" if p is not None else "—"
+        return f"| {name} | {_pct(d['pct'])} | {ci_txt} | {p_txt} | {main} |"
+
+    spec_rows = "\n".join(r for r in [
+        _spec_row("Baseline: official polygon", did, "yes"),
+        _spec_row("Wild cluster bootstrap CI (same point)", boot, "no"),
+        _spec_row("With 0.004° edge buffer", rob.get("with_edge_buffer"), "no"),
+        _spec_row("Drop 59–60 St strip", rob.get("drop_59_60_strip"), "no"),
+        _spec_row("Drop new construction (age ≤ 3)", rob.get("drop_new_construction"), "no"),
+        _spec_row("Drop 2020", rob.get("drop_2020"), "no"),
+        _spec_row("Condo only", rob.get("condo_only"), "no"),
+        _spec_row("Co-op only", rob.get("coop_only"), "no"),
+        _spec_row("Short window from 2023", policy.get("supplementary", {}).get("did_from_2023"), "no"),
+        _spec_row("Cross-fitted residual DiD", policy.get("supplementary", {}).get("did_residual"), "no"),
+        _spec_row("Backup BK/QN comparison", rob.get("backup_comparison"), "no"),
+    ] if r)
 
     thr_rows = "\n".join(
         f"| ${t['min_price']:,} | {t['n']:,} | {_money(t['median'])} | "
@@ -146,7 +172,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 **What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f} (not material under the pre-fixed rule).
 
-**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later −4.3% associations are not an artifact of picking $10,000 alone.
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later {_pct(baseline_pct)} associations are not an artifact of picking $10,000 alone.
 
 ### Table 1. Cleaning decisions (rows only)
 
@@ -226,7 +252,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ## 3. Before tolling, were the two groups comparable?
 
-**What we are checking.** Whether the −4.3% baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
+**What we are checking.** Whether the {_pct(baseline_pct)} polygon baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
 
 **Figure (here).**
 
@@ -270,13 +296,13 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 **What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks (including the 2023Q3-referenced event study) are not significant. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
 
-**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating −4.3% as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
+**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating {_pct(baseline_pct)} as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
 
 ---
 
 ## 4. Were homes assigned to the wrong side of the zone?
 
-**What we are checking.** Main analysis uses the official MTA polygon. The 0.004° edge buffer is added back only as sensitivity. The 2,155 buffer sales are profiled on their own. 200 m and 400 m donuts and the 59th–60th Street strip stay in this section.
+**What we are checking.** **Baseline treatment uses the official MTA polygon.** The 0.004° edge buffer is sensitivity only. The 2,155 buffer sales are profiled on their own. 200 m and 400 m donuts and the 59th–60th Street strip stay in this section.
 
 **Figure (here).**
 
@@ -288,9 +314,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.*
 
-**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums (1,815 vs 340 cooperatives), concentrated in Tribeca (1,024) and the Lower East Side (734), with median price about $1.37 million. Dropping the buffer reduces the zone from 45,896 to 43,741 sales; those 2,155 move to “other,” not into the UWS/UES comparison. The descriptive zone–comparison log-median gap barely changes. Re-estimating the **same** frozen DiD specification on polygon-only groups yields {did_sens.get('polygon_only', {}).get('pct', float('nan')):.1f}% (95% CI {did_sens.get('polygon_only', {}).get('ci_pct', [float('nan'), float('nan')])[0]:.1f}% to {did_sens.get('polygon_only', {}).get('ci_pct', [float('nan'), float('nan')])[1]:.1f}%), versus {did_sens.get('with_buffer', {}).get('pct', float('nan')):.1f}% with the buffer—a shift of about {did_sens.get('pct_point_shift', float('nan')):.2f} percentage points. The 59th–60th Street strip covers 604 sales. Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%, both inside the main confidence interval.
+**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums, concentrated in Tribeca and the Lower East Side. Under the locked baseline they are **not** in the zone (they sit in `other`); adding them back is the `with_edge_buffer` sensitivity ({_pct(rob.get('with_edge_buffer', {}).get('pct', float('nan')))} vs baseline {_pct(baseline_pct)}). Dropping the 59–60 St strip yields {_pct(rob.get('drop_59_60_strip', {}).get('pct', float('nan')))}. Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%.
 
-**What this means for a toll-effect reading.** Edge misclassification is real, but neither the descriptive gap nor the same-spec DiD moves enough under polygon-only assignment to change the association reading. Boundary uncertainty still weakens causal confidence alongside spillover diagnostics; it does not by itself create the baseline negative association. The reported baseline remains the buffered specification for continuity with prior results; polygon-only is the documented sensitivity.
+**What this means for a toll-effect reading.** Edge sales are a real classification issue, but moving them in or out of the zone does not flip the association reading. Spillover diagnostics remain inconclusive. Boundary rules are therefore documented as sensitivities around a polygon baseline, not as a search for a preferred estimate.
 
 ---
 
@@ -322,9 +348,17 @@ Traffic-related 311 complaints are supporting context only. After collapsing dup
 
 ## Closing
 
-The baseline association remains **−4.3%** (95% CI **−8.7% to +0.4%**, p = .07). That is an association between zone location and post-toll sale prices after the frozen controls, not an established causal effect of congestion pricing.
+### Locked baseline and sensitivity ledger
 
-Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) boundary assignment can misclassify edge sales even though the descriptive gap is stable with or without the buffer; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected results are kept as estimated: the insignificant −4.3% baseline, the insignificant −3.7% repeat-sales check, and the insignificant 311 traffic DiD are not replaced by more significant alternatives. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
+| Specification | Estimate | 95% CI | p | Main result? |
+|---|---:|---|---:|---|
+{spec_rows}
+
+*Reading rule (fixed before seeing the ledger): the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
+
+The locked baseline association is **{_pct(baseline_pct)}** (clustered 95% CI **{_pct(did['ci_pct'][0])} to {_pct(did['ci_pct'][1])}**, p = {did['p']:.2f}; n = {did['n']:,}). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **{_pct(boot.get('ci_pct', [float('nan'), float('nan')])[0])} to {_pct(boot.get('ci_pct', [0.0, float('nan')])[1])}** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
+
+Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) edge-buffer and strip assignment can move sales across the boundary without changing the association story; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected or more-significant sensitivities (including drop-new-construction at about {_pct(rob.get('drop_new_construction', {}).get('pct', float('nan')))}) are retained in the ledger and are not promoted. The insignificant repeat-sales check (about {_pct(repeat['pct'])}, p = {repeat['p']:.2f}) and the insignificant 311 traffic DiD stay as estimated. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
 
 ---
 
@@ -364,6 +398,8 @@ def build_docx(cleaning, policy, validation, zone, text311):
     s5 = validation["section5_repeat_sales"]
     did = policy["diff_in_diff"]
     repeat = policy["repeat_sales"]
+    rob = policy.get("robustness", {})
+    boot = rob.get("wild_cluster_bootstrap", {})
     did_sens = s4.get("did_sensitivity", {})
     corrections = s1.get("corrections", {}).get("corrections", [])
     pre_traits = s3.get("pre_toll_similarity", {}).get("pre_toll_traits", [])
@@ -559,7 +595,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
     add_heading(doc, "3. Before tolling, were the two groups comparable?", 1)
     add_para(
         doc,
-        "What we are checking. Whether the −4.3% baseline can be read as a toll effect "
+        f"What we are checking. Whether the {_pct(did['pct'])} baseline can be read as a toll effect "
         "depends on three pre-toll checks: similar homes, similar sale mix, and prices that "
         "moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant "
         "at 5%, parallel trends are reported as a warning, not as “pre-toll trends were "
@@ -612,20 +648,19 @@ def build_docx(cleaning, policy, validation, zone, text311):
     )
     add_para(
         doc,
-        "What this means for a toll-effect reading. Pre-toll placebos that are already "
-        "negative and significant are a warning against treating −4.3% as the toll’s causal "
-        "effect. Sale-mix differences and pandemic disruption further weaken a simple "
-        "parallel-trends story. Section 3 limits, rather than licenses, a causal reading.",
+        f"What this means for a toll-effect reading. Pre-toll placebos that are already "
+        f"negative and significant are a warning against treating {_pct(did['pct'])} as the "
+        "toll’s causal effect. Sale-mix differences and pandemic disruption further weaken "
+        "a simple parallel-trends story. Section 3 limits, rather than licenses, a causal reading.",
     )
 
     # --- Section 4 ---
     add_heading(doc, "4. Were homes assigned to the wrong side of the zone?", 1)
     add_para(
         doc,
-        "What we are checking. Main analysis uses the official MTA polygon. The 0.004° "
-        "edge buffer is added back only as sensitivity. The 2,155 buffer sales are profiled "
-        "on their own. 200 m and 400 m donuts and the 59th–60th Street strip stay in this "
-        "section.",
+        "What we are checking. Baseline treatment uses the official MTA polygon. The "
+        "0.004° edge buffer is sensitivity only. The 2,155 buffer sales are profiled on "
+        "their own. 200 m and 400 m donuts and the 59th–60th Street strip stay in this section.",
     )
     add_para(doc, "Figure (here).")
     add_figure(doc, FIG / "eda" / "07_boundary_map.png",
@@ -633,30 +668,20 @@ def build_docx(cleaning, policy, validation, zone, text311):
     add_figure(doc, FIG / "validation" / "04_edge_buffer_profile.png",
                "Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.")
     edge = s4["edge_buffer_sales"]
-    poly_did = did_sens.get("polygon_only", {})
-    buf_did = did_sens.get("with_buffer", {})
     add_para(
         doc,
         f"What the figures show. All {edge['n']:,} buffer sales lie outside the official "
-        f"polygon. They are mostly condominiums ({edge['by_tenure'].get('condo', 0):,} vs "
-        f"{edge['by_tenure'].get('coop', 0):,} cooperatives), concentrated in Tribeca and "
-        f"the Lower East Side, with median price about {_money(edge['median_price'])}. "
-        f"Dropping the buffer reduces the zone from {s4['with_buffer']['n_zone']:,} to "
-        f"{s4['polygon_only']['n_zone']:,}. The same frozen DiD specification on "
-        f"polygon-only groups gives {_pct(poly_did.get('pct', float('nan')))} "
-        f"(95% CI {_pct(poly_did.get('ci_pct', [float('nan')])[0])} to "
-        f"{_pct(poly_did.get('ci_pct', [0, float('nan')])[1])}), versus "
-        f"{_pct(buf_did.get('pct', float('nan')))} with the buffer "
-        f"(shift {did_sens.get('pct_point_shift', float('nan')):.2f} points). "
-        f"The 59th–60th Street strip covers {s4['strip_59_60']['n']:,} sales. Prior DiD "
-        "donuts (−5.8%, −7.2%) sit inside the main confidence interval.",
+        f"polygon. Under the locked baseline they are not in the zone. Adding them back "
+        f"gives {_pct(rob.get('with_edge_buffer', {}).get('pct', float('nan')))} versus "
+        f"baseline {_pct(did['pct'])}. Dropping the 59–60 St strip yields "
+        f"{_pct(rob.get('drop_59_60_strip', {}).get('pct', float('nan')))}. Prior DiD "
+        "donuts (−5.8%, −7.2%) sit inside the main clustered confidence interval.",
     )
     add_para(
         doc,
         "What this means for a toll-effect reading. Edge misclassification is real, but "
-        "neither the descriptive gap nor the same-spec DiD moves enough under polygon-only "
-        "assignment to change the association reading. The reported baseline remains the "
-        "buffered specification for continuity; polygon-only is the documented sensitivity.",
+        "moving those sales in or out does not flip the association reading. Spillover "
+        "diagnostics remain inconclusive.",
     )
 
     # --- Section 5 ---
@@ -707,25 +732,61 @@ def build_docx(cleaning, policy, validation, zone, text311):
 
     # --- Closing ---
     add_heading(doc, "Closing", 1)
+    add_para(doc, "Locked baseline and sensitivity ledger", bold=True)
+    ledger = [
+        ("Baseline: official polygon", did, "yes"),
+        ("Wild cluster bootstrap CI (same point)", boot, "no"),
+        ("With 0.004° edge buffer", rob.get("with_edge_buffer"), "no"),
+        ("Drop 59–60 St strip", rob.get("drop_59_60_strip"), "no"),
+        ("Drop new construction (age ≤ 3)", rob.get("drop_new_construction"), "no"),
+        ("Drop 2020", rob.get("drop_2020"), "no"),
+        ("Condo only", rob.get("condo_only"), "no"),
+        ("Co-op only", rob.get("coop_only"), "no"),
+        ("Short window from 2023", policy.get("supplementary", {}).get("did_from_2023"), "no"),
+        ("Cross-fitted residual DiD", policy.get("supplementary", {}).get("did_residual"), "no"),
+        ("Backup BK/QN comparison", rob.get("backup_comparison"), "no"),
+    ]
+    add_table(
+        doc,
+        ["Specification", "Estimate", "95% CI", "p", "Main?"],
+        [
+            [
+                name,
+                _pct(d["pct"]),
+                (f"{d['ci_pct'][0]:.1f}% to {d['ci_pct'][1]:.1f}%" if d.get("ci_pct") else "—"),
+                (f"{d['p']:.2f}" if d.get("p") is not None else "—"),
+                main,
+            ]
+            for name, d, main in ledger if d
+        ],
+    )
     add_para(
         doc,
-        f"The baseline association remains {_pct(did['pct'])} "
-        f"(95% CI {_pct(did['ci_pct'][0])} to {_pct(did['ci_pct'][1], 1)}, p = {did['p']:.2f}). "
-        "That is an association between zone location and post-toll sale prices after the "
-        "frozen controls, not an established causal effect of congestion pricing.",
+        "Reading rule (fixed before seeing the ledger): only the official-polygon DiD is "
+        "the main result. More-significant rows are sensitivities, not replacements.",
+    )
+    add_para(
+        doc,
+        f"The locked baseline association is {_pct(did['pct'])} "
+        f"(clustered 95% CI {_pct(did['ci_pct'][0])} to {_pct(did['ci_pct'][1])}, "
+        f"p = {did['p']:.2f}; n = {did['n']:,}). Wild cluster bootstrap "
+        f"({boot.get('n_boot', 399)} draws) gives "
+        f"{_pct(boot.get('ci_pct', [float('nan')])[0])} to "
+        f"{_pct(boot.get('ci_pct', [0.0, float('nan')])[1])} for the same point estimate. "
+        "The bootstrap interval does not overturn the parallel-trends warning or authorize "
+        "a causal claim.",
     )
     add_para(
         doc,
         "Four checks weaken a causal reading: (1) several pre-toll placebos are themselves "
-        "significantly negative; (2) boundary assignment can misclassify edge sales even "
-        "though the descriptive gap is stable with or without the buffer; (3) sale "
-        "composition differs across groups and shifts after tolling on the price-defined "
-        "top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment "
-        "numbers are missing. Unexpected results are kept as estimated: the insignificant "
-        f"{_pct(did['pct'])} baseline, the insignificant {_pct(repeat['pct'])} repeat-sales "
-        "check, and the insignificant 311 traffic DiD are not replaced by more significant "
-        "alternatives. With the current comparison design, the relative price change cannot "
-        "be reliably attributed to the toll; that does not show the toll had no effect.",
+        "significantly negative; (2) edge-buffer and strip assignment can move sales across "
+        "the boundary without changing the association story; (3) sale composition differs "
+        "across groups and shifts after tolling on the price-defined top-quintile share; "
+        "(4) repeat sales omit most 2021 co-ops because apartment numbers are missing. "
+        "Unexpected or more-significant sensitivities are retained in the ledger and are "
+        f"not promoted. Repeat sales are about {_pct(repeat['pct'])} (p = {repeat['p']:.2f}). "
+        "With the current comparison design, the relative price change cannot be reliably "
+        "attributed to the toll; that does not show the toll had no effect.",
     )
 
     add_heading(doc, "References", 1)
