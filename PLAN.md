@@ -192,15 +192,23 @@ Reading so far: a small negative gap that is not significant against UWS/UES, wi
 - [x] Report rewrite around five business questions (models frozen): `reports/drafts/ALY6630_Five_Questions_Draft.docx` (+ `.md`); validation in `src/validate_report.py` → `reports/validation_results.json`
 - [ ] Slides
 
-### Five-question report structure (instructor rewrite)
-Each section answers the same sentence—zone prices vs outside after 2025-01-05—with a fixed four-beat reading (check → figure → finding → implication). Existing cleaning, event-study, and diagnostic results are reused; only named validations are new; models stay frozen.
+### Five-question report structure (Vivian Clements Edwin, 2025-11-25)
+Each section answers the same sentence—zone prices vs outside after 2025-01-05—with a fixed four-beat reading (check → figure → finding → implication). Existing cleaning, event-study, and diagnostic results are reused; named validations are new; price-model artifacts stay frozen.
 
-| Section | Uses | New validation |
+| Vivian # | Ask | Status |
 |---|---|---|
-| 1. Which sales can be compared? | Cleaning log; price skew / $250m max | Year-built < 1800 or > sale year; numeric validity table; open $250m deed; price thresholds 0 / 1k / 10k / 100k |
-| 2. Without area, what explains price? | 99.8% area missing; age U-shape; correlations | Missingness by type × group; tenure × age × neighborhood × era medians; state PLUTO fields are building-level |
-| 3. Pre-toll comparability? | Sale mix; condo/co-op gaps; event study; placebos; CIs | Place figures in section; season; CPI prices; mortgage rates; 2020 vs 2021–24; parallel trends as **warning** |
-| 4. Wrong side of the zone? | 2,155 buffer sales; boundary map | Polygon-only vs buffer; profile the 2,155; donuts + 59–60 St in-section |
-| 5. Repeat sales? | −3.7% (p = .11); ~20% co-ops lack unit #; 2021 nearly all missing | Whether missing-unit co-ops are cheaper or group-concentrated |
+| 1 | Restructure EDA around business questions | Done (five sections) |
+| 2 | Figures inside sections, not after references | Done |
+| 3 | Resolve year_built=190; numeric validity + document corrections | Done in validation frame (Table 2a); frozen clean parquet unchanged |
+| 4 | $250m / packages; distributions; $10k sensitivity | Done |
+| 5 | Alternatives when 99.8% area missing; building ≠ unit | Done |
+| 6 | Interactions: type × age × neighborhood × era × price | Done (era, interaction, neighborhood panels) |
+| 7 | Pre-toll treatment/control comparability; CIs; event study | Done (+ pre-toll trait table; ref-2023Q3 chart) |
+| 8 | Buffer vs polygon; inspect 2,155 | Done (+ same-spec DiD sensitivity ≈ −4.6% vs −4.3%) |
+| 9 | Season, CPI prices, mortgage rates, pandemic/recovery | Done (volume + seasonal prices) |
+| 10 | Repeat sales; missing unit-id selection bias | Done |
+| 11 | Predictor visuals; missingness by type/region; outliers; cleaning/transform viz | Done (`11_*.png`) |
+| 12 | Cut repetitive methods; reproducible sensitivity; keep unexpected findings | Done |
+| 13 | Two weeks: validation + multivariate + storytelling, not more models | Adopted |
 
-311 is one supporting paragraph. Closing keeps baseline −4.3% (−8.7% to +0.4%) as an association and lists identification weakenings. Build with `python3 -m src.validate_report` then `python3 -m src.build_report`.
+311 is one supporting paragraph. Closing keeps baseline −4.3% (−8.7% to +0.4%) as an association. Build: `python3 -m src.validate_report && python3 -m src.build_report`.

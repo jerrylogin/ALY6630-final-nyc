@@ -70,6 +70,63 @@
         }
       ]
     },
+    "corrections": {
+      "corrections": [
+        {
+          "field": "year_built",
+          "action": "set impossible to missing; fill from MapPLUTO when reasonable",
+          "flagged": 1,
+          "corrected_to_missing": 1,
+          "filled_from_pluto": 0,
+          "note": "Resolves year_built=190 (age 1835). Frozen model inputs unchanged."
+        },
+        {
+          "field": "building_floors",
+          "action": "<= 0 \u2192 missing",
+          "flagged": 0,
+          "corrected_to_missing": 0,
+          "filled_from_pluto": 0
+        },
+        {
+          "field": "building_units",
+          "action": "<= 0 \u2192 missing",
+          "flagged": 419,
+          "corrected_to_missing": 419,
+          "filled_from_pluto": 0
+        },
+        {
+          "field": "lot_area",
+          "action": "<= 0 \u2192 missing",
+          "flagged": 153,
+          "corrected_to_missing": 153,
+          "filled_from_pluto": 0
+        },
+        {
+          "field": "gross_square_feet",
+          "action": "< 0 \u2192 missing",
+          "flagged": 0,
+          "corrected_to_missing": 0,
+          "filled_from_pluto": 0
+        },
+        {
+          "field": "latitude",
+          "action": "outside NYC box \u2192 missing",
+          "flagged": 0,
+          "corrected_to_missing": 0,
+          "filled_from_pluto": 0
+        },
+        {
+          "field": "longitude",
+          "action": "outside NYC box \u2192 missing",
+          "flagged": 0,
+          "corrected_to_missing": 0,
+          "filled_from_pluto": 0
+        }
+      ],
+      "rows_touched": 573,
+      "frozen_clean_table_unchanged": true,
+      "validation_frame_corrected": true
+    },
     "extreme_and_packages": {
       "extreme_sales": [
         {
@@ -275,7 +332,7 @@
         {
           "tenure": "condo",
           "era": "pre-1920",
-          "n": 4442,
+          "n": 4441,
           "median": 2250000.0
         },
         {
@@ -482,6 +539,304 @@
         }
       ],
       "note": "MapPLUTO floors, units, and lot area are building-level, not unit size."
+    },
+    "missing_patterns": {
+      "by_slice": [
+        {
+          "field": "gross_square_feet",
+          "slice": "overall",
+          "label": "all",
+          "n": 91099,
+          "missing_share": 0.9983095313889285
+        },
+        {
+          "field": "gross_square_feet",
+          "slice": "group",
+          "label": "zone",
+          "n": 45896,
+          "missing_share": 0.9981044099703678
+        },
+        {
+          "field": "gross_square_feet",
+          "slice": "group",
+          "label": "comparison",
+          "n": 32974,
+          "missing_share": 0.9987869230302663
+        },
+        {
+          "field": "gross_square_feet",
+          "slice": "group",
+          "label": "backup",
+          "n": 12229,
+          "missing_share": 0.9977921334532668
+        },
+        {
+          "field": "gross_square_feet",
+          "slice": "tenure",
+          "label": "condo",
+          "n": 43472,
+          "missing_share": 0.9964574898785425
+        },
+        {
+          "field": "gross_square_feet",
+          "slice": "tenure",
+          "label": "coop",
+          "n": 47627,
+          "missing_share": 1.0
+        },
+        {
+          "field": "year_built",
+          "slice": "overall",
+          "label": "all",
+          "n": 91099,
+          "missing_share": 0.0016465603354592258
+        },
+        {
+          "field": "year_built",
+          "slice": "group",
+          "label": "zone",
+          "n": 45896,
+          "missing_share": 0.0005882865609203417
+        },
+        {
+          "field": "year_built",
+          "slice": "group",
+          "label": "comparison",
+          "n": 32974,
+          "missing_share": 0.003154000121307697
+        },
+        {
+          "field": "year_built",
+          "slice": "group",
+          "label": "backup",
+          "n": 12229,
+          "missing_share": 0.0015536838662196417
+        },
+        {
+          "field": "year_built",
+          "slice": "tenure",
+          "label": "condo",
+          "n": 43472,
+          "missing_share": 0.0033354803091645195
+        },
+        {
+          "field": "year_built",
+          "slice": "tenure",
+          "label": "coop",
+          "n": 47627,
+          "missing_share": 0.00010498246792785605
+        },
+        {
+          "field": "building_floors",
+          "slice": "overall",
+          "label": "all",
+          "n": 91099,
+          "missing_share": 0.0722291133821447
+        },
+        {
+          "field": "building_floors",
+          "slice": "group",
+          "label": "zone",
+          "n": 45896,
+          "missing_share": 0.06399250479344605
+        },
+        {
+          "field": "building_floors",
+          "slice": "group",
+          "label": "comparison",
+          "n": 32974,
+          "missing_share": 0.03481530903135804
+        },
+        {
+          "field": "building_floors",
+          "slice": "group",
+          "label": "backup",
+          "n": 12229,
+          "missing_share": 0.20402322348515822
+        },
+        {
+          "field": "building_floors",
+          "slice": "tenure",
+          "label": "condo",
+          "n": 43472,
+          "missing_share": 0.14662311372837689
+        },
+        {
+          "field": "building_floors",
+          "slice": "tenure",
+          "label": "coop",
+          "n": 47627,
+          "missing_share": 0.0043252776786276695
+        },
+        {
+          "field": "building_units",
+          "slice": "overall",
+          "label": "all",
+          "n": 91099,
+          "missing_share": 0.06434757790974655
+        },
+        {
+          "field": "building_units",
+          "slice": "group",
+          "label": "zone",
+          "n": 45896,
+          "missing_share": 0.057063796409273136
+        },
+        {
+          "field": "building_units",
+          "slice": "group",
+          "label": "comparison",
+          "n": 32974,
+          "missing_share": 0.028476981864499304
+        },
+        {
+          "field": "building_units",
+          "slice": "group",
+          "label": "backup",
+          "n": 12229,
+          "missing_share": 0.18840461198789762
+        },
+        {
+          "field": "building_units",
+          "slice": "tenure",
+          "label": "condo",
+          "n": 43472,
+          "missing_share": 0.13033676849466322
+        },
+        {
+          "field": "building_units",
+          "slice": "tenure",
+          "label": "coop",
+          "n": 47627,
+          "missing_share": 0.004115312742771957
+        },
+        {
+          "field": "lot_area",
+          "slice": "overall",
+          "label": "all",
+          "n": 91099,
+          "missing_share": 0.06142767758153218
+        },
+        {
+          "field": "lot_area",
+          "slice": "group",
+          "label": "zone",
+          "n": 45896,
+          "missing_share": 0.05325082795886352
+        },
+        {
+          "field": "lot_area",
+          "slice": "group",
+          "label": "comparison",
+          "n": 32974,
+          "missing_share": 0.025838539455328442
+        },
+        {
+          "field": "lot_area",
+          "slice": "group",
+          "label": "backup",
+          "n": 12229,
+          "missing_share": 0.18807752064764086
+        },
+        {
+          "field": "lot_area",
+          "slice": "tenure",
+          "label": "condo",
+          "n": 43472,
+          "missing_share": 0.12727732793522267
+        },
+        {
+          "field": "lot_area",
+          "slice": "tenure",
+          "label": "coop",
+          "n": 47627,
+          "missing_share": 0.0013227790958909862
+        },
+        {
+          "field": "unit_id",
+          "slice": "overall",
+          "label": "all",
+          "n": 91099,
+          "missing_share": 0.10570917353648229
+        },
+        {
+          "field": "unit_id",
+          "slice": "group",
+          "label": "zone",
+          "n": 45896,
+          "missing_share": 0.09223025971762246
+        },
+        {
+          "field": "unit_id",
+          "slice": "group",
+          "label": "comparison",
+          "n": 32974,
+          "missing_share": 0.12543215867046764
+        },
+        {
+          "field": "unit_id",
+          "slice": "group",
+          "label": "backup",
+          "n": 12229,
+          "missing_share": 0.1031155450159457
+        },
+        {
+          "field": "unit_id",
+          "slice": "tenure",
+          "label": "condo",
+          "n": 43472,
+          "missing_share": 0.016585388295914612
+        },
+        {
+          "field": "unit_id",
+          "slice": "tenure",
+          "label": "coop",
+          "n": 47627,
+          "missing_share": 0.1870577613538539
+        },
+        {
+          "field": "latitude",
+          "slice": "overall",
+          "label": "all",
+          "n": 91099,
+          "missing_share": 0.0
+        },
+        {
+          "field": "latitude",
+          "slice": "group",
+          "label": "zone",
+          "n": 45896,
+          "missing_share": 0.0
+        },
+        {
+          "field": "latitude",
+          "slice": "group",
+          "label": "comparison",
+          "n": 32974,
+          "missing_share": 0.0
+        },
+        {
+          "field": "latitude",
+          "slice": "group",
+          "label": "backup",
+          "n": 12229,
+          "missing_share": 0.0
+        },
+        {
+          "field": "latitude",
+          "slice": "tenure",
+          "label": "condo",
+          "n": 43472,
+          "missing_share": 0.0
+        },
+        {
+          "field": "latitude",
+          "slice": "tenure",
+          "label": "coop",
+          "n": 47627,
+          "missing_share": 0.0
+        }
+      ]
     }
   },
   "section3_pre_toll_comparability": {
@@ -675,7 +1030,29 @@
       "median_zone": 1200000.0,
       "median_comparison": 1160000.0
     },
-    "parallel_trends_reading_rule": "Write parallel trends as a warning when any pre-toll placebo is significant at 5%; do not claim pre-toll trends were parallel."
+    "parallel_trends_reading_rule": "Write parallel trends as a warning when any pre-toll placebo is significant at 5%; do not claim pre-toll trends were parallel.",
+    "pre_toll_similarity": {
+      "pre_toll_traits": [
+        {
+          "group": "comparison",
+          "n": 27775,
+          "median_price": 1162500.0,
+          "condo_share": 0.3310891089108911,
+          "median_age": 64.0,
+          "median_floors": 16.5,
+          "new_construction_share": 0.024806480648064805
+        },
+        {
+          "group": "zone",
+          "n": 39028,
+          "median_price": 1210000.0,
+          "condo_share": 0.5364866249871887,
+          "median_age": 60.0,
+          "median_floors": 16.0,
+          "new_construction_share": 0.052295787639643335
+        }
+      ]
+    }
   },
   "section4_zone_misclassification": {
     "polygon_only": {
@@ -741,7 +1118,37 @@
         "log_median_gap": 0.045508242139142396
       }
     },
-    "reading_rule": "Main analysis uses the official polygon. Report whether adding the 2,155 buffer sales changes the zone\u2013comparison gap by more than 5 log points; if so, boundary rules are material to the toll-effect reading."
+    "reading_rule": "Main analysis uses the official polygon. Report whether adding the 2,155 buffer sales changes the zone\u2013comparison gap by more than 5 log points; if so, boundary rules are material to the toll-effect reading.",
+    "did_sensitivity": {
+      "with_buffer": {
+        "coef": -0.04396168683955008,
+        "se": 0.024268574603418438,
+        "p": 0.07006881711650456,
+        "pct": -4.300937789407298,
+        "ci_pct": [
+          -8.746432012974807,
+          0.36112241977276377
+        ],
+        "mde_pct": 7.031394169164089,
+        "n": 78197,
+        "clusters": 31
+      },
+      "polygon_only": {
+        "coef": -0.047114178242309714,
+        "se": 0.024423906638541385,
+        "p": 0.05372851226249434,
+        "pct": -4.60215322128705,
+        "ci_pct": [
+          -9.061345689482469,
+          0.07569651228326427
+        ],
+        "mde_pct": 7.077955425846135,
+        "n": 76049,
+        "clusters": 31
+      },
+      "pct_point_shift": -0.3012154318797524,
+      "reading": "Same log-price DiD controls and clustering; only the zone definition changes. A shift under 1 percentage point leaves the association reading unchanged."
+    }
   },
   "section5_repeat_sales": {
     "overall_missing_unit_share": 0.10611132242931406,
@@ -984,11 +1391,33 @@
     "price_distributions": "reports/figures/validation/01_price_distributions.png",
     "area_missing": "reports/figures/validation/02_area_missing_by_group.png",
     "price_by_tenure_age": "reports/figures/validation/02_price_by_tenure_age.png",
+    "price_by_tenure_era": "reports/figures/validation/02_price_by_tenure_era.png",
+    "price_interactions": "reports/figures/validation/02_price_interactions.png",
+    "neighborhood_heatmap": "reports/figures/validation/02_neighborhood_price_heatmap.png",
+    "missing_heatmap": "reports/figures/validation/11_missing_heatmap.png",
+    "predictor_distributions": "reports/figures/validation/11_predictor_distributions.png",
     "real_prices_rates": "reports/figures/validation/03_real_prices_and_rates.png",
     "seasonal_volume": "reports/figures/validation/03_seasonal_volume.png",
+    "seasonal_prices": "reports/figures/validation/03_seasonal_prices.png",
     "edge_buffer": "reports/figures/validation/04_edge_buffer_profile.png",
     "missing_units": "reports/figures/validation/05_missing_unit_shares.png"
   },
   "models_frozen": true,
-  "cleaning_table_unchanged": true
+  "cleaning_table_unchanged": true,
+  "validation_frame_corrected": true,
+  "vivian_points_covered": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ]
 }

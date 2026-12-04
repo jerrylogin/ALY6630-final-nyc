@@ -20,9 +20,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 2. Original and log sale-price distributions in the cleaned sample (EDA). Median price is about $1.08 million; the right tail reaches $250 million.*
 
-**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). One year-built value equals 190 (118 West 13th Street, sold 2025-07-30); MapPLUTO has no usable replacement, so the field should be missing and building age should not be 1,835 years. Building-unit and lot-area fields show 419 and 153 nonpositive values; coordinates and sale prices show none under the stated rules. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package (`n_in_deal = 1`). Later unit sales at that address are separate deeds. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only 0.015 (not material under the pre-fixed rule).
+**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only 0.015 (not material under the pre-fixed rule).
 
-**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers and the impossible year built should be treated as measurement flags, not as evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later −4.3% associations are not an artifact of picking $10,000 alone.
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later −4.3% associations are not an artifact of picking $10,000 alone.
 
 ### Table 1. Cleaning decisions (rows only)
 
@@ -36,7 +36,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 | parse_units | 99,708 | 0 |
 | attach_pluto | 99,708 | 0 |
 
-### Table 2. Validity flags (frozen clean table unchanged)
+### Table 2. Validity flags (before correction)
 
 | Field | Rule | Flagged | Fillable from MapPLUTO |
 |---|---|---:|---:|
@@ -48,6 +48,20 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 | latitude | outside NYC box | 0 | 0 |
 | longitude | outside NYC box | 0 | 0 |
 | sale_price | <= 0 | 0 | 0 |
+
+### Table 2a. Corrections applied in the validation frame
+
+| Field | Action | Flagged | Set to missing | Filled from MapPLUTO |
+|---|---|---:|---:|---:|
+| year_built | set impossible to missing; fill from MapPLUTO when reasonable | 1 | 1 | 0 |
+| building_floors | <= 0 → missing | 0 | 0 | 0 |
+| building_units | <= 0 → missing | 419 | 419 | 0 |
+| lot_area | <= 0 → missing | 153 | 153 | 0 |
+| gross_square_feet | < 0 → missing | 0 | 0 | 0 |
+| latitude | outside NYC box → missing | 0 | 0 | 0 |
+| longitude | outside NYC box → missing | 0 | 0 | 0 |
+
+*Note. Price-model inputs remain on the frozen clean table. EDA figures below use the corrected validation frame.*
 
 ### Table 3. Price-threshold sensitivity (zone vs comparison)
 
@@ -78,13 +92,33 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 5. Median price by ownership type and building age (zone and comparison sales).*
 
+![Price by tenure and era](../figures/validation/02_price_by_tenure_era.png)
+
+*Figure 5b. Median price by ownership type and construction period.*
+
+![Price interactions](../figures/validation/02_price_interactions.png)
+
+*Figure 5c. Type × construction period × group interactions.*
+
+![Neighborhood heatmap](../figures/validation/02_neighborhood_price_heatmap.png)
+
+*Figure 5d. Median price by neighborhood and ownership type.*
+
+![Missing heatmap](../figures/validation/11_missing_heatmap.png)
+
+*Figure 5e. Missing-value shares across predictors by type and group (point 11).*
+
+![Predictor distributions](../figures/validation/11_predictor_distributions.png)
+
+*Figure 5f. Distributions of log price, building age, floors, and units after cleaning/transforms.*
+
 ![Correlations](../figures/eda/04_correlations.png)
 
-*Figure 6. Spearman correlations among log price and building fields (descriptive only).*
+*Figure 6. Spearman correlations among log price and building fields (descriptive only; not a substitute for the interaction panels above).*
 
-**What the figures show.** Unusable square footage is 99.8% overall and remains near-complete in every study group and ownership type; it is a limitation, not a variable to impute. Condominium medians sit well above cooperatives (about $1.52 million vs $0.78 million in the cleaned sample). Age medians are U-shaped for condominiums: highest for the newest and oldest buildings, lower in middle ages. Building-level floors and unit counts correlate with each other more than either does with log price; lot area’s rank correlation with price is near zero.
+**What the figures show.** Unusable square footage is 99.8% overall and remains near-complete in every study group and ownership type; it is a limitation, not a variable to impute. Missingness for other predictors is far lower but still varies by tenure (unit identifiers especially for co-ops). Condominium medians sit well above cooperatives. Age and construction-period medians are nonlinear (U-shaped for condominiums). Type × era × group panels show that zone–comparison gaps are not uniform across construction periods. Neighborhood medians reinforce that location and ownership type jointly structure prices. Building-level floors and unit counts are whole-building fields and are not apartment size.
 
-**What this means for a toll-effect reading.** Any zone–outside price gap mixes ownership mix, building age, and neighborhood with possible toll effects. Missing unit size blocks a size-adjusted comparison. Building attributes can absorb some building-level differences but cannot stand in for apartment area. The frozen price model’s use of building fields is a pragmatic control set, not a claim that unit quality is observed.
+**What this means for a toll-effect reading.** Any zone–outside price gap mixes ownership mix, building age, neighborhood, and construction period with possible toll effects. Pairwise correlations alone understate those interactions. Missing unit size blocks a size-adjusted comparison; building attributes cannot stand in for apartment area.
 
 ---
 
@@ -106,6 +140,10 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 9. Event-study coefficients with neighborhood-clustered confidence intervals (reference 2024Q3).*
 
+![Diagnostics event study](../figures/diagnostics_event_study_ref2023Q3.png)
+
+*Figure 9b. Diagnostic event study with reference 2023Q3 (anticipation check).*
+
 ![Placebos](../figures/diagnostics_placebos.png)
 
 *Figure 10. Pre-toll placebo DiD estimates.*
@@ -118,9 +156,20 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 12. Seasonal sales volume by group (quarters pooled across years).*
 
-**What the figures show.** The zone sells a higher condominium share than the Upper West/East Side comparison in every year (about 53% vs 36% in 2025). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks are not significant. 2020 volumes fall in both groups (zone 4,133; comparison 3,123); 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021, with rates rising from under 4% to the mid-6% range for both groups alike.
+![Seasonal prices](../figures/validation/03_seasonal_prices.png)
 
-**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating −4.3% as the toll’s causal effect. Sale-mix differences and pandemic disruption further weaken a simple parallel-trends story. Shared mortgage-rate movements are absorbed in spirit by time effects but do not repair group-specific shocks. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
+*Figure 12b. Seasonal median prices by group.*
+
+### Table 4. Pre-toll trait comparison (2019 through 2025-01-04)
+
+| Group | N | Median price | Condo share | Median age | New construction |
+|---|---:|---:|---:|---:|---:|
+| comparison | 27,775 | $1.16 million | 33.1% | 64 | 2.5% |
+| zone | 39,028 | $1.21 million | 53.6% | 60 | 5.2% |
+
+**What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks (including the 2023Q3-referenced event study) are not significant. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
+
+**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating −4.3% as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
 
 ---
 
@@ -138,9 +187,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.*
 
-**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums (1,815 vs 340 cooperatives), concentrated in Tribeca (1,024) and the Lower East Side (734), with median price about $1.37 million. Dropping the buffer reduces the zone from 45,896 to 43,741 sales; those 2,155 move to “other,” not into the UWS/UES comparison. The descriptive zone–comparison log-median gap barely changes (0.0271 polygon-only vs 0.0279 with buffer). The 59th–60th Street strip inside the polygon but in boards 107/108 covers 604 sales (median about $1.85 million). Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%, both inside the main confidence interval; the near-vs-far comparison-area check was inconclusive.
+**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums (1,815 vs 340 cooperatives), concentrated in Tribeca (1,024) and the Lower East Side (734), with median price about $1.37 million. Dropping the buffer reduces the zone from 45,896 to 43,741 sales; those 2,155 move to “other,” not into the UWS/UES comparison. The descriptive zone–comparison log-median gap barely changes. Re-estimating the **same** frozen DiD specification on polygon-only groups yields -4.6% (95% CI -9.1% to 0.1%), versus -4.3% with the buffer—a shift of about -0.30 percentage points. The 59th–60th Street strip covers 604 sales. Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%, both inside the main confidence interval.
 
-**What this means for a toll-effect reading.** Possible boundary misclassification is real for the buffered edges, but adding or removing those 2,155 sales does not move the descriptive price gap under the pre-fixed materiality rule. Boundary uncertainty still weakens causal confidence—especially alongside spillover diagnostics—but it does not by itself create the baseline negative association.
+**What this means for a toll-effect reading.** Edge misclassification is real, but neither the descriptive gap nor the same-spec DiD moves enough under polygon-only assignment to change the association reading. Boundary uncertainty still weakens causal confidence alongside spillover diagnostics; it does not by itself create the baseline negative association. The reported baseline remains the buffered specification for continuity with prior results; polygon-only is the documented sensitivity.
 
 ---
 

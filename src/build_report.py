@@ -89,7 +89,9 @@ def build_markdown(cleaning, policy, validation, zone, text311):
     s5 = validation["section5_repeat_sales"]
     did = policy["diff_in_diff"]
     repeat = policy["repeat_sales"]
-    placebos = policy["diagnostics"]["parallel_trends"]["placebos"]
+    did_sens = s4.get("did_sensitivity", {})
+    corrections = s1.get("corrections", {}).get("corrections", [])
+    pre_traits = s3.get("pre_toll_similarity", {}).get("pre_toll_traits", [])
 
     thr_rows = "\n".join(
         f"| ${t['min_price']:,} | {t['n']:,} | {_money(t['median'])} | "
@@ -99,6 +101,17 @@ def build_markdown(cleaning, policy, validation, zone, text311):
     validity_rows = "\n".join(
         f"| {c['field']} | {c['rule']} | {c['flagged']:,} | {c.get('fillable_from_pluto', 0)} |"
         for c in s1["validity"]["checks"]
+    )
+    correction_rows = "\n".join(
+        f"| {c['field']} | {c['action']} | {c['flagged']:,} | "
+        f"{c.get('corrected_to_missing', 0):,} | {c.get('filled_from_pluto', 0):,} |"
+        for c in corrections
+    )
+    pre_trait_rows = "\n".join(
+        f"| {r['group']} | {r['n']:,} | {_money(r['median_price'])} | "
+        f"{r['condo_share']*100:.1f}% | {r['median_age']:.0f} | "
+        f"{r['new_construction_share']*100:.1f}% |"
+        for r in pre_traits
     )
     clean_rows = []
     for step in cleaning:
@@ -131,9 +144,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 2. Original and log sale-price distributions in the cleaned sample (EDA). Median price is about $1.08 million; the right tail reaches $250 million.*
 
-**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). One year-built value equals 190 (118 West 13th Street, sold 2025-07-30); MapPLUTO has no usable replacement, so the field should be missing and building age should not be 1,835 years. Building-unit and lot-area fields show 419 and 153 nonpositive values; coordinates and sale prices show none under the stated rules. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package (`n_in_deal = 1`). Later unit sales at that address are separate deeds. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f} (not material under the pre-fixed rule).
+**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f} (not material under the pre-fixed rule).
 
-**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers and the impossible year built should be treated as measurement flags, not as evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later −4.3% associations are not an artifact of picking $10,000 alone.
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later −4.3% associations are not an artifact of picking $10,000 alone.
 
 ### Table 1. Cleaning decisions (rows only)
 
@@ -141,11 +154,19 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 |---|---:|---:|
 {chr(10).join(clean_rows)}
 
-### Table 2. Validity flags (frozen clean table unchanged)
+### Table 2. Validity flags (before correction)
 
 | Field | Rule | Flagged | Fillable from MapPLUTO |
 |---|---|---:|---:|
 {validity_rows}
+
+### Table 2a. Corrections applied in the validation frame
+
+| Field | Action | Flagged | Set to missing | Filled from MapPLUTO |
+|---|---|---:|---:|---:|
+{correction_rows}
+
+*Note. Price-model inputs remain on the frozen clean table. EDA figures below use the corrected validation frame.*
 
 ### Table 3. Price-threshold sensitivity (zone vs comparison)
 
@@ -173,13 +194,33 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 5. Median price by ownership type and building age (zone and comparison sales).*
 
+![Price by tenure and era](../figures/validation/02_price_by_tenure_era.png)
+
+*Figure 5b. Median price by ownership type and construction period.*
+
+![Price interactions](../figures/validation/02_price_interactions.png)
+
+*Figure 5c. Type × construction period × group interactions.*
+
+![Neighborhood heatmap](../figures/validation/02_neighborhood_price_heatmap.png)
+
+*Figure 5d. Median price by neighborhood and ownership type.*
+
+![Missing heatmap](../figures/validation/11_missing_heatmap.png)
+
+*Figure 5e. Missing-value shares across predictors by type and group (point 11).*
+
+![Predictor distributions](../figures/validation/11_predictor_distributions.png)
+
+*Figure 5f. Distributions of log price, building age, floors, and units after cleaning/transforms.*
+
 ![Correlations](../figures/eda/04_correlations.png)
 
-*Figure 6. Spearman correlations among log price and building fields (descriptive only).*
+*Figure 6. Spearman correlations among log price and building fields (descriptive only; not a substitute for the interaction panels above).*
 
-**What the figures show.** Unusable square footage is 99.8% overall and remains near-complete in every study group and ownership type; it is a limitation, not a variable to impute. Condominium medians sit well above cooperatives (about $1.52 million vs $0.78 million in the cleaned sample). Age medians are U-shaped for condominiums: highest for the newest and oldest buildings, lower in middle ages. Building-level floors and unit counts correlate with each other more than either does with log price; lot area’s rank correlation with price is near zero.
+**What the figures show.** Unusable square footage is 99.8% overall and remains near-complete in every study group and ownership type; it is a limitation, not a variable to impute. Missingness for other predictors is far lower but still varies by tenure (unit identifiers especially for co-ops). Condominium medians sit well above cooperatives. Age and construction-period medians are nonlinear (U-shaped for condominiums). Type × era × group panels show that zone–comparison gaps are not uniform across construction periods. Neighborhood medians reinforce that location and ownership type jointly structure prices. Building-level floors and unit counts are whole-building fields and are not apartment size.
 
-**What this means for a toll-effect reading.** Any zone–outside price gap mixes ownership mix, building age, and neighborhood with possible toll effects. Missing unit size blocks a size-adjusted comparison. Building attributes can absorb some building-level differences but cannot stand in for apartment area. The frozen price model’s use of building fields is a pragmatic control set, not a claim that unit quality is observed.
+**What this means for a toll-effect reading.** Any zone–outside price gap mixes ownership mix, building age, neighborhood, and construction period with possible toll effects. Pairwise correlations alone understate those interactions. Missing unit size blocks a size-adjusted comparison; building attributes cannot stand in for apartment area.
 
 ---
 
@@ -201,6 +242,10 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 9. Event-study coefficients with neighborhood-clustered confidence intervals (reference 2024Q3).*
 
+![Diagnostics event study](../figures/diagnostics_event_study_ref2023Q3.png)
+
+*Figure 9b. Diagnostic event study with reference 2023Q3 (anticipation check).*
+
 ![Placebos](../figures/diagnostics_placebos.png)
 
 *Figure 10. Pre-toll placebo DiD estimates.*
@@ -213,9 +258,19 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 12. Seasonal sales volume by group (quarters pooled across years).*
 
-**What the figures show.** The zone sells a higher condominium share than the Upper West/East Side comparison in every year (about 53% vs 36% in 2025). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks are not significant. 2020 volumes fall in both groups (zone 4,133; comparison 3,123); 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021, with rates rising from under 4% to the mid-6% range for both groups alike.
+![Seasonal prices](../figures/validation/03_seasonal_prices.png)
 
-**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating −4.3% as the toll’s causal effect. Sale-mix differences and pandemic disruption further weaken a simple parallel-trends story. Shared mortgage-rate movements are absorbed in spirit by time effects but do not repair group-specific shocks. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
+*Figure 12b. Seasonal median prices by group.*
+
+### Table 4. Pre-toll trait comparison (2019 through 2025-01-04)
+
+| Group | N | Median price | Condo share | Median age | New construction |
+|---|---:|---:|---:|---:|---:|
+{pre_trait_rows}
+
+**What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks (including the 2023Q3-referenced event study) are not significant. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
+
+**What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating −4.3% as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
 
 ---
 
@@ -233,9 +288,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.*
 
-**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums (1,815 vs 340 cooperatives), concentrated in Tribeca (1,024) and the Lower East Side (734), with median price about $1.37 million. Dropping the buffer reduces the zone from 45,896 to 43,741 sales; those 2,155 move to “other,” not into the UWS/UES comparison. The descriptive zone–comparison log-median gap barely changes (0.0271 polygon-only vs 0.0279 with buffer). The 59th–60th Street strip inside the polygon but in boards 107/108 covers 604 sales (median about $1.85 million). Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%, both inside the main confidence interval; the near-vs-far comparison-area check was inconclusive.
+**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums (1,815 vs 340 cooperatives), concentrated in Tribeca (1,024) and the Lower East Side (734), with median price about $1.37 million. Dropping the buffer reduces the zone from 45,896 to 43,741 sales; those 2,155 move to “other,” not into the UWS/UES comparison. The descriptive zone–comparison log-median gap barely changes. Re-estimating the **same** frozen DiD specification on polygon-only groups yields {did_sens.get('polygon_only', {}).get('pct', float('nan')):.1f}% (95% CI {did_sens.get('polygon_only', {}).get('ci_pct', [float('nan'), float('nan')])[0]:.1f}% to {did_sens.get('polygon_only', {}).get('ci_pct', [float('nan'), float('nan')])[1]:.1f}%), versus {did_sens.get('with_buffer', {}).get('pct', float('nan')):.1f}% with the buffer—a shift of about {did_sens.get('pct_point_shift', float('nan')):.2f} percentage points. The 59th–60th Street strip covers 604 sales. Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%, both inside the main confidence interval.
 
-**What this means for a toll-effect reading.** Possible boundary misclassification is real for the buffered edges, but adding or removing those 2,155 sales does not move the descriptive price gap under the pre-fixed materiality rule. Boundary uncertainty still weakens causal confidence—especially alongside spillover diagnostics—but it does not by itself create the baseline negative association.
+**What this means for a toll-effect reading.** Edge misclassification is real, but neither the descriptive gap nor the same-spec DiD moves enough under polygon-only assignment to change the association reading. Boundary uncertainty still weakens causal confidence alongside spillover diagnostics; it does not by itself create the baseline negative association. The reported baseline remains the buffered specification for continuity with prior results; polygon-only is the documented sensitivity.
 
 ---
 
@@ -304,10 +359,14 @@ def build_docx(cleaning, policy, validation, zone, text311):
 
     s1 = validation["section1_comparable_sales"]
     s2 = validation["section2_price_without_area"]
+    s3 = validation["section3_pre_toll_comparability"]
     s4 = validation["section4_zone_misclassification"]
     s5 = validation["section5_repeat_sales"]
     did = policy["diff_in_diff"]
     repeat = policy["repeat_sales"]
+    did_sens = s4.get("did_sensitivity", {})
+    corrections = s1.get("corrections", {}).get("corrections", [])
+    pre_traits = s3.get("pre_toll_similarity", {}).get("pre_toll_traits", [])
 
     add_heading(doc, "Congestion Pricing and Manhattan Sale Prices: Five Questions", 0)
     add_para(doc, "[Team member names]")
@@ -355,23 +414,22 @@ def build_docx(cleaning, policy, validation, zone, text311):
         doc,
         "What the figures show. Cleaning keeps 99,708 of 151,996 extracted rows. The "
         "decisive cuts are the market-price screen (−32,491), apartment-category selection "
-        "(−16,480), and package collapse (−3,317). One year-built value equals 190 "
-        "(118 West 13th Street, 2025-07-30); MapPLUTO has no usable replacement, so age "
-        "should not be computed as 1,835 years. Building-units and lot-area fields flag "
-        f"{s1['validity']['checks'][3]['flagged']} and {s1['validity']['checks'][4]['flagged']} "
-        "nonpositive values. The $250 million record is a single deed for "
-        f"“{extreme['address']}” on {extreme['sale_date']} in {extreme['neighborhood']}—"
+        "(−16,480), and package collapse (−3,317). Year built = 190 (118 West 13th Street) "
+        "is resolved in the validation frame by setting it to missing (MapPLUTO has no "
+        "usable fill), so age is no longer 1,835 years. Nonpositive building-unit and "
+        f"lot-area values ({s1['validity']['checks'][3]['flagged']} and "
+        f"{s1['validity']['checks'][4]['flagged']}) are set to missing. The frozen clean "
+        "table used by price models is unchanged. The $250 million record is a single deed "
+        f"for “{extreme['address']}” on {extreme['sale_date']} in {extreme['neighborhood']}—"
         "not a same-day same-price multi-row package. Across the four price thresholds, "
-        f"the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f}, "
-        "so the $10,000 screen is not material under the pre-fixed rule.",
+        f"the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f}.",
     )
     add_para(
         doc,
         "What this means for a toll-effect reading. The comparison sample is usable "
         "apartment market sales after transparent screens. Extreme building-level "
-        "transfers and the impossible year built are measurement flags, not evidence "
-        "about congestion pricing. Later associations are not an artifact of choosing "
-        "the $10,000 threshold alone.",
+        "transfers are measurement flags, not evidence about congestion pricing. Later "
+        "associations are not an artifact of choosing the $10,000 threshold alone.",
     )
 
     add_para(doc, "Table 1. Cleaning decisions (rows only)", bold=True)
@@ -385,13 +443,28 @@ def build_docx(cleaning, policy, validation, zone, text311):
             )
     add_table(doc, ["Stage", "Retained", "Removed"], clean_rows)
 
-    add_para(doc, "Table 2. Validity flags (clean table left unchanged)", bold=True)
+    add_para(doc, "Table 2. Validity flags (before correction)", bold=True)
     add_table(
         doc,
         ["Field", "Rule", "Flagged", "Fillable from MapPLUTO"],
         [
             [c["field"], c["rule"], f"{c['flagged']:,}", str(c.get("fillable_from_pluto", 0))]
             for c in s1["validity"]["checks"]
+        ],
+    )
+    add_para(doc, "Table 2a. Corrections in the validation frame", bold=True)
+    add_table(
+        doc,
+        ["Field", "Action", "Flagged", "Set to missing", "Filled from MapPLUTO"],
+        [
+            [
+                c["field"],
+                c["action"],
+                f"{c['flagged']:,}",
+                f"{c.get('corrected_to_missing', 0):,}",
+                f"{c.get('filled_from_pluto', 0):,}",
+            ]
+            for c in corrections
         ],
     )
 
@@ -438,24 +511,48 @@ def build_docx(cleaning, policy, validation, zone, text311):
     )
     add_figure(
         doc,
+        FIG / "validation" / "02_price_by_tenure_era.png",
+        "Figure 5b. Median price by ownership type and construction period.",
+    )
+    add_figure(
+        doc,
+        FIG / "validation" / "02_price_interactions.png",
+        "Figure 5c. Type × construction period × group interactions.",
+    )
+    add_figure(
+        doc,
+        FIG / "validation" / "02_neighborhood_price_heatmap.png",
+        "Figure 5d. Median price by neighborhood and ownership type.",
+    )
+    add_figure(
+        doc,
+        FIG / "validation" / "11_missing_heatmap.png",
+        "Figure 5e. Missing-value shares by field, ownership type, and group.",
+    )
+    add_figure(
+        doc,
+        FIG / "validation" / "11_predictor_distributions.png",
+        "Figure 5f. Predictor distributions after cleaning and transforms.",
+    )
+    add_figure(
+        doc,
         FIG / "eda" / "04_correlations.png",
-        "Figure 6. Spearman correlations among log price and building fields (descriptive only).",
+        "Figure 6. Spearman correlations (descriptive only; not a substitute for interactions).",
     )
     add_para(
         doc,
         f"What the figures show. Unusable square footage is "
         f"{s2['area_missingness']['overall_missing_share']*100:.1f}% overall and remains "
         "near-complete in every study group and ownership type; it is a limitation, not a "
-        "variable to impute. Condominium medians sit well above cooperatives. Age medians "
-        "are U-shaped for condominiums. Building-level floors and unit counts correlate "
-        "with each other more than either does with log price.",
+        "variable to impute. Interaction panels show that type, age/era, neighborhood, and "
+        "group jointly structure prices; pairwise correlations alone are insufficient. "
+        "Building floors and units are whole-building fields, not apartment size.",
     )
     add_para(
         doc,
         "What this means for a toll-effect reading. Any zone–outside price gap mixes "
-        "ownership mix, building age, and neighborhood with possible toll effects. Missing "
-        "unit size blocks a size-adjusted comparison. Building attributes can absorb some "
-        "building-level differences but cannot stand in for apartment area.",
+        "ownership mix, building age, neighborhood, and construction period with possible "
+        "toll effects. Missing unit size blocks a size-adjusted comparison.",
     )
 
     # --- Section 3 ---
@@ -477,21 +574,41 @@ def build_docx(cleaning, policy, validation, zone, text311):
                "Figure 8. Quarterly median log-price gap, zone minus comparison (EDA).")
     add_figure(doc, FIG / "event_study.png",
                "Figure 9. Event-study coefficients with clustered confidence intervals (reference 2024Q3).")
+    add_figure(doc, FIG / "diagnostics_event_study_ref2023Q3.png",
+               "Figure 9b. Diagnostic event study with reference 2023Q3.")
     add_figure(doc, FIG / "diagnostics_placebos.png",
                "Figure 10. Pre-toll placebo DiD estimates.")
     add_figure(doc, FIG / "validation" / "03_real_prices_and_rates.png",
                "Figure 11. CPI-adjusted median prices by group and the shared mortgage rate.")
     add_figure(doc, FIG / "validation" / "03_seasonal_volume.png",
                "Figure 12. Seasonal sales volume by group.")
+    add_figure(doc, FIG / "validation" / "03_seasonal_prices.png",
+               "Figure 12b. Seasonal median prices by group.")
+    if pre_traits:
+        add_para(doc, "Table 4. Pre-toll trait comparison", bold=True)
+        add_table(
+            doc,
+            ["Group", "N", "Median price", "Condo share", "Median age", "New construction"],
+            [
+                [
+                    r["group"],
+                    f"{r['n']:,}",
+                    _money(r["median_price"]),
+                    f"{r['condo_share']*100:.1f}%",
+                    f"{r['median_age']:.0f}",
+                    f"{r['new_construction_share']*100:.1f}%",
+                ]
+                for r in pre_traits
+            ],
+        )
     add_para(
         doc,
-        "What the figures show. The zone sells a higher condominium share than the Upper "
-        "West/East Side comparison every year. Unadjusted condominium gaps move before 2025. "
-        "Three of six pre-toll placebo starts are significant at 5%, including January 2022 "
-        "at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those "
-        "tests do not certify parallel trends for the log-price DiD. 2020 volumes fall in "
-        "both groups; 2021–2024 restores higher counts. Mortgage rates rise into the mid-6% "
-        "range as a shared backdrop.",
+        "What the figures show. Before tolling, the zone already differed from the "
+        "comparison group in condominium share and age mix. Unadjusted condominium gaps "
+        "move before 2025. Three of six pre-toll placebo starts are significant at 5%, "
+        "including January 2022 at about −8.0% (p < .001). Seasonal volume and seasonal "
+        "prices both vary by quarter. 2020 volumes fall in both groups; 2021–2024 restores "
+        "higher counts. Mortgage rates rise into the mid-6% range as a shared backdrop.",
     )
     add_para(
         doc,
@@ -516,6 +633,8 @@ def build_docx(cleaning, policy, validation, zone, text311):
     add_figure(doc, FIG / "validation" / "04_edge_buffer_profile.png",
                "Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.")
     edge = s4["edge_buffer_sales"]
+    poly_did = did_sens.get("polygon_only", {})
+    buf_did = did_sens.get("with_buffer", {})
     add_para(
         doc,
         f"What the figures show. All {edge['n']:,} buffer sales lie outside the official "
@@ -523,19 +642,21 @@ def build_docx(cleaning, policy, validation, zone, text311):
         f"{edge['by_tenure'].get('coop', 0):,} cooperatives), concentrated in Tribeca and "
         f"the Lower East Side, with median price about {_money(edge['median_price'])}. "
         f"Dropping the buffer reduces the zone from {s4['with_buffer']['n_zone']:,} to "
-        f"{s4['polygon_only']['n_zone']:,}; those sales move to “other,” not into the "
-        "comparison group. The descriptive log-median gap barely changes "
-        f"({s4['polygon_only']['log_median_gap']:.4f} vs {s4['with_buffer']['log_median_gap']:.4f}). "
+        f"{s4['polygon_only']['n_zone']:,}. The same frozen DiD specification on "
+        f"polygon-only groups gives {_pct(poly_did.get('pct', float('nan')))} "
+        f"(95% CI {_pct(poly_did.get('ci_pct', [float('nan')])[0])} to "
+        f"{_pct(poly_did.get('ci_pct', [0, float('nan')])[1])}), versus "
+        f"{_pct(buf_did.get('pct', float('nan')))} with the buffer "
+        f"(shift {did_sens.get('pct_point_shift', float('nan')):.2f} points). "
         f"The 59th–60th Street strip covers {s4['strip_59_60']['n']:,} sales. Prior DiD "
         "donuts (−5.8%, −7.2%) sit inside the main confidence interval.",
     )
     add_para(
         doc,
-        "What this means for a toll-effect reading. Boundary misclassification is possible "
-        "at the edges, but adding or removing the 2,155 buffer sales does not move the "
-        "descriptive price gap under the pre-fixed materiality rule. Boundary uncertainty "
-        "still weakens causal confidence alongside spillover diagnostics, without by itself "
-        "creating the baseline negative association.",
+        "What this means for a toll-effect reading. Edge misclassification is real, but "
+        "neither the descriptive gap nor the same-spec DiD moves enough under polygon-only "
+        "assignment to change the association reading. The reported baseline remains the "
+        "buffered specification for continuity; polygon-only is the documented sensitivity.",
     )
 
     # --- Section 5 ---

@@ -51,3 +51,24 @@ def test_missing_unit_selection_rule_balanced_not_cheaper():
     sales.loc[10:19, "group"] = "comparison"
     out = vr.missing_unit_selection(sales)
     assert out["selection_bias_warning"] is False
+
+
+def test_apply_numeric_corrections_clears_year_190():
+    sales = pd.DataFrame({
+        "year_built": [190.0, 1920.0],
+        "pluto_year_built": [np.nan, 1920.0],
+        "year": [2025, 2025],
+        "gross_square_feet": [0.0, 800.0],
+        "building_floors": [10.0, 5.0],
+        "building_units": [20.0, -1.0],
+        "lot_area": [5000.0, 2000.0],
+        "latitude": [40.7, 40.8],
+        "longitude": [-74.0, -73.9],
+        "sale_price": [1_000_000, 800_000],
+    })
+    corrected, log = vr.apply_numeric_corrections(sales)
+    assert pd.isna(corrected.loc[0, "year_built"])
+    assert corrected.loc[1, "year_built"] == 1920.0
+    assert pd.isna(corrected.loc[1, "building_units"])
+    assert log["validation_frame_corrected"] is True
+    assert log["frozen_clean_table_unchanged"] is True

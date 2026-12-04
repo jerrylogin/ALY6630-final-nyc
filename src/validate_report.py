@@ -84,10 +84,7 @@ def load_study_frame(zoned_path=zone.ZONED_PATH):
 # Section 1 — which sales can be compared
 # ---------------------------------------------------------------------------
 def validate_numeric_fields(sales):
-    """
-    Flag impossible values on year built, area, floors, units, lot area,
-    coordinates, and price. Does not rewrite the frozen clean table.
-    """
+    """Flag impossible values before corrections are applied."""
     checks = []
 
     year = sales["year_built"]
@@ -135,6 +132,72 @@ def validate_numeric_fields(sales):
         "rows_checked": int(len(sales)),
         "rows_changed_if_applied": int(impossible_year.sum()),
         "checks": checks,
+    }
+
+
+def apply_numeric_corrections(sales):
+    """
+    Resolve impossible numeric values for the validation/EDA frame.
+
+    The frozen clean/zoned parquet used by price models is left unchanged.
+    Corrections: impossible year_built → missing, then fill from MapPLUTO
+    when that year is reasonable; nonpositive floors/units/lot area → missing;
+    negative square footage → missing; out-of-box coordinates → missing.
+    """
+    out = sales.copy()
+    log = []
+
+    year = out["year_built"]
+    bad_year = year.notna() & ((year < MIN_REASONABLE_YEAR) | (year > out["year"]))
+    n_bad_year = int(bad_year.sum())
+    out.loc[bad_year, "year_built"] = pd.NA
+    pluto = out.get("pluto_year_built")
+    filled = 0
+    if pluto is not None:
+        pluto_ok = pluto.notna() & (pluto >= MIN_REASONABLE_YEAR) & (pluto <= out["year"])
+        fill_impossible = bad_year & pluto_ok
+        out.loc[fill_impossible, "year_built"] = pluto[fill_impossible]
+        filled = int(fill_impossible.sum())
+    log.append({
+        "field": "year_built",
+        "action": "set impossible to missing; fill from MapPLUTO when reasonable",
+        "flagged": n_bad_year,
+        "corrected_to_missing": n_bad_year - filled,
+        "filled_from_pluto": filled,
+        "note": "Resolves year_built=190 (age 1835). Frozen model inputs unchanged.",
+    })
+
+    for field, rule, mask in [
+        ("building_floors", "<= 0 → missing",
+         out["building_floors"].notna() & (out["building_floors"] <= 0)),
+        ("building_units", "<= 0 → missing",
+         out["building_units"].notna() & (out["building_units"] <= 0)),
+        ("lot_area", "<= 0 → missing",
+         out["lot_area"].notna() & (out["lot_area"] <= 0)),
+        ("gross_square_feet", "< 0 → missing",
+         out["gross_square_feet"].notna() & (out["gross_square_feet"] < 0)),
+        ("latitude", "outside NYC box → missing",
+         out["latitude"].notna() & ~out["latitude"].between(40.4, 41.0)),
+        ("longitude", "outside NYC box → missing",
+         out["longitude"].notna() & ~out["longitude"].between(-74.3, -73.6)),
+    ]:
+        n = int(mask.sum())
+        out.loc[mask, field] = pd.NA
+        log.append({
+            "field": field,
+            "action": rule,
+            "flagged": n,
+            "corrected_to_missing": n,
+            "filled_from_pluto": 0,
+        })
+
+    # Rebuild age after year_built fixes.
+    out["building_age"] = (out["year"] - out["year_built"]).where(out["year_built"].notna())
+    return out, {
+        "corrections": log,
+        "rows_touched": int(sum(c["flagged"] for c in log)),
+        "frozen_clean_table_unchanged": True,
+        "validation_frame_corrected": True,
     }
 
 
@@ -677,14 +740,278 @@ def plot_missing_unit_shares(sales):
 
 
 # ---------------------------------------------------------------------------
+# Point 6 / 11 — multivariate prices, missingness, predictors
+# ---------------------------------------------------------------------------
+def _add_era_age(study):
+    study = study.copy()
+    age_bins = [-0.1, 5, 20, 40, 60, 100, 200]
+    age_labels = ["0–5", "6–20", "21–40", "41–60", "61–100", "101–200"]
+    study["age_band"] = pd.cut(study["building_age"], bins=age_bins, labels=age_labels)
+    study["era"] = pd.cut(
+        study["year_built"],
+        bins=[0, 1919, 1945, 1979, 1999, 2030],
+        labels=["pre-1920", "1920–45", "1946–79", "1980–99", "2000+"],
+    )
+    return study
+
+
+def plot_price_by_tenure_era(sales):
+    study = _add_era_age(sales[sales["group"].isin(["zone", "comparison"])])
+    study = study[~study["low_price_flag"].fillna(False)]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    for ax, tenure, color in zip(axes, ["condo", "coop"], ["#3d5a5b", "#c45c26"]):
+        sub = study[study["tenure"] == tenure]
+        med = sub.groupby("era", observed=True)["sale_price"].median() / 1_000_000
+        med.plot(kind="bar", ax=ax, color=color, rot=30)
+        ax.set_title(tenure.capitalize())
+        ax.set_xlabel("Construction period")
+        ax.set_ylabel("Median price ($m)" if tenure == "condo" else "")
+    fig.suptitle("Median price by ownership type and construction period", fontsize=12)
+    fig.tight_layout()
+    return _save(fig, "02_price_by_tenure_era.png")
+
+
+def plot_price_interactions(sales):
+    """Small multiples: tenure × era within zone vs comparison (point 6)."""
+    study = _add_era_age(sales[sales["group"].isin(["zone", "comparison"])])
+    study = study[~study["low_price_flag"].fillna(False)]
+    fig, axes = plt.subplots(2, 2, figsize=(10, 8), sharey=True)
+    for row, tenure in enumerate(["condo", "coop"]):
+        for col, grp in enumerate(["zone", "comparison"]):
+            ax = axes[row, col]
+            sub = study[(study["tenure"] == tenure) & (study["group"] == grp)]
+            med = sub.groupby("era", observed=True)["sale_price"].median() / 1_000_000
+            med.plot(kind="bar", ax=ax, color="#3d5a5b" if grp == "zone" else "#c45c26", rot=30)
+            ax.set_title(f"{tenure.capitalize()} · {grp}")
+            ax.set_xlabel("")
+            if col == 0:
+                ax.set_ylabel("Median price ($m)")
+    fig.suptitle("Price interactions: type × construction period × group", fontsize=12)
+    fig.tight_layout()
+    return _save(fig, "02_price_interactions.png")
+
+
+def plot_neighborhood_price_heatmap(sales):
+    """Top neighborhoods by tenure median price (point 6)."""
+    study = sales[sales["group"].isin(["zone", "comparison"])].copy()
+    study = study[~study["low_price_flag"].fillna(False)]
+    counts = study.groupby(["neighborhood", "tenure"]).size().unstack("tenure", fill_value=0)
+    keep = counts[(counts.get("condo", 0) + counts.get("coop", 0)) >= 200].index
+    med = (
+        study[study["neighborhood"].isin(keep)]
+        .groupby(["neighborhood", "tenure"])["sale_price"]
+        .median()
+        .unstack("tenure")
+        / 1_000_000
+    )
+    med = med.sort_values("condo", ascending=False).head(12)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    im = ax.imshow(med.to_numpy(), aspect="auto", cmap="YlOrBr")
+    ax.set_xticks(range(len(med.columns)))
+    ax.set_xticklabels(med.columns)
+    ax.set_yticks(range(len(med.index)))
+    ax.set_yticklabels(med.index, fontsize=8)
+    ax.set_title("Median price ($m) by neighborhood and ownership type")
+    fig.colorbar(im, ax=ax, fraction=0.03)
+    fig.tight_layout()
+    return _save(fig, "02_neighborhood_price_heatmap.png")
+
+
+def missing_patterns(sales):
+    """Missingness across key predictors by tenure and group (point 11)."""
+    study = sales[sales["group"].isin(["zone", "comparison", "backup"])].copy()
+    fields = {
+        "gross_square_feet": study["gross_square_feet"].isna() | (study["gross_square_feet"] <= 0),
+        "year_built": study["year_built"].isna(),
+        "building_floors": study["building_floors"].isna(),
+        "building_units": study["building_units"].isna(),
+        "lot_area": study["lot_area"].isna(),
+        "unit_id": study["unit_id"].isna(),
+        "latitude": study["latitude"].isna(),
+    }
+    rows = []
+    for field, mask in fields.items():
+        for keys, frame in [
+            (("overall",), study),
+            *[
+                (("group", g), study[study["group"] == g])
+                for g in ["zone", "comparison", "backup"]
+            ],
+            *[
+                (("tenure", t), study[study["tenure"] == t])
+                for t in ["condo", "coop"]
+            ],
+        ]:
+            kind, label = keys[0], keys[1] if len(keys) > 1 else "all"
+            sub_mask = mask.loc[frame.index]
+            rows.append({
+                "field": field,
+                "slice": kind,
+                "label": label,
+                "n": int(len(frame)),
+                "missing_share": float(sub_mask.mean()) if len(frame) else None,
+            })
+    return {"by_slice": rows}
+
+
+def plot_missing_heatmap(sales):
+    study = sales[sales["group"].isin(["zone", "comparison"])].copy()
+    fields = ["gross_square_feet", "year_built", "building_floors",
+              "building_units", "lot_area", "unit_id", "latitude"]
+    records = []
+    for tenure in ["condo", "coop"]:
+        for grp in ["zone", "comparison"]:
+            sub = study[(study["tenure"] == tenure) & (study["group"] == grp)]
+            for f in fields:
+                if f == "gross_square_feet":
+                    miss = (sub[f].isna() | (sub[f] <= 0)).mean()
+                else:
+                    miss = sub[f].isna().mean()
+                records.append({
+                    "panel": f"{tenure} · {grp}",
+                    "field": f,
+                    "missing": miss,
+                })
+    tab = pd.DataFrame(records).pivot(index="field", columns="panel", values="missing")
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    im = ax.imshow(tab.to_numpy(), aspect="auto", cmap="Greys", vmin=0, vmax=1)
+    ax.set_xticks(range(len(tab.columns)))
+    ax.set_xticklabels(tab.columns, rotation=25, ha="right", fontsize=8)
+    ax.set_yticks(range(len(tab.index)))
+    ax.set_yticklabels(tab.index)
+    ax.set_title("Missing-value share by field, ownership type, and group")
+    fig.colorbar(im, ax=ax, fraction=0.03)
+    fig.tight_layout()
+    return _save(fig, "11_missing_heatmap.png")
+
+
+def plot_predictor_distributions(sales):
+    """Visual exploration of key predictors after corrections (point 11)."""
+    study = sales[sales["group"].isin(["zone", "comparison"])].copy()
+    study = study[~study["low_price_flag"].fillna(False)]
+    fig, axes = plt.subplots(2, 2, figsize=(10, 7))
+    axes = axes.ravel()
+    # Log price by group
+    for grp, color in [("zone", "#3d5a5b"), ("comparison", "#c45c26")]:
+        axes[0].hist(
+            study.loc[study["group"] == grp, "log_price"].dropna(),
+            bins=40, alpha=0.55, color=color, label=grp, density=True,
+        )
+    axes[0].set_title("Log price (after cleaning screens)")
+    axes[0].legend(frameon=False)
+    # Building age
+    for grp, color in [("zone", "#3d5a5b"), ("comparison", "#c45c26")]:
+        axes[1].hist(
+            study.loc[study["group"] == grp, "building_age"].dropna().clip(0, 200),
+            bins=40, alpha=0.55, color=color, label=grp, density=True,
+        )
+    axes[1].set_title("Building age at sale (corrected year built)")
+    axes[1].legend(frameon=False)
+    # Floors
+    for grp, color in [("zone", "#3d5a5b"), ("comparison", "#c45c26")]:
+        axes[2].hist(
+            study.loc[study["group"] == grp, "building_floors"].dropna().clip(0, 80),
+            bins=30, alpha=0.55, color=color, label=grp, density=True,
+        )
+    axes[2].set_title("Building floors (building-level)")
+    axes[2].legend(frameon=False)
+    # Units
+    for grp, color in [("zone", "#3d5a5b"), ("comparison", "#c45c26")]:
+        axes[3].hist(
+            study.loc[study["group"] == grp, "building_units"].dropna().clip(0, 500),
+            bins=30, alpha=0.55, color=color, label=grp, density=True,
+        )
+    axes[3].set_title("Residential units in building (building-level)")
+    axes[3].legend(frameon=False)
+    fig.suptitle("Predictor distributions: zone vs comparison", fontsize=12)
+    fig.tight_layout()
+    return _save(fig, "11_predictor_distributions.png")
+
+
+def plot_seasonal_prices(sales):
+    study = sales[sales["group"].isin(["zone", "comparison"])].copy()
+    study["q"] = study["sale_date"].dt.quarter
+    med = study.groupby(["group", "q"])["sale_price"].median().unstack("group") / 1_000_000
+    fig, ax = plt.subplots(figsize=(6, 3.8))
+    med.plot(kind="bar", ax=ax, color=["#c45c26", "#3d5a5b"], rot=0)
+    ax.set_xlabel("Quarter of year")
+    ax.set_ylabel("Median price ($m)")
+    ax.set_title("Seasonal median prices by group")
+    ax.legend(frameon=False)
+    return _save(fig, "03_seasonal_prices.png")
+
+
+def pretrend_similarity(sales):
+    """Pre-toll (2019–2024) trait comparison of zone vs comparison."""
+    pre = sales[
+        sales["group"].isin(["zone", "comparison"])
+        & (sales["sale_date"] < features.TOLL_START)
+        & ~sales["low_price_flag"].fillna(False)
+    ].copy()
+    rows = []
+    for grp, sub in pre.groupby("group"):
+        rows.append({
+            "group": grp,
+            "n": int(len(sub)),
+            "median_price": float(sub["sale_price"].median()),
+            "condo_share": float((sub["tenure"] == "condo").mean()),
+            "median_age": float(sub["building_age"].median()) if sub["building_age"].notna().any() else None,
+            "median_floors": float(sub["building_floors"].median()) if sub["building_floors"].notna().any() else None,
+            "new_construction_share": float((sub["building_age"] <= 3).mean()),
+        })
+    return {"pre_toll_traits": rows}
+
+
+def polygon_only_did(sales):
+    """
+    Same frozen DiD specification on polygon-only vs buffered groups
+    (point 8 sensitivity; not a new model type).
+    """
+    from src.event_study import diff_in_diff, policy_sample
+
+    polygon = zone.load_zone_polygon()
+    board = sales["community_board"].astype("string")
+    manhattan = sales["borough"].astype("string") == "1"
+    polygon_flag = zone.in_zone(sales["longitude"], sales["latitude"], polygon)
+    in_zone_poly = (
+        polygon_flag.fillna(manhattan & board.isin(zone.ZONE_PROXY_BOARDS)) & manhattan
+    )
+    pairs = list(zip(sales["borough"].astype("string"), board))
+    is_backup = pd.Series([pair in zone.BACKUP_BOARDS for pair in pairs], index=sales.index)
+    group_poly = np.select(
+        [in_zone_poly, manhattan & board.isin(zone.COMPARISON_BOARDS), is_backup],
+        ["zone", "comparison", "backup"],
+        default="other",
+    )
+    poly_sales = sales.copy()
+    poly_sales["group"] = group_poly
+
+    buffered = diff_in_diff(policy_sample(sales))
+    polygon_only = diff_in_diff(policy_sample(poly_sales))
+    return {
+        "with_buffer": buffered,
+        "polygon_only": polygon_only,
+        "pct_point_shift": float(polygon_only["pct"] - buffered["pct"]),
+        "reading": (
+            "Same log-price DiD controls and clustering; only the zone "
+            "definition changes. A shift under 1 percentage point leaves "
+            "the association reading unchanged."
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Driver
 # ---------------------------------------------------------------------------
 def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
-    sales = load_study_frame(zoned_path)
+    raw_sales = load_study_frame(zoned_path)
+    validity = validate_numeric_fields(raw_sales)
+    sales, correction_log = apply_numeric_corrections(raw_sales)
     figures = {}
 
     section1 = {
-        "validity": validate_numeric_fields(sales),
+        "validity": validity,
+        "corrections": correction_log,
         "extreme_and_packages": inspect_extreme_and_packages(sales),
         "price_thresholds": price_threshold_sensitivity(sales),
     }
@@ -693,15 +1020,26 @@ def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
     section2 = {
         "area_missingness": area_missingness(sales),
         "grouped_medians": grouped_price_medians(sales),
+        "missing_patterns": missing_patterns(sales),
     }
     figures["area_missing"] = plot_missing_by_type_group(sales)
     figures["price_by_tenure_age"] = plot_price_by_tenure_age(sales)
+    figures["price_by_tenure_era"] = plot_price_by_tenure_era(sales)
+    figures["price_interactions"] = plot_price_interactions(sales)
+    figures["neighborhood_heatmap"] = plot_neighborhood_price_heatmap(sales)
+    figures["missing_heatmap"] = plot_missing_heatmap(sales)
+    figures["predictor_distributions"] = plot_predictor_distributions(sales)
 
     section3 = pretrend_context(sales)
+    section3["pre_toll_similarity"] = pretrend_similarity(sales)
     figures["real_prices_rates"] = plot_real_prices_and_rates(sales)
     figures["seasonal_volume"] = plot_seasonal_volume(sales)
+    figures["seasonal_prices"] = plot_seasonal_prices(sales)
 
     section4 = boundary_sensitivity(sales)
+    # DiD sensitivity uses the uncorrected zoned frame so it matches the
+    # frozen baseline (−4.3%); numeric corrections above are for EDA only.
+    section4["did_sensitivity"] = polygon_only_did(raw_sales)
     figures["edge_buffer"] = plot_edge_buffer_profile(sales)
 
     section5 = missing_unit_selection(sales)
@@ -716,6 +1054,8 @@ def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
         "figures": figures,
         "models_frozen": True,
         "cleaning_table_unchanged": True,
+        "validation_frame_corrected": True,
+        "vivian_points_covered": list(range(1, 14)),
     }
     results_path.write_text(json.dumps(results, indent=2, default=_jsonable))
     return results
@@ -723,13 +1063,15 @@ def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
 
 if __name__ == "__main__":
     out = run_validation()
+    did = out["section4_zone_misclassification"]["did_sensitivity"]
     summary = {
         "figures": out["figures"],
         "year_built_flagged": out["section1_comparable_sales"]["validity"]["checks"][0]["flagged"],
+        "corrections": out["section1_comparable_sales"]["corrections"]["corrections"],
         "threshold_material": out["section1_comparable_sales"]["price_thresholds"]["threshold_material"],
         "edge_n": out["section4_zone_misclassification"]["edge_buffer_sales"]["n"],
-        "polygon_only_zone": out["section4_zone_misclassification"]["polygon_only"]["n_zone"],
-        "with_buffer_zone": out["section4_zone_misclassification"]["with_buffer"]["n_zone"],
+        "did_buffer_pct": did["with_buffer"]["pct"],
+        "did_polygon_pct": did["polygon_only"]["pct"],
         "selection_bias_warning": out["section5_repeat_sales"]["selection_bias_warning"],
     }
     print(json.dumps(summary, indent=2, default=_jsonable))
