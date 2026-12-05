@@ -12,7 +12,7 @@
           "examples": [
             {
               "year_built": 190.0,
-              "pluto_year_built": NaN,
+              "pluto_year_built": null,
               "sale_date": "2025-07-30",
               "sale_price": 10250000,
               "year": 2025
@@ -68,7 +68,8 @@
           "fillable_from_pluto": 0,
           "examples": []
         }
-      ]
+      ],
+      "source": "cleaning_log: correct_numeric_fields (before correction)"
     },
     "corrections": {
       "corrections": [
@@ -78,7 +79,7 @@
           "flagged": 1,
           "corrected_to_missing": 1,
           "filled_from_pluto": 0,
-          "note": "Resolves year_built=190 (age 1835). Frozen model inputs unchanged."
+          "note": "Recorded during formal cleaning before model fitting."
         },
         {
           "field": "building_floors",

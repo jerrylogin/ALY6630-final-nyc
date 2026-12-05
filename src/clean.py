@@ -204,6 +204,12 @@ def correct_numeric_fields(sales):
     year = out["sale_date"].dt.year
     invalid = out["year_built"].notna() & ~out["year_built"].between(1800, year)
     replacement = out["pluto_year_built"].where(out["pluto_year_built"].between(1800, year))
+    example_cols = [c for c in ("year_built", "pluto_year_built", "sale_date", "sale_price") if c in out]
+    examples = out.loc[invalid, example_cols].head(5).copy()
+    examples["year"] = year.loc[examples.index]
+    examples["sale_date"] = examples["sale_date"].astype(str)
+    examples = examples.astype(object).where(examples.notna(), None).to_dict("records")
+    year_filled = int((invalid & replacement.notna()).sum())
     out.loc[invalid, "year_built"] = replacement[invalid]
     counts["year_built"] = int(invalid.sum())
     for col in ("building_floors", "building_units", "lot_area", "gross_square_feet",
@@ -221,7 +227,8 @@ def correct_numeric_fields(sales):
             bad = v.notna() & (v < 0)
         counts[col] = int(bad.sum())
         out.loc[bad, col] = pd.NA
-    return out, _step("correct_numeric_fields", len(sales), len(out), corrections=counts)
+    return out, _step("correct_numeric_fields", len(sales), len(out), corrections=counts, year_filled_from_pluto=year_filled,
+                     year_examples=examples, sale_price_nonpositive=int((out["sale_price"] <= 0).sum()) if "sale_price" in out else 0)
 
 
 def run_cleaning(raw_dir=ingest.RAW_DIR, out_path=CLEAN_PATH, log_path=CLEANING_LOG_PATH):

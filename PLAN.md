@@ -249,3 +249,11 @@ Run `python -m src.clean`, `python -m src.zone`, `python -m src.model`,
 `python -m src.validate_report`, `python -m src.build_report`, and
 `python -m src.build_pdf`. The latest audit and new diagnostic JSONs supersede
 the historical frozen-model notes above. The 311 analysis remains archived.
+
+### Reproducing Tables 2 and 2a
+
+After formal cleaning, `reports/cleaning_log.json` stores the pre-correction
+flag counts, MapPLUTO replacement count and year examples. `src.validate_report`
+reads that audit rather than recounting the already corrected zoned data.
+Run `python -m src.clean` before validation if the audit is missing or stale;
+no model refit is required for this reporting-only fix.

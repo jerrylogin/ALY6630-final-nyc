@@ -70,6 +70,17 @@
       "total_units": 0,
       "latitude": 0,
       "longitude": 0
-    }
+    },
+    "year_filled_from_pluto": 0,
+    "year_examples": [
+      {
+        "year_built": 190.0,
+        "pluto_year_built": null,
+        "sale_date": "2025-07-30",
+        "sale_price": 10250000,
+        "year": 2025
+      }
+    ],
+    "sale_price_nonpositive": 0
   }
 ]
