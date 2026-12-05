@@ -38,12 +38,16 @@ def test_groups_follow_polygon_then_board_proxy():
     assert tagged["zone_source"].tolist()[:3] == ["polygon", "polygon", "board_proxy"]
 
 
-def test_zone_board_just_outside_polygon_counts_as_edge():
+def test_edge_buffer_is_sensitivity_not_main_zone():
     near = 1 + zone.ZONE_BUFFER_DEG / 2
     sales = _sales(lon=[near, near], lat=[0.5, 0.5], borough=["1", "1"], board=["101", "107"])
-    tagged, _ = zone.assign_groups(sales, SQUARE)
+    tagged, summary = zone.assign_groups(sales, SQUARE)
     assert tagged["zone_source"].tolist() == ["edge_buffer", "polygon"]
-    assert tagged["group"].tolist() == ["zone", "comparison"]
+    # Main assignment: official polygon only — the near-edge CB 101 sale is out.
+    assert tagged["group"].tolist() == ["other", "comparison"]
+    assert tagged["group_buffered"].tolist() == ["zone", "comparison"]
+    assert summary["main_assignment"] == "official_polygon"
+    assert summary["edge_buffer_sales"] == 1
 
 
 def test_boundary_distance_is_signed_and_in_metres():
