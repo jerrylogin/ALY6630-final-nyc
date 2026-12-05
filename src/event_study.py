@@ -273,16 +273,14 @@ def wild_cluster_bootstrap(frame, post_column="post", outcome="log_price",
     unique = np.unique(groups)
     rng = np.random.default_rng(seed)
     boots = np.empty(n_boot)
-    y_col = outcome
-    work = frame.copy()
+    # With a fixed design, OLS is linear in y. The relevant row of the
+    # fitted design pseudoinverse reproduces each full refit exactly
+    # (up to floating-point rounding), avoiding 399 formula rebuilds.
+    term_row = fit.model.pinv_wexog[fit.model.exog_names.index(term)]
+    contribution = np.bincount(groups, weights=term_row * resid, minlength=len(unique))
     for b in range(n_boot):
         weights = rng.choice([-1.0, 1.0], size=len(unique))
-        w = weights[groups]
-        work[y_col] = fitted + w * resid
-        try:
-            boots[b] = float(smf.ols(formula, data=work).fit().params[term])
-        except Exception:
-            boots[b] = np.nan
+        boots[b] = beta + weights @ contribution
     boots = boots[np.isfinite(boots)]
     lo, hi = np.percentile(boots, [2.5, 97.5])
     return {

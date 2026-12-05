@@ -231,3 +231,29 @@ Each section answers the same sentence—zone prices vs outside after 2025-01-05
 | 13 | Two weeks: validation + multivariate + storytelling, not more models | Adopted |
 
 311 is one supporting paragraph. Closing locks baseline −4.6% (p = 0.054; clustered CI −9.1% to +0.1%; wild bootstrap −8.9% to −0.2%) as an association with a sensitivity ledger. Report p-values to three decimals. Build: `python3 -m src.validate_report && python3 -m src.build_report`.
+
+## December 5 independent review
+
+See [the instructor feedback audit](reports/INSTRUCTOR_FEEDBACK_REVIEW.md) for the
+13-point review and unresolved data-dependent validation. It supersedes the
+unqualified "Done" labels above where archived evidence is incomplete.
+The revised Markdown, Word and PDF drafts are in `reports/drafts/`; regenerate
+with `python -m src.build_report` and `python -m src.build_pdf` (DejaVu Serif
+fonts; override FONT_DIR if needed). The review does not re-estimate frozen models.
+
+## Corrected housing-data rerun
+
+Formal numeric corrections now occur in `src.clean` before model fitting.
+Run `python -m src.clean`, `python -m src.zone`, `python -m src.model`,
+`python -m src.event_study`, `python -m src.deep_validation`,
+`python -m src.validate_report`, `python -m src.build_report`, and
+`python -m src.build_pdf`. The latest audit and new diagnostic JSONs supersede
+the historical frozen-model notes above. The 311 analysis remains archived.
+
+### Reproducing Tables 2 and 2a
+
+After formal cleaning, `reports/cleaning_log.json` stores the pre-correction
+flag counts, MapPLUTO replacement count and year examples. `src.validate_report`
+reads that audit rather than recounting the already corrected zoned data.
+Run `python -m src.clean` before validation if the audit is missing or stale;
+no model refit is required for this reporting-only fix.

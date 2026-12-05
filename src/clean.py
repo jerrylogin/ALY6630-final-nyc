@@ -193,6 +193,44 @@ def attach_pluto(sales, pluto, condo_units, condo_billing):
 # ---------------------------------------------------------------------------
 # Run everything
 # ---------------------------------------------------------------------------
+def correct_numeric_fields(sales):
+    """Invalidate impossible measurements before downstream features are built.
+
+    Preserve legitimate zero unit counts; zero square footage is unavailable.
+    Never substitute building dimensions for apartment dimensions.
+    """
+    out = sales.copy()
+    counts = {}
+    year = out["sale_date"].dt.year
+    invalid = out["year_built"].notna() & ~out["year_built"].between(1800, year)
+    replacement = out["pluto_year_built"].where(out["pluto_year_built"].between(1800, year))
+    example_cols = [c for c in ("year_built", "pluto_year_built", "sale_date", "sale_price") if c in out]
+    examples = out.loc[invalid, example_cols].head(5).copy()
+    examples["year"] = year.loc[examples.index]
+    examples["sale_date"] = examples["sale_date"].astype(str)
+    examples = examples.astype(object).where(examples.notna(), None).to_dict("records")
+    year_filled = int((invalid & replacement.notna()).sum())
+    out.loc[invalid, "year_built"] = replacement[invalid]
+    counts["year_built"] = int(invalid.sum())
+    for col in ("building_floors", "building_units", "lot_area", "gross_square_feet",
+                "land_square_feet", "residential_units", "commercial_units", "total_units",
+                "latitude", "longitude"):
+        if col not in out:
+            continue
+        v = out[col]
+        if col in ("latitude", "longitude"):
+            lo, hi = (40.4, 41.0) if col == "latitude" else (-74.3, -73.6)
+            bad = v.notna() & ~v.between(lo, hi)
+        elif col in ("building_floors", "building_units", "lot_area"):
+            bad = v.notna() & (v <= 0)
+        else:
+            bad = v.notna() & (v < 0)
+        counts[col] = int(bad.sum())
+        out.loc[bad, col] = pd.NA
+    return out, _step("correct_numeric_fields", len(sales), len(out), corrections=counts, year_filled_from_pluto=year_filled,
+                     year_examples=examples, sale_price_nonpositive=int((out["sale_price"] <= 0).sum()) if "sale_price" in out else 0)
+
+
 def run_cleaning(raw_dir=ingest.RAW_DIR, out_path=CLEAN_PATH, log_path=CLEANING_LOG_PATH):
     """
     Every cleaning step on the raw files; write the clean table and the log.
@@ -212,6 +250,8 @@ def run_cleaning(raw_dir=ingest.RAW_DIR, out_path=CLEAN_PATH, log_path=CLEANING_
         sales, summary = step(sales)
         log.append(summary)
     sales, summary = attach_pluto(sales, pluto, units, billing)
+    log.append(summary)
+    sales, summary = correct_numeric_fields(sales)
     log.append(summary)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

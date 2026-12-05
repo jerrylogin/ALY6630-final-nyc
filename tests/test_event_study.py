@@ -131,3 +131,19 @@ def test_wild_cluster_bootstrap_covers_the_effect(simulated):
     assert boot["n_boot"] == 99
     # Percentile CI should cover the known simulated effect.
     assert boot["ci_pct"][0] <= EFFECT * 100 <= boot["ci_pct"][1]
+
+def test_fast_bootstrap_matches_formula_refits(simulated):
+    import statsmodels.formula.api as smf
+    f=simulated.iloc[:2500].copy()
+    formula=f"log_price ~ treated + treated:post + {event_study.DID_CONTROLS} + C(quarter)"
+    fit=event_study._cluster_fit(formula,f)
+    rng=np.random.default_rng(4)
+    groups=pd.factorize(f.neighborhood)[0]
+    draws=[]
+    for _ in range(5):
+        w=rng.choice([-1.,1.],size=len(np.unique(groups)))
+        x=f.copy()
+        x['log_price']=fit.fittedvalues.to_numpy()+w[groups]*fit.resid.to_numpy()
+        draws.append(smf.ols(formula,x).fit().params['treated:post'])
+    expected=[event_study.pct(v) for v in np.percentile(draws,[2.5,97.5])]
+    assert event_study.wild_cluster_bootstrap(f,n_boot=5,seed=4)['ci_pct']==pytest.approx(expected,abs=1e-8)

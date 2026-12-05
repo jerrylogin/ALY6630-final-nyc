@@ -89,3 +89,15 @@ def test_condo_units_get_pluto_attributes_through_billing_bbl():
     assert joined["year_built"].iloc[0] == 2007
     assert pd.isna(joined["year_built"].iloc[1])
     assert summary["year_built_filled"] == 1
+
+def test_formal_numeric_correction_preserves_valid_zero_counts():
+    frame = _sales(year_built=[190.,2030.,1920.], sale_date=pd.to_datetime(['2025-01-01']*3))
+    frame['pluto_year_built']=[float('nan'),1990.,1920.]
+    frame['building_units']=[0.,10.,-2.]
+    frame['residential_units']=[0.,1.,-1.]
+    fixed, log=clean.correct_numeric_fields(frame)
+    assert pd.isna(fixed.year_built.iloc[0])
+    assert fixed.year_built.iloc[1]==1990
+    assert fixed.residential_units.iloc[0]==0
+    assert pd.isna(fixed.residential_units.iloc[2])
+    assert log['corrections']['year_built']==2

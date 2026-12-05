@@ -52,5 +52,35 @@
     "matched": 92375,
     "year_built_filled": 8192,
     "year_built_missing": 247
+  },
+  {
+    "step": "correct_numeric_fields",
+    "rows_in": 99708,
+    "rows_out": 99708,
+    "dropped": 0,
+    "corrections": {
+      "year_built": 1,
+      "building_floors": 0,
+      "building_units": 419,
+      "lot_area": 153,
+      "gross_square_feet": 0,
+      "land_square_feet": 0,
+      "residential_units": 0,
+      "commercial_units": 0,
+      "total_units": 0,
+      "latitude": 0,
+      "longitude": 0
+    },
+    "year_filled_from_pluto": 0,
+    "year_examples": [
+      {
+        "year_built": 190.0,
+        "pluto_year_built": null,
+        "sale_date": "2025-07-30",
+        "sale_price": 10250000,
+        "year": 2025
+      }
+    ],
+    "sale_price_nonpositive": 0
   }
 ]

@@ -685,7 +685,12 @@ def missing_unit_selection(sales):
     concentrated = (
         share_zone is not None and share_cmp is not None and abs(share_zone - share_cmp) > 0.15
     )
-    selection_bias_warning = (cheaper is not None and cheaper < -0.10) or concentrated
+    # Pooled balance can conceal an entire year of missing identifiers.
+    # A majority missing in a year/group is a coverage warning, not a causal test.
+    sparse_cells = by_year_tenure.loc[
+        (by_year_tenure["tenure"] == "coop") & (by_year_tenure["missing_share"] > 0.5)
+    ].to_dict("records")
+    selection_bias_warning = (cheaper is not None and cheaper < -0.10) or concentrated or bool(sparse_cells)
 
     return {
         "overall_missing_unit_share": float(study["missing_unit"].mean()),
@@ -697,10 +702,11 @@ def missing_unit_selection(sales):
         "coop_missing_share_zone": share_zone,
         "coop_missing_share_comparison": share_cmp,
         "selection_bias_warning": bool(selection_bias_warning),
+        "coop_majority_missing_cells": sparse_cells,
         "reading_rule": (
             "If co-ops without unit numbers are >10% cheaper at the median "
             "or missingness differs by >15 points across groups, state that "
-            "the repeat-sale sample cannot represent all sales."
+            "the repeat-sale sample cannot represent all sales. Also flag any co-op year/group cell with majority missing identifiers."
         ),
     }
 
@@ -971,10 +977,48 @@ def polygon_only_did(sales):
 # ---------------------------------------------------------------------------
 # Driver
 # ---------------------------------------------------------------------------
-def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
+def numeric_audit_from_cleaning_log(sales, cleaning_log_path=clean.CLEANING_LOG_PATH):
+    """Use the pre-correction audit recorded by formal cleaning, never recount corrected values."""
+    steps = json.loads(Path(cleaning_log_path).read_text())
+    step = next((s for s in steps if s["step"] == "correct_numeric_fields"), None)
+    if step is None or "year_filled_from_pluto" not in step:
+        raise ValueError("Numeric audit missing: rerun src.clean before validating.")
+    if step["rows_out"] != len(sales):
+        raise ValueError("Cleaning audit and zoned data row counts differ.")
+    validity = validate_numeric_fields(sales)
+    _, corrections = apply_numeric_corrections(sales)
+    counts = step["corrections"]
+    filled = step["year_filled_from_pluto"]
+    for check in validity["checks"]:
+        field = check["field"]
+        check["flagged"] = counts[field] if field in counts else step["sale_price_nonpositive"]
+        if field == "year_built":
+            check["fillable_from_pluto"] = filled
+            check["examples"] = step["year_examples"]
+    validity["rows_changed_if_applied"] = counts["year_built"]
+    validity["source"] = "cleaning_log: correct_numeric_fields (before correction)"
+    for row in corrections["corrections"]:
+        field = row["field"]
+        row["flagged"] = counts[field]
+        row["filled_from_pluto"] = filled if field == "year_built" else 0
+        row["corrected_to_missing"] = row["flagged"] - row["filled_from_pluto"]
+        if field == "year_built":
+            row["note"] = "Recorded during formal cleaning before model fitting."
+    corrections["rows_touched"] = sum(row["flagged"] for row in corrections["corrections"])
+    corrections["frozen_clean_table_unchanged"] = False
+    return validity, corrections
+
+
+def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH, pre_correction_path=None, cleaning_log_path=clean.CLEANING_LOG_PATH):
     raw_sales = load_study_frame(zoned_path)
-    validity = validate_numeric_fields(raw_sales)
-    sales, correction_log = apply_numeric_corrections(raw_sales)
+    diagnostic_input = load_study_frame(pre_correction_path) if pre_correction_path else raw_sales
+    if pre_correction_path:
+        validity = validate_numeric_fields(diagnostic_input)
+        _, correction_log = apply_numeric_corrections(diagnostic_input)
+    else:
+        validity, correction_log = numeric_audit_from_cleaning_log(raw_sales, cleaning_log_path)
+    sales, _ = apply_numeric_corrections(raw_sales)
+    correction_log["frozen_clean_table_unchanged"] = False
     figures = {}
 
     section1 = {
@@ -1020,8 +1064,8 @@ def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
         "section4_zone_misclassification": section4,
         "section5_repeat_sales": section5,
         "figures": figures,
-        "models_frozen": True,
-        "cleaning_table_unchanged": True,
+        "models_frozen": False,
+        "cleaning_table_unchanged": False,
         "validation_frame_corrected": True,
         "vivian_points_covered": list(range(1, 14)),
     }

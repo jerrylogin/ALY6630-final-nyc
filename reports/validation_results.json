@@ -12,7 +12,7 @@
           "examples": [
             {
               "year_built": 190.0,
-              "pluto_year_built": NaN,
+              "pluto_year_built": null,
               "sale_date": "2025-07-30",
               "sale_price": 10250000,
               "year": 2025
@@ -68,7 +68,8 @@
           "fillable_from_pluto": 0,
           "examples": []
         }
-      ]
+      ],
+      "source": "cleaning_log: correct_numeric_fields (before correction)"
     },
     "corrections": {
       "corrections": [
@@ -78,7 +79,7 @@
           "flagged": 1,
           "corrected_to_missing": 1,
           "filled_from_pluto": 0,
-          "note": "Resolves year_built=190 (age 1835). Frozen model inputs unchanged."
+          "note": "Recorded during formal cleaning before model fitting."
         },
         {
           "field": "building_floors",
@@ -124,7 +125,7 @@
         }
       ],
       "rows_touched": 573,
-      "frozen_clean_table_unchanged": true,
+      "frozen_clean_table_unchanged": false,
       "validation_frame_corrected": true
     },
     "extreme_and_packages": {
@@ -1121,32 +1122,32 @@
     "reading_rule": "Main analysis uses the official polygon. Report whether adding the 2,155 buffer sales changes the zone\u2013comparison gap by more than 5 log points; if so, boundary rules are material to the toll-effect reading.",
     "did_sensitivity": {
       "polygon_only": {
-        "coef": -0.04711417824230839,
-        "se": 0.024423906638541045,
-        "p": 0.05372851226249777,
-        "pct": -4.602153221286924,
+        "coef": -0.04674096450498195,
+        "se": 0.024479656318139326,
+        "p": 0.056213097727543744,
+        "pct": -4.566542789619944,
         "ci_pct": [
-          -9.061345689482286,
-          0.07569651228333023
+          -9.03733977611439,
+          0.12399299568768016
         ],
-        "mde_pct": 7.0779554258460315,
+        "mde_pct": 7.094671503274117,
         "n": 76049,
         "clusters": 31
       },
       "with_buffer": {
-        "coef": -0.043961686839599376,
-        "se": 0.024268574603415503,
-        "p": 0.07006881711615648,
-        "pct": -4.300937789412015,
+        "coef": -0.04360267030067442,
+        "se": 0.024335621367481002,
+        "p": 0.07317749473188347,
+        "pct": -4.266574075117023,
         "ci_pct": [
-          -8.746432012978781,
-          0.36112241976723924
+          -8.725659891635297,
+          0.4103544154262605
         ],
-        "mde_pct": 7.031394169163209,
+        "mde_pct": 7.051489159500791,
         "n": 78197,
         "clusters": 31
       },
-      "pct_point_shift": 0.3012154318749092,
+      "pct_point_shift": 0.2999687145029206,
       "baseline": "official_polygon",
       "reading": "Baseline uses the official polygon. Adding the edge buffer is a sensitivity; a shift under 1 percentage point leaves the association reading unchanged."
     }
@@ -1385,8 +1386,26 @@
     "coop_price_gap_without_unit": -0.01764705882352946,
     "coop_missing_share_zone": 0.1864366505085068,
     "coop_missing_share_comparison": 0.18639499291881767,
-    "selection_bias_warning": false,
-    "reading_rule": "If co-ops without unit numbers are >10% cheaper at the median or missingness differs by >15 points across groups, state that the repeat-sale sample cannot represent all sales."
+    "selection_bias_warning": true,
+    "coop_majority_missing_cells": [
+      {
+        "year": 2021,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 4279,
+        "missing": 4050,
+        "missing_share": 0.9464828230895069
+      },
+      {
+        "year": 2021,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 3970,
+        "missing": 3904,
+        "missing_share": 0.9833753148614609
+      }
+    ],
+    "reading_rule": "If co-ops without unit numbers are >10% cheaper at the median or missingness differs by >15 points across groups, state that the repeat-sale sample cannot represent all sales. Also flag any co-op year/group cell with majority missing identifiers."
   },
   "figures": {
     "price_distributions": "reports/figures/validation/01_price_distributions.png",
@@ -1403,8 +1422,8 @@
     "edge_buffer": "reports/figures/validation/04_edge_buffer_profile.png",
     "missing_units": "reports/figures/validation/05_missing_unit_shares.png"
   },
-  "models_frozen": true,
-  "cleaning_table_unchanged": true,
+  "models_frozen": false,
+  "cleaning_table_unchanged": false,
   "validation_frame_corrected": true,
   "vivian_points_covered": [
     1,
