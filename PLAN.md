@@ -54,9 +54,9 @@ Reweighting comparison sales to the zone's mix of observed building traits (cate
 
 | Estimate | Effect | 95% CI | p | Sales | Clusters |
 |---|---|---|---|---|---|
-| Baseline DiD, official polygon, 2019–2025 | −4.6% | −9.1% to +0.1% (clustered) | 0.05 | 76,049 | 31 |
+| Baseline DiD, official polygon, 2019–2025 | −4.6% | −9.1% to +0.1% (clustered) | 0.054 | 76,049 | 31 |
 | Same point, wild cluster bootstrap | −4.6% | −8.9% to −0.2% (percentile) | — | 76,049 | 31 |
-| With 0.004° edge buffer (sensitivity) | −4.3% | −8.7% to +0.4% | 0.07 | 78,197 | 31 |
+| With 0.004° edge buffer (sensitivity) | −4.3% | −8.7% to +0.4% | 0.070 | 78,197 | 31 |
 | (a) DiD on sales from 2023-01-01 | −2.6% | −7.7% to +2.9% | 0.35 | — | — |
 | (b) DiD on cross-fitted residuals | −2.9% | −6.2% to +0.7% | 0.11 | — | — |
 
@@ -214,4 +214,4 @@ Each section answers the same sentence—zone prices vs outside after 2025-01-05
 | 12 | Cut repetitive methods; reproducible sensitivity; keep unexpected findings | Done |
 | 13 | Two weeks: validation + multivariate + storytelling, not more models | Adopted |
 
-311 is one supporting paragraph. Closing locks baseline −4.6% (clustered CI −9.1% to +0.1%; wild bootstrap −8.9% to −0.2%) as an association with a sensitivity ledger. Build: `python3 -m src.validate_report && python3 -m src.build_report`.
+311 is one supporting paragraph. Closing locks baseline −4.6% (p = 0.054; clustered CI −9.1% to +0.1%; wild bootstrap −8.9% to −0.2%) as an association with a sensitivity ledger. Report p-values to three decimals. Build: `python3 -m src.validate_report && python3 -m src.build_report`.

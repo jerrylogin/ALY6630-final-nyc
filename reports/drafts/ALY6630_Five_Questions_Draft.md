@@ -225,23 +225,23 @@ Traffic-related 311 complaints are supporting context only. After collapsing dup
 
 | Specification | Estimate | 95% CI | p | Main result? |
 |---|---:|---|---:|---|
-| Baseline: official polygon | -4.6% | -9.1% to 0.1% | 0.05 | yes |
+| Baseline: official polygon | -4.6% | -9.1% to 0.1% | 0.054 | yes |
 | Wild cluster bootstrap CI (same point) | -4.6% | -8.9% to -0.2% | — | no |
-| With 0.004° edge buffer | -4.3% | -8.7% to 0.4% | 0.07 | no |
-| Drop 59–60 St strip | -4.3% | -8.7% to 0.2% | 0.06 | no |
-| Drop new construction (age ≤ 3) | -5.6% | -9.5% to -1.6% | 0.01 | no |
-| Drop 2020 | -3.8% | -8.4% to 1.0% | 0.12 | no |
-| Condo only | -7.5% | -15.5% to 1.2% | 0.09 | no |
-| Co-op only | -2.7% | -7.6% to 2.6% | 0.31 | no |
-| Short window from 2023 | -2.7% | -7.9% to 2.8% | 0.33 | no |
-| Cross-fitted residual DiD | -3.7% | -6.8% to -0.4% | 0.03 | no |
-| Backup BK/QN comparison | -12.5% | -20.2% to -3.9% | 0.00 | no |
+| With 0.004° edge buffer | -4.3% | -8.7% to 0.4% | 0.070 | no |
+| Drop 59–60 St strip | -4.3% | -8.7% to 0.2% | 0.061 | no |
+| Drop new construction (age ≤ 3) | -5.6% | -9.5% to -1.6% | 0.006 | no |
+| Drop 2020 | -3.8% | -8.4% to 1.0% | 0.119 | no |
+| Condo only | -7.5% | -15.5% to 1.2% | 0.091 | no |
+| Co-op only | -2.7% | -7.6% to 2.6% | 0.315 | no |
+| Short window from 2023 | -2.7% | -7.9% to 2.8% | 0.333 | no |
+| Cross-fitted residual DiD | -3.7% | -6.8% to -0.4% | 0.028 | no |
+| Backup BK/QN comparison | -12.5% | -20.2% to -3.9% | 0.005 | no |
 
 *Reading rule (fixed before seeing the ledger): the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
 
-The locked baseline association is **-4.6%** (clustered 95% CI **-9.1% to 0.1%**, p = 0.05; n = 76,049). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **-8.9% to -0.2%** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
+The locked baseline association is **-4.6%** (clustered 95% CI **-9.1% to 0.1%**, p = 0.054; n = 76,049). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **-8.9% to -0.2%** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
 
-Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) edge-buffer and strip assignment can move sales across the boundary without changing the association story; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected or more-significant sensitivities (including drop-new-construction at about -5.6%) are retained in the ledger and are not promoted. The insignificant repeat-sales check (about -3.6%, p = 0.12) and the insignificant 311 traffic DiD stay as estimated. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
+Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) edge-buffer and strip assignment can move sales across the boundary without changing the association story; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected or more-significant sensitivities (including drop-new-construction at about -5.6%) are retained in the ledger and are not promoted. The insignificant repeat-sales check (about -3.6%, p = 0.121) and the insignificant 311 traffic DiD stay as estimated. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
 
 ---
 

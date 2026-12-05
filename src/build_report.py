@@ -102,7 +102,7 @@ def build_markdown(cleaning, policy, validation, zone, text311):
         ci = d.get("ci_pct")
         ci_txt = f"{ci[0]:.1f}% to {ci[1]:.1f}%" if ci else "—"
         p = d.get("p")
-        p_txt = f"{p:.2f}" if p is not None else "—"
+        p_txt = f"{p:.3f}" if p is not None else "—"
         return f"| {name} | {_pct(d['pct'])} | {ci_txt} | {p_txt} | {main} |"
 
     spec_rows = "\n".join(r for r in [
@@ -356,9 +356,9 @@ Traffic-related 311 complaints are supporting context only. After collapsing dup
 
 *Reading rule (fixed before seeing the ledger): the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
 
-The locked baseline association is **{_pct(baseline_pct)}** (clustered 95% CI **{_pct(did['ci_pct'][0])} to {_pct(did['ci_pct'][1])}**, p = {did['p']:.2f}; n = {did['n']:,}). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **{_pct(boot.get('ci_pct', [float('nan'), float('nan')])[0])} to {_pct(boot.get('ci_pct', [0.0, float('nan')])[1])}** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
+The locked baseline association is **{_pct(baseline_pct)}** (clustered 95% CI **{_pct(did['ci_pct'][0])} to {_pct(did['ci_pct'][1])}**, p = {did['p']:.3f}; n = {did['n']:,}). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **{_pct(boot.get('ci_pct', [float('nan'), float('nan')])[0])} to {_pct(boot.get('ci_pct', [0.0, float('nan')])[1])}** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
 
-Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) edge-buffer and strip assignment can move sales across the boundary without changing the association story; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected or more-significant sensitivities (including drop-new-construction at about {_pct(rob.get('drop_new_construction', {}).get('pct', float('nan')))}) are retained in the ledger and are not promoted. The insignificant repeat-sales check (about {_pct(repeat['pct'])}, p = {repeat['p']:.2f}) and the insignificant 311 traffic DiD stay as estimated. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
+Four checks weaken a causal reading: (1) several pre-toll placebos are themselves significantly negative; (2) edge-buffer and strip assignment can move sales across the boundary without changing the association story; (3) sale composition differs across groups and shifts after tolling on price-defined top-quintile share; (4) repeat sales omit most 2021 co-ops because apartment numbers are missing. Unexpected or more-significant sensitivities (including drop-new-construction at about {_pct(rob.get('drop_new_construction', {}).get('pct', float('nan')))}) are retained in the ledger and are not promoted. The insignificant repeat-sales check (about {_pct(repeat['pct'])}, p = {repeat['p']:.3f}) and the insignificant 311 traffic DiD stay as estimated. With the current comparison design, the relative price change cannot be reliably attributed to the toll; that does not show the toll had no effect.
 
 ---
 
@@ -699,7 +699,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
     add_para(
         doc,
         f"What the figure shows. The frozen repeat-sales estimate is about "
-        f"{_pct(repeat['pct'])} (p = {repeat['p']:.2f}; {repeat['pairs']:,} pairs, "
+        f"{_pct(repeat['pct'])} (p = {repeat['p']:.3f}; {repeat['pairs']:,} pairs, "
         f"{repeat['post_pairs']:,} post). About {s5['coop_missing_share']*100:.1f}% of "
         "co-op sales lack a unit number in both groups. Those without numbers are only "
         f"about {abs(s5['coop_price_gap_without_unit'])*100:.1f}% cheaper at the median, "
@@ -754,7 +754,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
                 name,
                 _pct(d["pct"]),
                 (f"{d['ci_pct'][0]:.1f}% to {d['ci_pct'][1]:.1f}%" if d.get("ci_pct") else "—"),
-                (f"{d['p']:.2f}" if d.get("p") is not None else "—"),
+                (f"{d['p']:.3f}" if d.get("p") is not None else "—"),
                 main,
             ]
             for name, d, main in ledger if d
@@ -769,7 +769,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         doc,
         f"The locked baseline association is {_pct(did['pct'])} "
         f"(clustered 95% CI {_pct(did['ci_pct'][0])} to {_pct(did['ci_pct'][1])}, "
-        f"p = {did['p']:.2f}; n = {did['n']:,}). Wild cluster bootstrap "
+        f"p = {did['p']:.3f}; n = {did['n']:,}). Wild cluster bootstrap "
         f"({boot.get('n_boot', 399)} draws) gives "
         f"{_pct(boot.get('ci_pct', [float('nan')])[0])} to "
         f"{_pct(boot.get('ci_pct', [0.0, float('nan')])[1])} for the same point estimate. "
@@ -784,7 +784,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         "across groups and shifts after tolling on the price-defined top-quintile share; "
         "(4) repeat sales omit most 2021 co-ops because apartment numbers are missing. "
         "Unexpected or more-significant sensitivities are retained in the ledger and are "
-        f"not promoted. Repeat sales are about {_pct(repeat['pct'])} (p = {repeat['p']:.2f}). "
+        f"not promoted. Repeat sales are about {_pct(repeat['pct'])} (p = {repeat['p']:.3f}). "
         "With the current comparison design, the relative price change cannot be reliably "
         "attributed to the toll; that does not show the toll had no effect.",
     )
