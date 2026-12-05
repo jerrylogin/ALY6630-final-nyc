@@ -1,0 +1,22 @@
+{
+  "source": "https://data.cityofnewyork.us/d/64uk-42ks",
+  "unique_requested_building_bbl": 45,
+  "matched_transactions": 2137,
+  "inside_using_pluto_centroid": 1043,
+  "outside_using_pluto_centroid": 1094,
+  "unmatched": 18,
+  "centroid_reassignment_did": {
+    "coef": -0.04257286752304256,
+    "se": 0.024685322651203056,
+    "p": 0.08459549185423951,
+    "pct": -4.167936747407361,
+    "ci_pct": [
+      -8.694220666983245,
+      0.5827277784156788
+    ],
+    "mde_pct": 7.1563614155830635,
+    "n": 77090,
+    "clusters": 31
+  },
+  "interpretation": "MapPLUTO parcel centroids cross-check sale coordinates, not independent street-address geocoding; unmatched records retain the original assignment."
+}

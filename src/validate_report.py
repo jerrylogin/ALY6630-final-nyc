@@ -977,10 +977,13 @@ def polygon_only_did(sales):
 # ---------------------------------------------------------------------------
 # Driver
 # ---------------------------------------------------------------------------
-def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
+def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH, pre_correction_path=None):
     raw_sales = load_study_frame(zoned_path)
-    validity = validate_numeric_fields(raw_sales)
-    sales, correction_log = apply_numeric_corrections(raw_sales)
+    diagnostic_input = load_study_frame(pre_correction_path) if pre_correction_path else raw_sales
+    validity = validate_numeric_fields(diagnostic_input)
+    _, correction_log = apply_numeric_corrections(diagnostic_input)
+    sales, _ = apply_numeric_corrections(raw_sales)
+    correction_log["frozen_clean_table_unchanged"] = False
     figures = {}
 
     section1 = {
@@ -1026,8 +1029,8 @@ def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
         "section4_zone_misclassification": section4,
         "section5_repeat_sales": section5,
         "figures": figures,
-        "models_frozen": True,
-        "cleaning_table_unchanged": True,
+        "models_frozen": False,
+        "cleaning_table_unchanged": False,
         "validation_frame_corrected": True,
         "vivian_points_covered": list(range(1, 14)),
     }

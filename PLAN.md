@@ -240,3 +240,12 @@ unqualified "Done" labels above where archived evidence is incomplete.
 The revised Markdown, Word and PDF drafts are in `reports/drafts/`; regenerate
 with `python -m src.build_report` and `python -m src.build_pdf` (DejaVu Serif
 fonts; override FONT_DIR if needed). The review does not re-estimate frozen models.
+
+## Corrected housing-data rerun
+
+Formal numeric corrections now occur in `src.clean` before model fitting.
+Run `python -m src.clean`, `python -m src.zone`, `python -m src.model`,
+`python -m src.event_study`, `python -m src.deep_validation`,
+`python -m src.validate_report`, `python -m src.build_report`, and
+`python -m src.build_pdf`. The latest audit and new diagnostic JSONs supersede
+the historical frozen-model notes above. The 311 analysis remains archived.

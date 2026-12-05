@@ -1,7 +1,7 @@
 """
 Build the five-question Word draft with figures placed in each section.
 
-Reads frozen policy/cleaning results plus reports/validation_results.json.
+Reads refreshed policy/cleaning results plus reports/validation_results.json.
 Does not re-estimate models.
 
     python3 -m src.build_report
@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from docx import Document
+from src import report_supplement
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt
 
@@ -36,21 +37,21 @@ DATA = ("The public NYC Department of Finance annualized sales data (w2pb-icbu) 
         "MapPLUTO (64uk-42ks) supplies building attributes linked through condo unit and billing tables "
         "(eguu-7ie3 and p8u6-a6it). Public 311 requests (erm2-nwe9), NYC shelter CPI and national mortgage rates "
         "are supporting context. Extraction and joins are reproducible via python -m src.ingest, "
-        "python -m src.clean and python -m src.zone; the repository includes source code, archived figures "
-        "and result JSONs, but not the raw transaction snapshot. This revision rebuilds the report from those "
-        "archived results; it does not independently rerun data extraction or model estimation.")
+        "python -m src.clean and python -m src.zone; the repository includes source code, refreshed housing figures "
+        "and result JSONs, but not the raw transaction snapshot. This revision independently downloaded and processed "
+        "all five housing inputs and reran the housing models; 311 remains archived.")
 RECOMMENDATIONS = ("For buyers and owners, use neighborhood- and tenure-specific comparable transactions rather "
                    "than applying the observed zone-wide percentage as a valuation adjustment. For planners, "
                    "monitor transaction mix and price trends alongside direct traffic measures; do not infer a "
                    "housing benefit or harm from the observed association alone. Before a stronger policy claim, "
                    "validate the comparison group, manually audit ambiguous boundary and package transactions, "
-                   "and rerun the locked model using corrected inputs and alternative price screens. If the "
+                   "and investigate the remaining coordinate discrepancies. If the "
                    "association remains negative after these checks, it would strengthen evidence of a relative "
                    "decline, but not remove all confounding; if it attenuates or reverses, the conclusion should "
                    "emphasize sensitivity to sample construction.")
-LIMITATIONS = ("The archived price models use the original clean frame, not the corrected EDA frame. "
-               "The threshold exercise is descriptive and does not estimate the policy coefficient at each threshold. "
-               "Grouped price panels are descriptive, not a jointly adjusted interaction model. Unit-level area "
+LIMITATIONS = ("Housing models now use corrected measurements. "
+               "The threshold exercise includes both descriptive gaps and refitted DiD coefficients. "
+               "The adjusted interaction model is associational, not causal. Unit-level area "
                "remains unavailable; building attributes cannot substitute for apartment size. Annual shelter CPI "
                "and national mortgage rates provide context, not household financing controls. The 311 labels "
                "remain unvalidated. These limitations prevent a confident causal interpretation.")
@@ -214,7 +215,7 @@ Northeastern University | ALY6630 | Vivian Clements Edwin, Ph.D. | December 5, 2
 
 {INTRO}
 
-New York’s congestion pricing program began on **January 5, 2025**, covering Manhattan local streets south of and including 60th Street (Metropolitan Transportation Authority [MTA], n.d.-a). This report asks one question in five ways: **did residential sale prices inside the toll zone change, relative to nearby areas outside it, after tolling began?** Each section follows a fixed reading order: what is being checked, the figure for that check, what the figure shows, and what that implies for reading a toll effect. 311 evidence is one supporting paragraph, not its own section. Price models are not re-estimated.
+New York’s congestion pricing program began on **January 5, 2025**, covering Manhattan local streets south of and including 60th Street (Metropolitan Transportation Authority [MTA], n.d.-a). This report asks one question in five ways: **did residential sale prices inside the toll zone change, relative to nearby areas outside it, after tolling began?** Each section follows a fixed reading order: what is being checked, the figure for that check, what the figure shows, and what that implies for reading a toll effect. 311 evidence is one supporting paragraph, not its own section. Housing models have been re-estimated using corrected inputs.
 
 ## Data sources and extraction
 
@@ -236,9 +237,9 @@ Sale-price distributions under successive screens, plus the cleaning and validit
 
 *Figure 2. Original and log sale-price distributions in the cleaned sample (EDA). Median price is about $1.08 million; the right tail reaches $250 million.*
 
-**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (3,317 rows removed across 1,346 candidate package groups). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record appears once in the raw sales and does not trigger the same-address, same-day, same-price package rule. That does not establish what the deed covered. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f} (not material under the pre-fixed rule).
+**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (3,317 rows removed across 1,346 candidate package groups). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in formal cleaning: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). Corrections are applied in the formal cleaning pipeline before model fitting. The $250 million record appears once in the raw sales and does not trigger the same-address, same-day, same-price package rule. That does not establish what the deed covered. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f} (not material under the pre-fixed rule).
 
-**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Table 3 compares pooled median price gaps using the official-polygon groups. It does not re-estimate the DiD at different thresholds.
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Table 3 compares pooled median price gaps using the official-polygon groups. The additional sensitivity results below refit DiD at each threshold.
 
 ### Table 1. Cleaning decisions (rows only)
 
@@ -258,7 +259,7 @@ Sale-price distributions under successive screens, plus the cleaning and validit
 |---|---|---:|---:|---:|
 {correction_rows}
 
-*Note. Price-model inputs remain on the frozen clean table. EDA figures below use the corrected validation frame.*
+*Note. Price-model inputs and EDA use the corrected formal clean table; the validity table documents pre-correction flags.*
 
 ### Table 3. Descriptive price-screen comparison (zone vs comparison)
 
@@ -374,7 +375,7 @@ Sale-price distributions under successive screens, plus the cleaning and validit
 
 *Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.*
 
-**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums, concentrated in Tribeca and the Lower East Side. Under the locked baseline they are **not** in the zone (they sit in `other`); adding them back is the `with_edge_buffer` sensitivity ({_pct(rob.get('with_edge_buffer', {}).get('pct', float('nan')))} vs baseline {_pct(baseline_pct)}). Dropping the 59–60 St strip yields {_pct(rob.get('drop_59_60_strip', {}).get('pct', float('nan')))}. Prior DiD donuts of 200 m and 400 m gave −5.8% and −7.2%.
+**What the figures show.** All 2,155 buffer sales lie outside the official polygon. They are mostly condominiums, concentrated in Tribeca and the Lower East Side. Under the locked baseline they are **not** in the zone (they sit in `other`); adding them back is the `with_edge_buffer` sensitivity ({_pct(rob.get('with_edge_buffer', {}).get('pct', float('nan')))} vs baseline {_pct(baseline_pct)}). Dropping the 59–60 St strip yields {_pct(rob.get('drop_59_60_strip', {}).get('pct', float('nan')))}. Donut sensitivity is documented in the refreshed policy diagnostics.
 
 **What this means for a toll-effect reading.** Edge sales are a real classification issue, but moving them in or out of the zone does not flip the association reading. Spillover diagnostics remain inconclusive. Boundary rules are therefore documented as sensitivities around a polygon baseline, not as a search for a preferred estimate.
 
@@ -422,6 +423,10 @@ Four checks weaken a causal reading: (1) several pre-toll placebos are themselve
 
 ---
 
+## Additional validation: corrected-data sensitivity and interactions
+
+{report_supplement.markdown()}
+
 ## Limitations and recommendations
 
 {LIMITATIONS}
@@ -433,6 +438,8 @@ Four checks weaken a causal reading: (1) several pre-toll placebos are themselve
 The official-polygon comparison indicates a relative price decline of {_pct(baseline_pct)}, but the clustered confidence interval includes zero and pre-policy placebos warn against causal attribution. The first-year evidence therefore supports a cautious descriptive association, not a reliable estimate of the toll’s causal impact.
 
 ## References
+
+New York City Department of Finance. (n.d.). ACRIS real property master and legals [Data sets]. https://data.cityofnewyork.us/d/bnx9-e6tj and https://data.cityofnewyork.us/d/8h5j-fqxa
 
 Callaway, B., & Sant’Anna, P. H. C. (2026, July 30). Introduction to DiD with multiple time periods. *did*. https://bcallaway11.github.io/did/articles/multi-period-did.html
 
@@ -493,7 +500,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         "to nearby areas outside it, after tolling began? Each section follows a fixed "
         "reading order—what is being checked, the figure for that check, what the figure "
         "shows, and what that implies for a toll-effect reading. 311 evidence is one "
-        "supporting paragraph. Price models are not re-estimated.",
+        "supporting paragraph. Housing models have been re-estimated using corrected inputs.",
     )
 
     add_heading(doc, "Data sources and extraction", 1)
@@ -529,11 +536,11 @@ def build_docx(cleaning, policy, validation, zone, text311):
         "What the figures show. Cleaning keeps 99,708 of 151,996 extracted rows. The "
         "decisive cuts are the market-price screen (−32,491), apartment-category selection "
         "(−16,480), and package collapse (3,317 rows removed across 1,346 candidate groups). Year built = 190 (118 West 13th Street) "
-        "is resolved in the validation frame by setting it to missing (MapPLUTO has no "
+        "is resolved in formal cleaning by setting it to missing (MapPLUTO has no "
         "usable fill), so age is no longer 1,835 years. Nonpositive building-unit and "
         f"lot-area values ({s1['validity']['checks'][3]['flagged']} and "
-        f"{s1['validity']['checks'][4]['flagged']}) are set to missing. The frozen clean "
-        "table used by price models is unchanged. The $250 million record appears once "
+        f"{s1['validity']['checks'][4]['flagged']}) are set to missing. The formal clean "
+        "table used by price models is corrected. The $250 million record appears once "
         "in the raw sales and does not trigger the package rule; that does not establish "
         "what the deed covered. Across the four price thresholds, "
         f"the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f}.",
@@ -543,7 +550,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         "What this means for a toll-effect reading. The comparison sample is usable "
         "apartment market sales after transparent screens. Extreme building-level "
         "transfers are measurement flags, not evidence about congestion pricing. Table 3 "
-        "compares pooled median gaps; it does not re-estimate the DiD.",
+        "compares pooled median gaps; additional estimates below refit DiD at each threshold.",
     )
 
     add_para(doc, "Table 1. Cleaning decisions (rows only)", bold=True)
@@ -752,7 +759,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         f"gives {_pct(rob.get('with_edge_buffer', {}).get('pct', float('nan')))} versus "
         f"baseline {_pct(did['pct'])}. Dropping the 59–60 St strip yields "
         f"{_pct(rob.get('drop_59_60_strip', {}).get('pct', float('nan')))}. Prior DiD "
-        "donuts (−5.8%, −7.2%) sit inside the main clustered confidence interval.",
+        "donut estimates are reported in the refreshed policy diagnostics.",
     )
     add_para(
         doc,
@@ -864,6 +871,17 @@ def build_docx(cleaning, policy, validation, zone, text311):
         "attributed to the toll; that does not show the toll had no effect.",
     )
 
+    add_heading(doc, "Additional validation: corrected-data sensitivity and interactions", 1)
+    paragraphs, rows, model_rows, terms = report_supplement.results()
+    add_para(doc, paragraphs[0])
+    add_para(doc, paragraphs[1])
+    add_figure(doc, FIG / "validation" / "deep_sensitivity.png", "Figure 17. Refitted DiD and clustered intervals.")
+    add_table(doc, ["Specification","Estimate","95% CI","p","N"], rows)
+    add_para(doc, paragraphs[2])
+    add_table(doc, ["Interaction","Coefficient","SE","p"], terms)
+    add_para(doc, paragraphs[3])
+    add_para(doc, paragraphs[4])
+    add_table(doc, ["Model","CV RMSE","2024 RMSE","2024 R²"], model_rows)
     add_heading(doc, "Limitations and recommendations", 1)
     add_para(doc, LIMITATIONS)
     add_para(doc, RECOMMENDATIONS)
@@ -873,6 +891,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
              "The first-year evidence supports a cautious descriptive association, not a reliable estimate of the toll’s causal impact.")
     add_heading(doc, "References", 1)
     refs = [
+        "New York City Department of Finance. (n.d.). ACRIS real property master and legals [Data sets]. https://data.cityofnewyork.us/d/bnx9-e6tj and https://data.cityofnewyork.us/d/8h5j-fqxa",
         "Callaway, B., & Sant’Anna, P. H. C. (2026, July 30). Introduction to DiD with multiple time periods. did. https://bcallaway11.github.io/did/articles/multi-period-did.html",
         "City of New York. (n.d.). 311 service requests from 2020 to present [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/erm2-nwe9",
         "U.S. Bureau of Labor Statistics. (n.d.). NYC metro shelter CPI-U, annual observations, CUURS12ASAH1 [Data set; 2025 average covers 11 published months]. https://api.bls.gov/publicAPI/v2/timeseries/data/CUURS12ASAH1?startyear=2019&endyear=2025&annualaverage=true",
