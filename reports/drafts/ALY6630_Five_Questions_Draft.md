@@ -20,9 +20,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 2. Original and log sale-price distributions in the cleaned sample (EDA). Median price is about $1.08 million; the right tail reaches $250 million.*
 
-**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only 0.015 (not material under the pre-fixed rule).
+**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (3,317 rows removed across 1,346 candidate package groups). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record appears once in the raw sales and does not trigger the same-address, same-day, same-price package rule. That does not establish what the deed covered. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only 0.009 (not material under the pre-fixed rule).
 
-**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later -4.6% associations are not an artifact of picking $10,000 alone.
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Table 3 compares pooled median price gaps using the official-polygon groups. It does not re-estimate the DiD at different thresholds.
 
 ### Table 1. Cleaning decisions (rows only)
 
@@ -63,14 +63,14 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Note. Price-model inputs remain on the frozen clean table. EDA figures below use the corrected validation frame.*
 
-### Table 3. Price-threshold sensitivity (zone vs comparison)
+### Table 3. Descriptive price-screen comparison (zone vs comparison)
 
 | Minimum price | N | Median | Log median gap (zone − comparison) |
 |---|---:|---:|---:|
-| $0 | 79,509 | $1.18 million | 0.020 |
-| $1,000 | 78,905 | $1.20 million | 0.020 |
-| $10,000 | 78,870 | $1.20 million | 0.017 |
-| $100,000 | 78,460 | $1.20 million | 0.004 |
+| $0 | 77,334 | $1.17 million | 0.030 |
+| $1,000 | 76,749 | $1.19 million | 0.028 |
+| $10,000 | 76,715 | $1.19 million | 0.027 |
+| $100,000 | 76,309 | $1.20 million | 0.021 |
 
 ---
 
@@ -124,7 +124,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ## 3. Before tolling, were the two groups comparable?
 
-**What we are checking.** Whether the -4.6% polygon baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
+**What we are checking.** Whether the -4.6% polygon baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
 
 **Figure (here).**
 
@@ -138,11 +138,11 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ![Event study](../figures/event_study.png)
 
-*Figure 9. Event-study coefficients with neighborhood-clustered confidence intervals (reference 2024Q3).*
+*Figure 9. Event study of cross-fitted log-price residuals, with neighborhood-clustered intervals (reference 2024Q3).*
 
 ![Diagnostics event study](../figures/diagnostics_event_study_ref2023Q3.png)
 
-*Figure 9b. Diagnostic event study with reference 2023Q3 (anticipation check).*
+*Figure 9b. Diagnostic event study of cross-fitted log-price residuals (reference 2023Q3).*
 
 ![Placebos](../figures/diagnostics_placebos.png)
 
@@ -150,7 +150,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ![Real prices and rates](../figures/validation/03_real_prices_and_rates.png)
 
-*Figure 11. CPI-adjusted median sale prices by group and the shared 30-year mortgage rate.*
+*Figure 11. Median sale prices deflated by NYC shelter CPI (2024 = 100) and the national 30-year fixed mortgage rate.*
 
 ![Seasonal volume](../figures/validation/03_seasonal_volume.png)
 
@@ -165,9 +165,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 | Group | N | Median price | Condo share | Median age | New construction |
 |---|---:|---:|---:|---:|---:|
 | comparison | 27,775 | $1.16 million | 33.1% | 64 | 2.5% |
-| zone | 39,028 | $1.21 million | 53.6% | 60 | 5.2% |
+| zone | 37,152 | $1.20 million | 52.0% | 61 | 5.4% |
 
-**What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks (including the 2023Q3-referenced event study) are not significant. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
+**What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. 4 of 6 pre-toll placebo starts have unadjusted p-values below .05, including January 2022 at -8.6% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. The selected anticipation checks show no clear signal. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
 
 **What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating -4.6% as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
 
@@ -181,7 +181,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ![Boundary map](../figures/eda/07_boundary_map.png)
 
-*Figure 13. Sales near the tolling geofence; edge-buffer assignments highlighted (EDA).*
+*Figure 13. Sales near the tolling geofence. Orange edge sales are excluded from the baseline zone and added only in the buffer sensitivity.*
 
 ![Edge buffer profile](../figures/validation/04_edge_buffer_profile.png)
 
@@ -203,7 +203,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 15. Share of co-op sales without an apartment number, by year and group.*
 
-**What the figure shows.** The frozen repeat-sales estimate is about −3.7% (p = .11; 14,701 pairs, 1,845 post). About 18.6% of co-op sales lack a unit number in both the zone and the comparison group. Those without numbers are only about 1.8% cheaper at the median ($834,662 vs $850,000), so the price and group-concentration rules do not trip a selection warning. The year pattern does: in 2021, about 98% of zone co-ops and 95% of comparison co-ops lack apartment numbers, so almost no 2021 co-op sales can enter repeat-sale pairs.
+**What the figure shows.** The repeat-sales estimate is -3.6% (p = 0.121; 14,204 pairs, 1,814 with the second sale after tolling). About 18.6% of co-op sales lack a unit number in both the zone and the comparison group. Those without numbers are only about 1.8% cheaper at the median ($835,000 vs $850,000), so the price and group-concentration rules do not trip a selection warning. The year pattern does: in 2021, about 98% of zone co-ops and 95% of comparison co-ops lack apartment numbers, so almost no 2021 co-op sales can enter repeat-sale pairs.
 
 **What this means for a toll-effect reading.** The repeat-sales association is in the same direction as the baseline and also insignificant. It answers “same identified units” only for units that can be identified. The 2021 co-op identifier collapse means the repeat-sale panel under-represents co-ops from that year in both groups; the sample is not the full market even though missingness is balanced across zone and comparison.
 
@@ -211,17 +211,19 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ## 311 (supporting paragraph)
 
-Traffic-related 311 complaints are supporting context only. After collapsing duplicate calls, a Poisson DiD on traffic-topic counts gives about −6.7% in the zone relative to the comparison area (95% CI −17.5% to +5.5%, p = .27). Topic labels are not yet validated against the held-out hand-label sample, and complaint shares are not vehicle counts. This paragraph does not identify a housing-price mechanism.
+Traffic-related 311 complaints are supporting context only. The frozen Poisson DiD on traffic-topic counts gives -6.7% (95% CI -17.5% to +5.5%, p = 0.270). The 311 window ends in 2026Q3, later than the housing analysis, and counts all of 2025Q1 as post. Topic labels have not been validated against the hand-label sample, and complaint shares are not vehicle counts. This paragraph does not identify a housing-price mechanism.
 
 ![311 topic shift](../figures/eda/09_311_topic_shift.png)
 
-*Figure 16. Relative changes in complaint topic shares (exploratory; post window in the EDA figure extends past 2025).*
+*Figure 16. Relative changes in complaint topic shares (archived exploratory 311 output; not directly comparable to the housing sample).*
 
 ---
 
 ## Closing
 
 ### Locked baseline and sensitivity ledger
+
+The 2019–2025 log-price DiD compares the official-polygon zone with Upper West/East Side sales outside it. It controls for building class category, construction decade and quarter fixed effects, with standard errors clustered by neighborhood.
 
 | Specification | Estimate | 95% CI | p | Main result? |
 |---|---:|---|---:|---|
@@ -230,6 +232,7 @@ Traffic-related 311 complaints are supporting context only. After collapsing dup
 | With 0.004° edge buffer | -4.3% | -8.7% to 0.4% | 0.070 | no |
 | Drop 59–60 St strip | -4.3% | -8.7% to 0.2% | 0.061 | no |
 | Drop new construction (age ≤ 3) | -5.6% | -9.5% to -1.6% | 0.006 | no |
+| Drop 2025Q1 | -5.1% | -9.6% to -0.3% | 0.038 | no |
 | Drop 2020 | -3.8% | -8.4% to 1.0% | 0.119 | no |
 | Condo only | -7.5% | -15.5% to 1.2% | 0.091 | no |
 | Co-op only | -2.7% | -7.6% to 2.6% | 0.315 | no |
@@ -237,7 +240,7 @@ Traffic-related 311 complaints are supporting context only. After collapsing dup
 | Cross-fitted residual DiD | -3.7% | -6.8% to -0.4% | 0.028 | no |
 | Backup BK/QN comparison | -12.5% | -20.2% to -3.9% | 0.005 | no |
 
-*Reading rule (fixed before seeing the ledger): the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
+*Reading rule: the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
 
 The locked baseline association is **-4.6%** (clustered 95% CI **-9.1% to 0.1%**, p = 0.054; n = 76,049). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **-8.9% to -0.2%** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
 
@@ -250,6 +253,10 @@ Four checks weaken a causal reading: (1) several pre-toll placebos are themselve
 Callaway, B., & Sant’Anna, P. H. C. (2026, July 30). Introduction to DiD with multiple time periods. *did*. https://bcallaway11.github.io/did/articles/multi-period-did.html
 
 City of New York. (n.d.). 311 service requests from 2020 to present [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/erm2-nwe9
+
+U.S. Bureau of Labor Statistics. (n.d.). NYC metro shelter CPI-U, annual observations, CUURS12ASAH1 [Data set; 2025 average covers 11 published months]. https://api.bls.gov/publicAPI/v2/timeseries/data/CUURS12ASAH1?startyear=2019&endyear=2025&annualaverage=true
+
+Freddie Mac. (n.d.). 30-Year Fixed Rate Mortgage Average in the United States, MORTGAGE30US [Data set]. FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/MORTGAGE30US
 
 Metropolitan Transportation Authority. (n.d.-a). A new congestion relief zone for New York [Fact sheet]. https://www.mta.info/document/131571
 

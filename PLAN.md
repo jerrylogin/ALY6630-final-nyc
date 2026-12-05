@@ -6,6 +6,8 @@ Draft pipeline, 2026-11-02. Team plan: *Team Plan: Congestion Pricing and Manhat
 Did Manhattan residential sale prices inside the congestion-pricing toll zone change, relative to nearby areas outside it, in the first year after tolling began on **January 5, 2025**? Framing: early impact in the first year, not the long-run effect.
 
 ## Change plan after instructor feedback (2026-11-16)
+
+Entries in the original change plan and first-run tables are historical; use the locked specification below and the current generated report for the submitted results.
 The instructor's comments on the team plan ask for a more defensible policy analysis and more validation, not more models. The question and pipeline stay; the changes below come first, and the price models are frozen (no new model types).
 
 **Order of work:** 0 EDA → 0b assumption diagnostics → 1 boundary → 2 pre-trends and comparison groups → 3 rolling 2026 sales → 4 traffic validation for 311 → 5 confounders and square footage → 6 report.
@@ -57,10 +59,10 @@ Reweighting comparison sales to the zone's mix of observed building traits (cate
 | Baseline DiD, official polygon, 2019–2025 | −4.6% | −9.1% to +0.1% (clustered) | 0.054 | 76,049 | 31 |
 | Same point, wild cluster bootstrap | −4.6% | −8.9% to −0.2% (percentile) | — | 76,049 | 31 |
 | With 0.004° edge buffer (sensitivity) | −4.3% | −8.7% to +0.4% | 0.070 | 78,197 | 31 |
-| (a) DiD on sales from 2023-01-01 | −2.6% | −7.7% to +2.9% | 0.35 | — | — |
-| (b) DiD on cross-fitted residuals | −2.9% | −6.2% to +0.7% | 0.11 | — | — |
+| (a) DiD on sales from 2023-01-01 | −2.7% | −7.9% to +2.8% | 0.333 | 30,882 | 30 |
+| (b) DiD on cross-fitted residuals | −3.7% | −6.8% to −0.4% | 0.028 | 76,049 | 31 |
 
-**Reading for the report.** The locked baseline is −4.6% under the official polygon. Pre-policy placebos remain a parallel-trends **warning**. More-significant sensitivities (e.g. drop new construction ≈ −5.6%) are shown in the ledger and not promoted. The relative price change cannot be reliably attributed to congestion pricing; that does not show the toll had no effect.
+**Reading for the report.** The locked baseline is −4.6% under the official polygon. Pre-policy placebos remain a parallel-trends **warning**: 4 of 6 current tests have unadjusted p < .05; the January 2022 placebo is −8.6% (p < .001). The locked repeat-sales result is −3.6% (p = 0.121; 14,204 pairs, 1,814 with the second sale after tolling). More-significant sensitivities (e.g. drop new construction ≈ −5.6%) are shown in the ledger and not promoted. The relative price change cannot be reliably attributed to congestion pricing; that does not show the toll had no effect.
 
 ## Data (pulled by `src/ingest.py`)
 | Source | ID | Use |
@@ -106,7 +108,17 @@ Confirmed share of traffic complaints rose about 5 points in both groups after 2
 Reading: traffic complaints fell a little in the zone, but not significantly, and the 2023 placebo is not significant (+1.3%, p = 0.84). In the event-study chart most quarters sit near −10% because 2024Q3, the reference, was a high quarter. The DiD compares pre and post averages, so it shows the smaller −6.7%. 2020Q2 is a COVID outlier (−30%).
 
 ## Pipeline
-Run from `final_nyc/` with the repo `.venv`:
+Run from the repository root with an activated Python 3.12 virtual environment
+and install the dependencies with `python -m pip install -r requirements.txt`.
+To rebuild the report from committed figures and result JSONs, run
+`python -m src.build_report`. The build fails if a required figure is missing.
+To refresh descriptive validation, first run the housing ingest, clean, and zone
+commands below, then `python -m src.validate_report`. Refresh the housing EDA
+figures by running the housing cells in `notebooks/01_eda.ipynb` before
+rebuilding the report. Cells tagged `optional-311` and the frozen prediction,
+policy and 311 re-estimation steps are not needed for a descriptive refresh.
+The new reports use published annual BLS shelter CPI (CUURS12ASAH1, rebased to
+2024) and annual means of Freddie Mac weekly rates (FRED MORTGAGE30US).
 
 ```
 python -m src.ingest        # data/raw/
@@ -116,7 +128,9 @@ python -m src.model         # reports/model_results.json, reports/figures/shap_s
 python -m src.event_study   # reports/policy_results.json, reports/figures/event_study.png
 python -m src.ingest --311  # data/raw/311/ (slow without an app token)
 python -m src.text311       # reports/text311_*.csv|json, reports/figures/text311_event_study.png
-pytest
+python -m src.validate_report
+python -m src.build_report
+python -m pytest
 ```
 
 ### Cleaning (rows kept, run of 2026-11-02)
@@ -133,14 +147,16 @@ pytest
 ### Groups (`src/zone.py`)
 | Group | Definition | Sales 2019–2025 |
 |---|---|---|
-| zone | Inside the geofence polygon | 45,896 |
+| zone | Inside the geofence polygon | 43,741 |
 | comparison | MN CB 107 (UWS) + 108 (UES), outside the polygon | 32,974 |
 | backup | BK CB 302 + QN CB 402 | 12,229 |
-| other | Rest of Manhattan (Harlem, Washington Heights, ...); not used | 8,609 |
+| other | Rest of Manhattan and excluded edge sales; not used | 10,764 |
 
-**Decision, edge buffer (to be revised, see change plan item 1):** the geofence follows tolled streets and leaves out the West Side Highway and FDR edges. About 2,150 sales in CB 101–106 (e.g. 20 and 50 West Street, Tribeca, Lower East Side) are geocoded just outside it. CB 101–106 sales within 0.004° (about 330–440 m) of the polygon count as in the zone (`zone_source = "edge_buffer"`). After this the polygon and the CB 101–106 proxy disagree only on 604 sales in CB 107/108 between 59th and 60th St, which are inside the zone by definition.
-
-Sales without coordinates (1,532) use the CB proxy.
+**Buffer sensitivity only:** the 2,155 CB 101–106 sales within 0.004° of but outside
+the geofence remain in `other` for the baseline. The separate `group_buffered`
+assignment brings the zone to 45,896. The 604 CB 107/108 sales just inside the
+polygon stay in the baseline zone. In this housing snapshot, all 1,532 records
+using the missing-coordinate fallback are outside both baseline study groups.
 
 ## Models
 1. **Price model** (`src/model.py`, the ML deliverable). Target is log price. Features: building class category, tenure, building class, neighborhood, year built, building age, residential units (sale row and building), floors, lot area, quarter index, quarter of year, 2020 flag. No square footage (93% missing). Models: linear (ridge with a small penalty), random forest, XGBoost. Expanding-window CV on 2019–2023 (validate 2021, 2022, 2023), refit on 2019–2023, test on 2024. **The best model is chosen on CV RMSE, not on 2024**, so 2024 stays a clean test. Sample: zone and comparison sales.
@@ -154,7 +170,7 @@ Sales without coordinates (1,532) use the CB proxy.
 - Drop 2025Q1 (closings lag agreed prices by 1–3 months); drop 2020 (COVID).
 - Condo only, co-op only.
 - Backup comparison: zone vs BK 302 + QN 402.
-- Minimum detectable effect = 2.8 × SE (80% power, 5% two-sided), so a null reads as "no effect larger than X%".
+- Minimum detectable effect = 2.8 × SE (80% power, 5% two-sided), This is a power benchmark, not an equivalence test or a bound on the true effect.
 
 Key dates on every chart: toll paused 2024-06-05, revived at $9 2024-11-14, toll starts 2025-01-05.
 

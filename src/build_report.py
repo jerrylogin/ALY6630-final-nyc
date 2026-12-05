@@ -43,6 +43,29 @@ def _money(x):
     return f"${x:,.0f}"
 
 
+def _placebo_summary(policy):
+    # Use the original p-values; rounding before testing changes the count.
+    placebos = policy["diagnostics"]["parallel_trends"]["placebos"]
+    count = sum(row["p"] < 0.05 for row in placebos)
+    jan = next(row for row in placebos if row["date"] == "2022-01-01")
+    jan_p = "p < .001" if jan["p"] < 0.001 else f"p = {jan['p']:.3f}"
+    return (f"{count} of {len(placebos)} pre-toll placebo starts have unadjusted "
+            f"p-values below .05, including January 2022 at {_pct(jan['pct'])} ({jan_p}).")
+
+
+def _repeat_summary(repeat):
+    return (f"The repeat-sales estimate is {_pct(repeat['pct'])} (p = {repeat['p']:.3f}; "
+            f"{repeat['pairs']:,} pairs, {repeat['post_pairs']:,} with the second sale after tolling).")
+
+
+def _traffic_summary(text311):
+    d = text311["did_traffic_topic"]
+    lo, hi = d["ci_pct"]
+    return (f"The frozen Poisson DiD on traffic-topic counts gives {_pct(d['pct'])} "
+            f"(95% CI {lo:.1f}% to {hi:+.1f}%, p = {d['p']:.3f}). The 311 window "
+            "ends in 2026Q3, later than the housing analysis, and counts all of 2025Q1 as post.")
+
+
 def add_heading(doc, text, level=1):
     return doc.add_heading(text, level=level)
 
@@ -58,10 +81,9 @@ def add_para(doc, text, *, bold=False):
 def add_figure(doc, path, caption, width=6.2):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    if path.exists():
-        p.add_run().add_picture(str(path), width=Inches(width))
-    else:
-        p.add_run(f"[Missing figure: {path}]")
+    if not path.is_file():
+        raise FileNotFoundError(f"Required report figure is missing: {path}")
+    p.add_run().add_picture(str(path), width=Inches(width))
     cap = doc.add_paragraph()
     run = cap.add_run(caption)
     run.italic = True
@@ -90,7 +112,6 @@ def build_markdown(cleaning, policy, validation, zone, text311):
     did = policy["diff_in_diff"]
     repeat = policy["repeat_sales"]
     rob = policy.get("robustness", {})
-    did_sens = s4.get("did_sensitivity", {})
     corrections = s1.get("corrections", {}).get("corrections", [])
     pre_traits = s3.get("pre_toll_similarity", {}).get("pre_toll_traits", [])
     baseline_pct = did["pct"]
@@ -111,6 +132,7 @@ def build_markdown(cleaning, policy, validation, zone, text311):
         _spec_row("With 0.004° edge buffer", rob.get("with_edge_buffer"), "no"),
         _spec_row("Drop 59–60 St strip", rob.get("drop_59_60_strip"), "no"),
         _spec_row("Drop new construction (age ≤ 3)", rob.get("drop_new_construction"), "no"),
+        _spec_row("Drop 2025Q1", rob.get("drop_2025q1"), "no"),
         _spec_row("Drop 2020", rob.get("drop_2020"), "no"),
         _spec_row("Condo only", rob.get("condo_only"), "no"),
         _spec_row("Co-op only", rob.get("coop_only"), "no"),
@@ -170,9 +192,9 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 2. Original and log sale-price distributions in the cleaned sample (EDA). Median price is about $1.08 million; the right tail reaches $250 million.*
 
-**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (−3,317 deals collapsed). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record is a single raw deed for “450 Washington Street, COOP” on 2023-05-11 in Tribeca—not a same-day same-price multi-row package. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f} (not material under the pre-fixed rule).
+**What the figures show.** Cleaning keeps 99,708 of 151,996 extracted rows (65.6%). The decisive cuts are the market-price screen (−32,491), apartment-category selection (−16,480), and package collapse (3,317 rows removed across 1,346 candidate package groups). Year built = 190 (118 West 13th Street, 2025-07-30) is resolved in the validation frame: set to missing (MapPLUTO has no usable replacement), so building age is no longer 1,835 years. Table 2a documents the same rule applied to other numeric fields (419 nonpositive building-unit values and 153 nonpositive lot-area values set to missing). The frozen clean table used by the price models is unchanged. The $250 million record appears once in the raw sales and does not trigger the same-address, same-day, same-price package rule. That does not establish what the deed covered. Across price thresholds of $0, $1,000, $10,000, and $100,000, the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f} (not material under the pre-fixed rule).
 
-**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Because threshold choice barely moves the zone–comparison gap, later {_pct(baseline_pct)} associations are not an artifact of picking $10,000 alone.
+**What this means for a toll-effect reading.** The comparison sample is usable apartment market sales after transparent screens. Extreme building-level transfers are measurement flags, not evidence about congestion pricing. Table 3 compares pooled median price gaps using the official-polygon groups. It does not re-estimate the DiD at different thresholds.
 
 ### Table 1. Cleaning decisions (rows only)
 
@@ -194,7 +216,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Note. Price-model inputs remain on the frozen clean table. EDA figures below use the corrected validation frame.*
 
-### Table 3. Price-threshold sensitivity (zone vs comparison)
+### Table 3. Descriptive price-screen comparison (zone vs comparison)
 
 | Minimum price | N | Median | Log median gap (zone − comparison) |
 |---|---:|---:|---:|
@@ -252,7 +274,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ## 3. Before tolling, were the two groups comparable?
 
-**What we are checking.** Whether the {_pct(baseline_pct)} polygon baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
+**What we are checking.** Whether the {_pct(baseline_pct)} polygon baseline can be read as a toll effect depends on three pre-toll checks: similar homes, similar sale mix, and prices that moved together. Reading rule: if any pre-toll placebo DiD is significant at 5%, parallel trends are reported as a **warning**, not as “pre-toll trends were parallel.” Seasonality uses quarterly volume and prices; prices are also shown CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from 2021–2024 recovery.
 
 **Figure (here).**
 
@@ -266,11 +288,11 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ![Event study](../figures/event_study.png)
 
-*Figure 9. Event-study coefficients with neighborhood-clustered confidence intervals (reference 2024Q3).*
+*Figure 9. Event study of cross-fitted log-price residuals, with neighborhood-clustered intervals (reference 2024Q3).*
 
 ![Diagnostics event study](../figures/diagnostics_event_study_ref2023Q3.png)
 
-*Figure 9b. Diagnostic event study with reference 2023Q3 (anticipation check).*
+*Figure 9b. Diagnostic event study of cross-fitted log-price residuals (reference 2023Q3).*
 
 ![Placebos](../figures/diagnostics_placebos.png)
 
@@ -278,7 +300,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ![Real prices and rates](../figures/validation/03_real_prices_and_rates.png)
 
-*Figure 11. CPI-adjusted median sale prices by group and the shared 30-year mortgage rate.*
+*Figure 11. Median sale prices deflated by NYC shelter CPI (2024 = 100) and the national 30-year fixed mortgage rate.*
 
 ![Seasonal volume](../figures/validation/03_seasonal_volume.png)
 
@@ -294,7 +316,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 |---|---:|---:|---:|---:|---:|
 {pre_trait_rows}
 
-**What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. Three of six pre-toll placebo starts are significant at 5%, including January 2022 at about −8.0% (p < .001). Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. Anticipation checks (including the 2023Q3-referenced event study) are not significant. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
+**What the figures show.** Before tolling, the zone already sold a higher condominium share and a somewhat different age mix than the Upper West/East Side comparison (Table 4). Unadjusted condominium gaps move before 2025; cooperative gaps are flatter. {_placebo_summary(policy)} Residual pre-trend slopes are insignificant, but those tests do not certify parallel trends for the log-price DiD. The selected anticipation checks show no clear signal. Seasonal volume and seasonal median prices both vary by quarter in both groups. 2020 volumes fall in both groups; 2021–2024 recovery restores higher counts. CPI-adjusted medians and mortgage rates show a shared financing backdrop after 2021.
 
 **What this means for a toll-effect reading.** Pre-toll placebos that are already negative and significant are a warning against treating {_pct(baseline_pct)} as the toll’s causal effect. Pre-toll trait and mix differences, plus pandemic disruption, further weaken a simple parallel-trends story. Section 3 therefore limits, rather than licenses, a causal reading of the baseline.
 
@@ -308,7 +330,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ![Boundary map](../figures/eda/07_boundary_map.png)
 
-*Figure 13. Sales near the tolling geofence; edge-buffer assignments highlighted (EDA).*
+*Figure 13. Sales near the tolling geofence. Orange edge sales are excluded from the baseline zone and added only in the buffer sensitivity.*
 
 ![Edge buffer profile](../figures/validation/04_edge_buffer_profile.png)
 
@@ -330,7 +352,7 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 *Figure 15. Share of co-op sales without an apartment number, by year and group.*
 
-**What the figure shows.** The frozen repeat-sales estimate is about −3.7% (p = .11; 14,701 pairs, 1,845 post). About 18.6% of co-op sales lack a unit number in both the zone and the comparison group. Those without numbers are only about 1.8% cheaper at the median ($834,662 vs $850,000), so the price and group-concentration rules do not trip a selection warning. The year pattern does: in 2021, about 98% of zone co-ops and 95% of comparison co-ops lack apartment numbers, so almost no 2021 co-op sales can enter repeat-sale pairs.
+**What the figure shows.** {_repeat_summary(repeat)} About 18.6% of co-op sales lack a unit number in both the zone and the comparison group. Those without numbers are only about 1.8% cheaper at the median ({_money(s5['coop_median_without_unit'])} vs {_money(s5['coop_median_with_unit'])}), so the price and group-concentration rules do not trip a selection warning. The year pattern does: in 2021, about 98% of zone co-ops and 95% of comparison co-ops lack apartment numbers, so almost no 2021 co-op sales can enter repeat-sale pairs.
 
 **What this means for a toll-effect reading.** The repeat-sales association is in the same direction as the baseline and also insignificant. It answers “same identified units” only for units that can be identified. The 2021 co-op identifier collapse means the repeat-sale panel under-represents co-ops from that year in both groups; the sample is not the full market even though missingness is balanced across zone and comparison.
 
@@ -338,11 +360,11 @@ New York’s congestion pricing program began on **January 5, 2025**, covering M
 
 ## 311 (supporting paragraph)
 
-Traffic-related 311 complaints are supporting context only. After collapsing duplicate calls, a Poisson DiD on traffic-topic counts gives about −6.7% in the zone relative to the comparison area (95% CI −17.5% to +5.5%, p = .27). Topic labels are not yet validated against the held-out hand-label sample, and complaint shares are not vehicle counts. This paragraph does not identify a housing-price mechanism.
+Traffic-related 311 complaints are supporting context only. {_traffic_summary(text311)} Topic labels have not been validated against the hand-label sample, and complaint shares are not vehicle counts. This paragraph does not identify a housing-price mechanism.
 
 ![311 topic shift](../figures/eda/09_311_topic_shift.png)
 
-*Figure 16. Relative changes in complaint topic shares (exploratory; post window in the EDA figure extends past 2025).*
+*Figure 16. Relative changes in complaint topic shares (archived exploratory 311 output; not directly comparable to the housing sample).*
 
 ---
 
@@ -350,11 +372,13 @@ Traffic-related 311 complaints are supporting context only. After collapsing dup
 
 ### Locked baseline and sensitivity ledger
 
+The 2019–2025 log-price DiD compares the official-polygon zone with Upper West/East Side sales outside it. It controls for building class category, construction decade and quarter fixed effects, with standard errors clustered by neighborhood.
+
 | Specification | Estimate | 95% CI | p | Main result? |
 |---|---:|---|---:|---|
 {spec_rows}
 
-*Reading rule (fixed before seeing the ledger): the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
+*Reading rule: the official-polygon DiD is the only main result. More-significant rows (for example drop-new-construction, backup BK/QN, or a bootstrap interval that excludes zero) are sensitivities or alternative uncertainty—not replacements. Causal language stays off because pre-toll placebos already warn against parallel trends.*
 
 The locked baseline association is **{_pct(baseline_pct)}** (clustered 95% CI **{_pct(did['ci_pct'][0])} to {_pct(did['ci_pct'][1])}**, p = {did['p']:.3f}; n = {did['n']:,}). Wild cluster bootstrap (399 draws, 31 neighborhoods) gives a percentile interval of **{_pct(boot.get('ci_pct', [float('nan'), float('nan')])[0])} to {_pct(boot.get('ci_pct', [0.0, float('nan')])[1])}** for the same point estimate. That bootstrap interval is reported as uncertainty under few clusters; it does **not** overturn the parallel-trends warning or authorize a causal claim.
 
@@ -367,6 +391,10 @@ Four checks weaken a causal reading: (1) several pre-toll placebos are themselve
 Callaway, B., & Sant’Anna, P. H. C. (2026, July 30). Introduction to DiD with multiple time periods. *did*. https://bcallaway11.github.io/did/articles/multi-period-did.html
 
 City of New York. (n.d.). 311 service requests from 2020 to present [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/erm2-nwe9
+
+U.S. Bureau of Labor Statistics. (n.d.). NYC metro shelter CPI-U, annual observations, CUURS12ASAH1 [Data set; 2025 average covers 11 published months]. https://api.bls.gov/publicAPI/v2/timeseries/data/CUURS12ASAH1?startyear=2019&endyear=2025&annualaverage=true
+
+Freddie Mac. (n.d.). 30-Year Fixed Rate Mortgage Average in the United States, MORTGAGE30US [Data set]. FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/MORTGAGE30US
 
 Metropolitan Transportation Authority. (n.d.-a). A new congestion relief zone for New York [Fact sheet]. https://www.mta.info/document/131571
 
@@ -400,7 +428,6 @@ def build_docx(cleaning, policy, validation, zone, text311):
     repeat = policy["repeat_sales"]
     rob = policy.get("robustness", {})
     boot = rob.get("wild_cluster_bootstrap", {})
-    did_sens = s4.get("did_sensitivity", {})
     corrections = s1.get("corrections", {}).get("corrections", [])
     pre_traits = s3.get("pre_toll_similarity", {}).get("pre_toll_traits", [])
 
@@ -445,27 +472,26 @@ def build_docx(cleaning, policy, validation, zone, text311):
         "Figure 2. Original and log sale-price distributions in the cleaned sample (EDA). "
         "Median ≈ $1.08 million; maximum = $250 million.",
     )
-    extreme = s1["extreme_and_packages"]["extreme_sales"][0]
     add_para(
         doc,
         "What the figures show. Cleaning keeps 99,708 of 151,996 extracted rows. The "
         "decisive cuts are the market-price screen (−32,491), apartment-category selection "
-        "(−16,480), and package collapse (−3,317). Year built = 190 (118 West 13th Street) "
+        "(−16,480), and package collapse (3,317 rows removed across 1,346 candidate groups). Year built = 190 (118 West 13th Street) "
         "is resolved in the validation frame by setting it to missing (MapPLUTO has no "
         "usable fill), so age is no longer 1,835 years. Nonpositive building-unit and "
         f"lot-area values ({s1['validity']['checks'][3]['flagged']} and "
         f"{s1['validity']['checks'][4]['flagged']}) are set to missing. The frozen clean "
-        "table used by price models is unchanged. The $250 million record is a single deed "
-        f"for “{extreme['address']}” on {extreme['sale_date']} in {extreme['neighborhood']}—"
-        "not a same-day same-price multi-row package. Across the four price thresholds, "
+        "table used by price models is unchanged. The $250 million record appears once "
+        "in the raw sales and does not trigger the package rule; that does not establish "
+        "what the deed covered. Across the four price thresholds, "
         f"the zone–comparison log-median gap ranges only {s1['price_thresholds']['gap_range_log']:.3f}.",
     )
     add_para(
         doc,
         "What this means for a toll-effect reading. The comparison sample is usable "
         "apartment market sales after transparent screens. Extreme building-level "
-        "transfers are measurement flags, not evidence about congestion pricing. Later "
-        "associations are not an artifact of choosing the $10,000 threshold alone.",
+        "transfers are measurement flags, not evidence about congestion pricing. Table 3 "
+        "compares pooled median gaps; it does not re-estimate the DiD.",
     )
 
     add_para(doc, "Table 1. Cleaning decisions (rows only)", bold=True)
@@ -504,7 +530,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         ],
     )
 
-    add_para(doc, "Table 3. Price-threshold sensitivity", bold=True)
+    add_para(doc, "Table 3. Descriptive price-screen comparison", bold=True)
     add_table(
         doc,
         ["Minimum price", "N", "Median", "Log median gap"],
@@ -597,7 +623,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         doc,
         f"What we are checking. Whether the {_pct(did['pct'])} baseline can be read as a toll effect "
         "depends on three pre-toll checks: similar homes, similar sale mix, and prices that "
-        "moved together. Reading rule fixed first: if any pre-toll placebo DiD is significant "
+        "moved together. Reading rule: if any pre-toll placebo DiD is significant "
         "at 5%, parallel trends are reported as a warning, not as “pre-toll trends were "
         "parallel.” Seasonality uses quarterly volume and prices; prices are also shown "
         "CPI-adjusted; mortgage rates are a shared macro backdrop; 2020 is separated from "
@@ -609,13 +635,13 @@ def build_docx(cleaning, policy, validation, zone, text311):
     add_figure(doc, FIG / "eda" / "06_zone_comparison_gap.png",
                "Figure 8. Quarterly median log-price gap, zone minus comparison (EDA).")
     add_figure(doc, FIG / "event_study.png",
-               "Figure 9. Event-study coefficients with clustered confidence intervals (reference 2024Q3).")
+               "Figure 9. Event study of cross-fitted log-price residuals, with clustered intervals (reference 2024Q3).")
     add_figure(doc, FIG / "diagnostics_event_study_ref2023Q3.png",
-               "Figure 9b. Diagnostic event study with reference 2023Q3.")
+               "Figure 9b. Diagnostic event study of cross-fitted log-price residuals (reference 2023Q3).")
     add_figure(doc, FIG / "diagnostics_placebos.png",
                "Figure 10. Pre-toll placebo DiD estimates.")
     add_figure(doc, FIG / "validation" / "03_real_prices_and_rates.png",
-               "Figure 11. CPI-adjusted median prices by group and the shared mortgage rate.")
+               "Figure 11. Median prices deflated by NYC shelter CPI (2024 = 100) and the national 30-year fixed mortgage rate.")
     add_figure(doc, FIG / "validation" / "03_seasonal_volume.png",
                "Figure 12. Seasonal sales volume by group.")
     add_figure(doc, FIG / "validation" / "03_seasonal_prices.png",
@@ -641,8 +667,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
         doc,
         "What the figures show. Before tolling, the zone already differed from the "
         "comparison group in condominium share and age mix. Unadjusted condominium gaps "
-        "move before 2025. Three of six pre-toll placebo starts are significant at 5%, "
-        "including January 2022 at about −8.0% (p < .001). Seasonal volume and seasonal "
+        f"move before 2025. {_placebo_summary(policy)} Seasonal volume and seasonal "
         "prices both vary by quarter. 2020 volumes fall in both groups; 2021–2024 restores "
         "higher counts. Mortgage rates rise into the mid-6% range as a shared backdrop.",
     )
@@ -664,7 +689,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
     )
     add_para(doc, "Figure (here).")
     add_figure(doc, FIG / "eda" / "07_boundary_map.png",
-               "Figure 13. Sales near the tolling geofence; edge-buffer assignments highlighted.")
+               "Figure 13. Sales near the tolling geofence. Orange edge sales enter only in the buffer sensitivity.")
     add_figure(doc, FIG / "validation" / "04_edge_buffer_profile.png",
                "Figure 14. Ownership type and prices for the 2,155 edge-buffer sales.")
     edge = s4["edge_buffer_sales"]
@@ -698,9 +723,8 @@ def build_docx(cleaning, policy, validation, zone, text311):
                "Figure 15. Share of co-op sales without an apartment number, by year and group.")
     add_para(
         doc,
-        f"What the figure shows. The frozen repeat-sales estimate is about "
-        f"{_pct(repeat['pct'])} (p = {repeat['p']:.3f}; {repeat['pairs']:,} pairs, "
-        f"{repeat['post_pairs']:,} post). About {s5['coop_missing_share']*100:.1f}% of "
+        f"What the figure shows. {_repeat_summary(repeat)} "
+        f"About {s5['coop_missing_share']*100:.1f}% of "
         "co-op sales lack a unit number in both groups. Those without numbers are only "
         f"about {abs(s5['coop_price_gap_without_unit'])*100:.1f}% cheaper at the median, "
         "so the price and group-concentration rules do not trip a selection warning. The "
@@ -717,28 +741,27 @@ def build_docx(cleaning, policy, validation, zone, text311):
 
     # --- 311 ---
     add_heading(doc, "311 (supporting paragraph)", 1)
-    t = text311.get("did", text311)
-    # text311_results.json structure may vary
     add_para(
         doc,
-        "Traffic-related 311 complaints are supporting context only. A Poisson DiD on "
-        "traffic-topic counts gives about −6.7% in the zone relative to the comparison "
-        "area (95% CI −17.5% to +5.5%, p = .27). Topic labels are not yet validated against "
-        "the hand-label sample, and complaint shares are not vehicle counts. This paragraph "
+        f"Traffic-related 311 complaints are supporting context only. {_traffic_summary(text311)} "
+        "Topic labels have not been validated against the hand-label sample, and "
+        "complaint shares are not vehicle counts. This paragraph "
         "does not identify a housing-price mechanism.",
     )
     add_figure(doc, FIG / "eda" / "09_311_topic_shift.png",
-               "Figure 16. Relative changes in complaint topic shares (exploratory).")
+               "Figure 16. Archived exploratory 311 topic shares; not directly comparable to the housing sample.")
 
     # --- Closing ---
     add_heading(doc, "Closing", 1)
     add_para(doc, "Locked baseline and sensitivity ledger", bold=True)
+    add_para(doc, "The 2019–2025 log-price DiD compares the official-polygon zone with Upper West/East Side sales outside it. It controls for building class category, construction decade and quarter fixed effects, with standard errors clustered by neighborhood.")
     ledger = [
         ("Baseline: official polygon", did, "yes"),
         ("Wild cluster bootstrap CI (same point)", boot, "no"),
         ("With 0.004° edge buffer", rob.get("with_edge_buffer"), "no"),
         ("Drop 59–60 St strip", rob.get("drop_59_60_strip"), "no"),
         ("Drop new construction (age ≤ 3)", rob.get("drop_new_construction"), "no"),
+        ("Drop 2025Q1", rob.get("drop_2025q1"), "no"),
         ("Drop 2020", rob.get("drop_2020"), "no"),
         ("Condo only", rob.get("condo_only"), "no"),
         ("Co-op only", rob.get("coop_only"), "no"),
@@ -762,7 +785,7 @@ def build_docx(cleaning, policy, validation, zone, text311):
     )
     add_para(
         doc,
-        "Reading rule (fixed before seeing the ledger): only the official-polygon DiD is "
+        "Reading rule: only the official-polygon DiD is "
         "the main result. More-significant rows are sensitivities, not replacements.",
     )
     add_para(
@@ -793,6 +816,8 @@ def build_docx(cleaning, policy, validation, zone, text311):
     refs = [
         "Callaway, B., & Sant’Anna, P. H. C. (2026, July 30). Introduction to DiD with multiple time periods. did. https://bcallaway11.github.io/did/articles/multi-period-did.html",
         "City of New York. (n.d.). 311 service requests from 2020 to present [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/erm2-nwe9",
+        "U.S. Bureau of Labor Statistics. (n.d.). NYC metro shelter CPI-U, annual observations, CUURS12ASAH1 [Data set; 2025 average covers 11 published months]. https://api.bls.gov/publicAPI/v2/timeseries/data/CUURS12ASAH1?startyear=2019&endyear=2025&annualaverage=true",
+        "Freddie Mac. (n.d.). 30-Year Fixed Rate Mortgage Average in the United States, MORTGAGE30US [Data set]. FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/MORTGAGE30US",
         "Metropolitan Transportation Authority. (n.d.-a). A new congestion relief zone for New York [Fact sheet]. https://www.mta.info/document/131571",
         "Metropolitan Transportation Authority. (n.d.-b). MTA Central Business District geofence beginning June 2024 [Data set]. New York State Open Data. https://data.ny.gov/d/srxy-5nxn",
         "New York City Department of City Planning. (n.d.). Primary Land Use Tax Lot Output (PLUTO) [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/64uk-42ks",
@@ -812,8 +837,8 @@ def build_docx(cleaning, policy, validation, zone, text311):
 def main():
     cleaning, policy, validation, zone, text311 = _load()
     md = build_markdown(cleaning, policy, validation, zone, text311)
-    OUT_MD.write_text(md)
     path = build_docx(cleaning, policy, validation, zone, text311)
+    OUT_MD.write_text(md, encoding="utf-8")
     print(json.dumps({"markdown": str(OUT_MD.relative_to(PROJECT_DIR)),
                       "docx": str(path.relative_to(PROJECT_DIR))}, indent=2))
 

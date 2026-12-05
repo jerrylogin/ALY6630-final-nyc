@@ -2,6 +2,8 @@
 
 import numpy as np
 import pandas as pd
+import pytest
+from shapely.geometry import box
 
 from src import validate_report as vr
 
@@ -26,15 +28,44 @@ def test_year_built_190_is_flagged_impossible():
     assert year_check["fillable_from_pluto"] == 1  # only 2030 has usable PLUTO year
 
 
-def test_threshold_materiality_rule():
-    # Stable gaps -> not material
-    gaps = [0.02, 0.021, 0.022, 0.025]
-    material = (max(gaps) - min(gaps) > 0.10) or (np.sign(gaps[0]) != np.sign(gaps[-1]))
-    assert bool(material) is False
-    # Sign flip -> material
-    gaps2 = [0.05, 0.01, -0.02]
-    material2 = (max(gaps2) - min(gaps2) > 0.10) or (np.sign(gaps2[0]) != np.sign(gaps2[-1]))
-    assert bool(material2) is True
+def test_threshold_uses_pre_screen_data(monkeypatch):
+    study = pd.DataFrame({
+        "group": ["zone", "zone", "comparison", "comparison"],
+        "sale_price": [500, 250_000, 100_000, 200_000],
+    })
+    monkeypatch.setattr(vr, "_residential_before_price_screen", lambda _: study)
+    out = vr.price_threshold_sensitivity()
+    assert out["source"] == "pre_price_screen_rebuild_official_polygon"
+    assert [r["n"] for r in out["thresholds"]] == [4, 3, 3, 2]
+    assert out["threshold_material"] is True
+
+
+def test_threshold_requires_raw_data(tmp_path):
+    with pytest.raises(FileNotFoundError, match="run python -m src.ingest"):
+        vr.price_threshold_sensitivity(tmp_path)
+
+
+def test_descriptive_boundary_uses_buffered_group():
+    polygon = box(-74.0, 40.7, -73.98, 40.72)
+    df = pd.DataFrame({
+        "borough": ["1", "1", "1"],
+        "community_board": ["103", "103", "107"],
+        "latitude": [40.71, 40.71, 40.73],
+        "longitude": [-73.99, -73.978, -73.99],
+        "sale_price": [1_000_000, 1_400_000, 1_100_000],
+        "tenure": ["condo"] * 3,
+    }, index=[2, 4, 8])
+    zoned, _ = vr.zone.assign_groups(df, polygon)
+    result = vr.boundary_sensitivity(zoned, polygon)
+    assert result["polygon_only"]["n_zone"] == 1
+    assert result["with_buffer"]["n_zone"] == 2
+    assert result["buffer_adds_zone_sales"] == 1
+    assert result["edge_buffer_sales"]["poly_group_if_unbuffered"] == {"other": 1}
+
+
+def test_cpi_rebases_the_published_shelter_series():
+    assert vr.CPI_SHELTER_NY[2024] == 100
+    assert vr.CPI_SHELTER_NY[2025] == pytest.approx(104.3560207)
 
 
 def test_missing_unit_selection_rule_balanced_not_cheaper():

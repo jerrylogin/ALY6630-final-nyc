@@ -155,40 +155,40 @@
       "thresholds": [
         {
           "min_price": 0,
-          "n": 79509,
-          "median": 1175000.0,
-          "zone_median": 1188000.0,
-          "comparison_median": 1165000.0,
-          "log_median_gap": 0.019550133922789925
+          "n": 77334,
+          "median": 1173320.5,
+          "zone_median": 1185000.0,
+          "comparison_median": 1150000.0,
+          "log_median_gap": 0.029980832211935038
         },
         {
           "min_price": 1000,
-          "n": 78905,
-          "median": 1195000.0,
-          "zone_median": 1200000.0,
-          "comparison_median": 1176580.0,
-          "log_median_gap": 0.019709631620411727
+          "n": 76749,
+          "median": 1185000.0,
+          "zone_median": 1198178.5,
+          "comparison_median": 1165000.0,
+          "log_median_gap": 0.02808139990699665
         },
         {
           "min_price": 10000,
-          "n": 78870,
-          "median": 1195000.0,
-          "zone_median": 1200000.0,
-          "comparison_median": 1180000.0,
-          "log_median_gap": 0.01680711831638071
+          "n": 76715,
+          "median": 1185000.0,
+          "zone_median": 1199000.0,
+          "comparison_median": 1167000.0,
+          "log_median_gap": 0.027051522740958234
         },
         {
           "min_price": 100000,
-          "n": 78460,
-          "median": 1200000.0,
+          "n": 76309,
+          "median": 1195000.0,
           "zone_median": 1200000.0,
-          "comparison_median": 1194662.5,
-          "log_median_gap": 0.004457838078677057
+          "comparison_median": 1175000.0,
+          "log_median_gap": 0.021053409197831385
         }
       ],
-      "gap_range_log": 0.01525179354173467,
+      "gap_range_log": 0.008927423014103653,
       "threshold_material": false,
-      "source": "pre_price_screen_rebuild"
+      "source": "pre_price_screen_rebuild_official_polygon"
     }
   },
   "section2_price_without_area": {
@@ -226,29 +226,29 @@
         {
           "group": "other",
           "tenure": "condo",
-          "n": 3759,
-          "missing": 3735,
-          "missing_share": 0.9936153232242618
+          "n": 5574,
+          "missing": 5547,
+          "missing_share": 0.9951560818083961
         },
         {
           "group": "other",
           "tenure": "coop",
-          "n": 4850,
-          "missing": 4850,
+          "n": 5190,
+          "missing": 5190,
           "missing_share": 1.0
         },
         {
           "group": "zone",
           "tenure": "condo",
-          "n": 24514,
-          "missing": 24427,
-          "missing_share": 0.996451007587501
+          "n": 22699,
+          "missing": 22615,
+          "missing_share": 0.9962993964491828
         },
         {
           "group": "zone",
           "tenure": "coop",
-          "n": 21382,
-          "missing": 21382,
+          "n": 21042,
+          "missing": 21042,
           "missing_share": 1.0
         }
       ]
@@ -258,20 +258,20 @@
         {
           "tenure": "condo",
           "age_band": "0\u20135",
-          "n": 6026,
-          "median": 2550000.0
+          "n": 5712,
+          "median": 2625250.0
         },
         {
           "tenure": "condo",
           "age_band": "6\u201320",
-          "n": 8433,
-          "median": 2237200.0
+          "n": 7815,
+          "median": 2250000.0
         },
         {
           "tenure": "condo",
           "age_band": "21\u201340",
-          "n": 6966,
-          "median": 1200000.0
+          "n": 6275,
+          "median": 1255000.0
         },
         {
           "tenure": "condo",
@@ -282,14 +282,14 @@
         {
           "tenure": "condo",
           "age_band": "61\u2013100",
-          "n": 5536,
-          "median": 1350000.0
+          "n": 5365,
+          "median": 1347500.0
         },
         {
           "tenure": "condo",
           "age_band": "101\u2013200",
-          "n": 5344,
-          "median": 2262500.0
+          "n": 5330,
+          "median": 2256802.0
         },
         {
           "tenure": "coop",
@@ -306,39 +306,39 @@
         {
           "tenure": "coop",
           "age_band": "21\u201340",
-          "n": 560,
-          "median": 920000.0
+          "n": 529,
+          "median": 915000.0
         },
         {
           "tenure": "coop",
           "age_band": "41\u201360",
-          "n": 10353,
+          "n": 10339,
           "median": 775000.0
         },
         {
           "tenure": "coop",
           "age_band": "61\u2013100",
-          "n": 22579,
-          "median": 865000.0
+          "n": 22295,
+          "median": 870000.0
         },
         {
           "tenure": "coop",
           "age_band": "101\u2013200",
-          "n": 8968,
-          "median": 914371.0
+          "n": 8957,
+          "median": 910000.0
         }
       ],
       "by_tenure_era": [
         {
           "tenure": "condo",
           "era": "pre-1920",
-          "n": 4441,
+          "n": 4429,
           "median": 2250000.0
         },
         {
           "tenure": "condo",
           "era": "1920\u201345",
-          "n": 4661,
+          "n": 4488,
           "median": 1725000.0
         },
         {
@@ -350,31 +350,31 @@
         {
           "tenure": "condo",
           "era": "1980\u201399",
-          "n": 6668,
-          "median": 1180000.0
+          "n": 6037,
+          "median": 1225000.0
         },
         {
           "tenure": "condo",
           "era": "2000+",
-          "n": 15132,
-          "median": 2360000.0
+          "n": 14140,
+          "median": 2395000.0
         },
         {
           "tenure": "coop",
           "era": "pre-1920",
-          "n": 7185,
+          "n": 7181,
           "median": 950000.0
         },
         {
           "tenure": "coop",
           "era": "1920\u201345",
-          "n": 15338,
-          "median": 913878.5
+          "n": 15327,
+          "median": 912063.0
         },
         {
           "tenure": "coop",
           "era": "1946\u201379",
-          "n": 19140,
+          "n": 18846,
           "median": 785000.0
         },
         {
@@ -386,8 +386,8 @@
         {
           "tenure": "coop",
           "era": "2000+",
-          "n": 452,
-          "median": 1475000.0
+          "n": 421,
+          "median": 1495000.0
         }
       ],
       "by_tenure_group": [
@@ -400,8 +400,8 @@
         {
           "tenure": "condo",
           "group": "zone",
-          "n": 24348,
-          "median": 1800000.0
+          "n": 22540,
+          "median": 1825000.0
         },
         {
           "tenure": "coop",
@@ -412,7 +412,7 @@
         {
           "tenure": "coop",
           "group": "zone",
-          "n": 21128,
+          "n": 20788,
           "median": 775000.0
         }
       ],
@@ -422,6 +422,12 @@
           "neighborhood": "JAVITS CENTER",
           "n": 440,
           "median": 4945356.0
+        },
+        {
+          "tenure": "condo",
+          "neighborhood": "TRIBECA",
+          "n": 1111,
+          "median": 4100000.0
         },
         {
           "tenure": "condo",
@@ -438,20 +444,8 @@
         {
           "tenure": "condo",
           "neighborhood": "SOHO",
-          "n": 1135,
-          "median": 2800000.0
-        },
-        {
-          "tenure": "condo",
-          "neighborhood": "GREENWICH VILLAGE-WEST",
-          "n": 1028,
-          "median": 2750000.0
-        },
-        {
-          "tenure": "condo",
-          "neighborhood": "TRIBECA",
-          "n": 2101,
-          "median": 2650000.0
+          "n": 1128,
+          "median": 2775000.0
         },
         {
           "tenure": "condo",
@@ -460,10 +454,16 @@
           "median": 2600000.0
         },
         {
+          "tenure": "condo",
+          "neighborhood": "GREENWICH VILLAGE-WEST",
+          "n": 934,
+          "median": 2512000.0
+        },
+        {
           "tenure": "coop",
           "neighborhood": "TRIBECA",
-          "n": 394,
-          "median": 2350000.0
+          "n": 363,
+          "median": 2397000.0
         },
         {
           "tenure": "condo",
@@ -474,8 +474,8 @@
         {
           "tenure": "condo",
           "neighborhood": "CHELSEA",
-          "n": 2391,
-          "median": 2290000.0
+          "n": 2371,
+          "median": 2280000.0
         },
         {
           "tenure": "condo",
@@ -510,8 +510,8 @@
         {
           "tenure": "coop",
           "neighborhood": "SOHO",
-          "n": 568,
-          "median": 1825000.0
+          "n": 564,
+          "median": 1822500.0
         },
         {
           "tenure": "condo",
@@ -546,15 +546,15 @@
           "field": "gross_square_feet",
           "slice": "overall",
           "label": "all",
-          "n": 91099,
-          "missing_share": 0.9983095313889285
+          "n": 88944,
+          "missing_share": 0.9983023025724052
         },
         {
           "field": "gross_square_feet",
           "slice": "group",
           "label": "zone",
-          "n": 45896,
-          "missing_share": 0.9981044099703678
+          "n": 43741,
+          "missing_share": 0.9980796049473034
         },
         {
           "field": "gross_square_feet",
@@ -574,29 +574,29 @@
           "field": "gross_square_feet",
           "slice": "tenure",
           "label": "condo",
-          "n": 43472,
-          "missing_share": 0.9964574898785425
+          "n": 41657,
+          "missing_share": 0.9963751590368966
         },
         {
           "field": "gross_square_feet",
           "slice": "tenure",
           "label": "coop",
-          "n": 47627,
+          "n": 47287,
           "missing_share": 1.0
         },
         {
           "field": "year_built",
           "slice": "overall",
           "label": "all",
-          "n": 91099,
-          "missing_share": 0.0016465603354592258
+          "n": 88944,
+          "missing_share": 0.0016864543982730708
         },
         {
           "field": "year_built",
           "slice": "group",
           "label": "zone",
-          "n": 45896,
-          "missing_share": 0.0005882865609203417
+          "n": 43741,
+          "missing_share": 0.0006172698383667498
         },
         {
           "field": "year_built",
@@ -616,29 +616,29 @@
           "field": "year_built",
           "slice": "tenure",
           "label": "condo",
-          "n": 43472,
-          "missing_share": 0.0033354803091645195
+          "n": 41657,
+          "missing_share": 0.0034808075473509855
         },
         {
           "field": "year_built",
           "slice": "tenure",
           "label": "coop",
-          "n": 47627,
-          "missing_share": 0.00010498246792785605
+          "n": 47287,
+          "missing_share": 0.00010573730623638633
         },
         {
           "field": "building_floors",
           "slice": "overall",
           "label": "all",
-          "n": 91099,
-          "missing_share": 0.0722291133821447
+          "n": 88944,
+          "missing_share": 0.07236013671523656
         },
         {
           "field": "building_floors",
           "slice": "group",
           "label": "zone",
-          "n": 45896,
-          "missing_share": 0.06399250479344605
+          "n": 43741,
+          "missing_share": 0.06385313550216044
         },
         {
           "field": "building_floors",
@@ -658,29 +658,29 @@
           "field": "building_floors",
           "slice": "tenure",
           "label": "condo",
-          "n": 43472,
-          "missing_share": 0.14662311372837689
+          "n": 41657,
+          "missing_share": 0.149554696689632
         },
         {
           "field": "building_floors",
           "slice": "tenure",
           "label": "coop",
-          "n": 47627,
-          "missing_share": 0.0043252776786276695
+          "n": 47287,
+          "missing_share": 0.004356377016939117
         },
         {
           "field": "building_units",
           "slice": "overall",
           "label": "all",
-          "n": 91099,
-          "missing_share": 0.06434757790974655
+          "n": 88944,
+          "missing_share": 0.06570426335671883
         },
         {
           "field": "building_units",
           "slice": "group",
           "label": "zone",
-          "n": 45896,
-          "missing_share": 0.057063796409273136
+          "n": 43741,
+          "missing_share": 0.05946366109599689
         },
         {
           "field": "building_units",
@@ -700,29 +700,29 @@
           "field": "building_units",
           "slice": "tenure",
           "label": "condo",
-          "n": 43472,
-          "missing_share": 0.13033676849466322
+          "n": 41657,
+          "missing_share": 0.1355834553616439
         },
         {
           "field": "building_units",
           "slice": "tenure",
           "label": "coop",
-          "n": 47627,
-          "missing_share": 0.004115312742771957
+          "n": 47287,
+          "missing_share": 0.004144902404466344
         },
         {
           "field": "lot_area",
           "slice": "overall",
           "label": "all",
-          "n": 91099,
-          "missing_share": 0.06142767758153218
+          "n": 88944,
+          "missing_share": 0.06271361755711459
         },
         {
           "field": "lot_area",
           "slice": "group",
           "label": "zone",
-          "n": 45896,
-          "missing_share": 0.05325082795886352
+          "n": 43741,
+          "missing_share": 0.05546283806954574
         },
         {
           "field": "lot_area",
@@ -742,29 +742,29 @@
           "field": "lot_area",
           "slice": "tenure",
           "label": "condo",
-          "n": 43472,
-          "missing_share": 0.12727732793522267
+          "n": 41657,
+          "missing_share": 0.13239071464579782
         },
         {
           "field": "lot_area",
           "slice": "tenure",
           "label": "coop",
-          "n": 47627,
-          "missing_share": 0.0013227790958909862
+          "n": 47287,
+          "missing_share": 0.0013322900585784677
         },
         {
           "field": "unit_id",
           "slice": "overall",
           "label": "all",
-          "n": 91099,
-          "missing_share": 0.10570917353648229
+          "n": 88944,
+          "missing_share": 0.10760703363914373
         },
         {
           "field": "unit_id",
           "slice": "group",
           "label": "zone",
-          "n": 45896,
-          "missing_share": 0.09223025971762246
+          "n": 43741,
+          "missing_share": 0.09542534464232642
         },
         {
           "field": "unit_id",
@@ -784,28 +784,28 @@
           "field": "unit_id",
           "slice": "tenure",
           "label": "condo",
-          "n": 43472,
-          "missing_share": 0.016585388295914612
+          "n": 41657,
+          "missing_share": 0.017260004321002474
         },
         {
           "field": "unit_id",
           "slice": "tenure",
           "label": "coop",
-          "n": 47627,
-          "missing_share": 0.1870577613538539
+          "n": 47287,
+          "missing_share": 0.18719732696089833
         },
         {
           "field": "latitude",
           "slice": "overall",
           "label": "all",
-          "n": 91099,
+          "n": 88944,
           "missing_share": 0.0
         },
         {
           "field": "latitude",
           "slice": "group",
           "label": "zone",
-          "n": 45896,
+          "n": 43741,
           "missing_share": 0.0
         },
         {
@@ -826,14 +826,14 @@
           "field": "latitude",
           "slice": "tenure",
           "label": "condo",
-          "n": 43472,
+          "n": 41657,
           "missing_share": 0.0
         },
         {
           "field": "latitude",
           "slice": "tenure",
           "label": "coop",
-          "n": 47627,
+          "n": 47287,
           "missing_share": 0.0
         }
       ]
@@ -868,26 +868,26 @@
       {
         "group": "zone",
         "quarter_of_year": 1,
-        "n": 10234,
-        "median": 1185000.0
+        "n": 9811,
+        "median": 1180000.0
       },
       {
         "group": "zone",
         "quarter_of_year": 2,
-        "n": 12785,
+        "n": 12178,
         "median": 1250000.0
       },
       {
         "group": "zone",
         "quarter_of_year": 3,
-        "n": 12304,
-        "median": 1175000.0
+        "n": 11711,
+        "median": 1150000.0
       },
       {
         "group": "zone",
         "quarter_of_year": 4,
-        "n": 10573,
-        "median": 1189000.0
+        "n": 10041,
+        "median": 1175000.0
       }
     ],
     "annual": [
@@ -896,8 +896,8 @@
         "year": 2019,
         "n": 4117,
         "median": 1115000.0,
-        "cpi": 80.95823095823096,
-        "real_median": 1377253.4142640363,
+        "cpi": 84.36907192529611,
+        "real_median": 1321574.333527418,
         "mortgage_rate": 3.94
       },
       {
@@ -905,8 +905,8 @@
         "year": 2020,
         "n": 3123,
         "median": 1150000.0,
-        "cpi": 82.77641277641278,
-        "real_median": 1389284.6542000594,
+        "cpi": 85.9783283295357,
+        "real_median": 1337546.3588827958,
         "mortgage_rate": 3.11
       },
       {
@@ -914,8 +914,8 @@
         "year": 2021,
         "n": 6430,
         "median": 1100000.0,
-        "cpi": 84.81572481572482,
-        "real_median": 1296929.3163383545,
+        "cpi": 87.0042347698509,
+        "real_median": 1264306.2753322176,
         "mortgage_rate": 2.96
       },
       {
@@ -923,8 +923,8 @@
         "year": 2022,
         "n": 5606,
         "median": 1210000.0,
-        "cpi": 89.63144963144963,
-        "real_median": 1349972.5877192982,
+        "cpi": 89.51899944515962,
+        "real_median": 1351668.369284288,
         "mortgage_rate": 5.34
       },
       {
@@ -932,8 +932,8 @@
         "year": 2023,
         "n": 4273,
         "median": 1195000.0,
-        "cpi": 94.61916461916462,
-        "real_median": 1262957.6733316022,
+        "cpi": 94.67594470895003,
+        "real_median": 1262200.238586088,
         "mortgage_rate": 6.81
       },
       {
@@ -950,82 +950,82 @@
         "year": 2025,
         "n": 5008,
         "median": 1235000.0,
-        "cpi": 103.68550368550369,
-        "real_median": 1191101.895734597,
-        "mortgage_rate": 6.58
+        "cpi": 104.35604523813178,
+        "real_median": 1183448.4501418516,
+        "mortgage_rate": 6.6
       },
       {
         "group": "zone",
         "year": 2019,
-        "n": 6339,
-        "median": 1272000.0,
-        "cpi": 80.95823095823096,
-        "real_median": 1571180.5766312594,
+        "n": 5906,
+        "median": 1225000.0,
+        "cpi": 84.36907192529611,
+        "real_median": 1451953.8641893158,
         "mortgage_rate": 3.94
       },
       {
         "group": "zone",
         "year": 2020,
-        "n": 4133,
-        "median": 1115000.0,
-        "cpi": 82.77641277641278,
-        "real_median": 1347002.0777678834,
+        "n": 3955,
+        "median": 1100000.0,
+        "cpi": 85.9783283295357,
+        "real_median": 1279392.1693661525,
         "mortgage_rate": 3.11
       },
       {
         "group": "zone",
         "year": 2021,
-        "n": 8859,
+        "n": 8451,
         "median": 1200000.0,
-        "cpi": 84.81572481572482,
-        "real_median": 1414831.9814600232,
+        "cpi": 87.0042347698509,
+        "real_median": 1379243.2094533283,
         "mortgage_rate": 2.96
       },
       {
         "group": "zone",
         "year": 2022,
-        "n": 8305,
-        "median": 1225000.0,
-        "cpi": 89.63144963144963,
-        "real_median": 1366707.7850877193,
+        "n": 7945,
+        "median": 1210950.0,
+        "cpi": 89.51899944515962,
+        "real_median": 1352729.5965163708,
         "mortgage_rate": 5.34
       },
       {
         "group": "zone",
         "year": 2023,
-        "n": 5868,
-        "median": 1187750.0,
-        "cpi": 94.61916461916462,
-        "real_median": 1255295.3778239419,
+        "n": 5600,
+        "median": 1185750.0,
+        "cpi": 94.67594470895003,
+        "real_median": 1252430.0693752752,
         "mortgage_rate": 6.81
       },
       {
         "group": "zone",
         "year": 2024,
-        "n": 5833,
-        "median": 1180000.0,
+        "n": 5598,
+        "median": 1175000.0,
         "cpi": 100.0,
-        "real_median": 1180000.0,
+        "real_median": 1175000.0,
         "mortgage_rate": 6.72
       },
       {
         "group": "zone",
         "year": 2025,
-        "n": 6559,
-        "median": 1195000.0,
-        "cpi": 103.68550368550369,
-        "real_median": 1152523.6966824643,
-        "mortgage_rate": 6.58
+        "n": 6286,
+        "median": 1199000.0,
+        "cpi": 104.35604523813178,
+        "real_median": 1148951.1673846801,
+        "mortgage_rate": 6.6
       }
     ],
     "covid_2020": {
-      "n_zone": 4133,
+      "n_zone": 3955,
       "n_comparison": 3123,
-      "median_zone": 1115000.0,
+      "median_zone": 1100000.0,
       "median_comparison": 1150000.0
     },
     "recovery_2021_2024": {
-      "n_zone": 28865,
+      "n_zone": 27594,
       "n_comparison": 20726,
       "median_zone": 1200000.0,
       "median_comparison": 1160000.0
@@ -1044,12 +1044,12 @@
         },
         {
           "group": "zone",
-          "n": 39028,
-          "median_price": 1210000.0,
-          "condo_share": 0.5364866249871887,
-          "median_age": 60.0,
+          "n": 37152,
+          "median_price": 1200000.0,
+          "condo_share": 0.5199989233419466,
+          "median_age": 61.0,
           "median_floors": 16.0,
-          "new_construction_share": 0.052295787639643335
+          "new_construction_share": 0.0544250645994832
         }
       ]
     }
@@ -1106,13 +1106,13 @@
     },
     "donuts": {
       "200m": {
-        "dropped": 12575,
-        "n_zone": 34987,
+        "dropped": 10932,
+        "n_zone": 34475,
         "n_comparison": 31308,
-        "log_median_gap": 0.008810629682155735
+        "log_median_gap": 0.011818382556842977
       },
       "400m": {
-        "dropped": 24249,
+        "dropped": 22094,
         "n_zone": 24983,
         "n_comparison": 29638,
         "log_median_gap": 0.045508242139142396
@@ -1120,39 +1120,40 @@
     },
     "reading_rule": "Main analysis uses the official polygon. Report whether adding the 2,155 buffer sales changes the zone\u2013comparison gap by more than 5 log points; if so, boundary rules are material to the toll-effect reading.",
     "did_sensitivity": {
-      "with_buffer": {
-        "coef": -0.04396168683955008,
-        "se": 0.024268574603418438,
-        "p": 0.07006881711650456,
-        "pct": -4.300937789407298,
-        "ci_pct": [
-          -8.746432012974807,
-          0.36112241977276377
-        ],
-        "mde_pct": 7.031394169164089,
-        "n": 78197,
-        "clusters": 31
-      },
       "polygon_only": {
-        "coef": -0.047114178242309714,
-        "se": 0.024423906638541385,
-        "p": 0.05372851226249434,
-        "pct": -4.60215322128705,
+        "coef": -0.04711417824230839,
+        "se": 0.024423906638541045,
+        "p": 0.05372851226249777,
+        "pct": -4.602153221286924,
         "ci_pct": [
-          -9.061345689482469,
-          0.07569651228326427
+          -9.061345689482286,
+          0.07569651228333023
         ],
-        "mde_pct": 7.077955425846135,
+        "mde_pct": 7.0779554258460315,
         "n": 76049,
         "clusters": 31
       },
-      "pct_point_shift": -0.3012154318797524,
-      "reading": "Same log-price DiD controls and clustering; only the zone definition changes. A shift under 1 percentage point leaves the association reading unchanged."
+      "with_buffer": {
+        "coef": -0.043961686839599376,
+        "se": 0.024268574603415503,
+        "p": 0.07006881711615648,
+        "pct": -4.300937789412015,
+        "ci_pct": [
+          -8.746432012978781,
+          0.36112241976723924
+        ],
+        "mde_pct": 7.031394169163209,
+        "n": 78197,
+        "clusters": 31
+      },
+      "pct_point_shift": 0.3012154318749092,
+      "baseline": "official_polygon",
+      "reading": "Baseline uses the official polygon. Adding the edge buffer is a sensitivity; a shift under 1 percentage point leaves the association reading unchanged."
     }
   },
   "section5_repeat_sales": {
-    "overall_missing_unit_share": 0.10611132242931406,
-    "coop_missing_share": 0.18626793926648333,
+    "overall_missing_unit_share": 0.1083230137521997,
+    "coop_missing_share": 0.18641541077543033,
     "by_year_tenure_group": [
       {
         "year": 2019,
@@ -1166,9 +1167,9 @@
         "year": 2019,
         "tenure": "condo",
         "group": "zone",
-        "n": 3537,
+        "n": 3145,
         "missing": 95,
-        "missing_share": 0.02685891998869098
+        "missing_share": 0.030206677265500796
       },
       {
         "year": 2019,
@@ -1182,7 +1183,7 @@
         "year": 2019,
         "tenure": "coop",
         "group": "zone",
-        "n": 2802,
+        "n": 2761,
         "missing": 0,
         "missing_share": 0.0
       },
@@ -1198,9 +1199,9 @@
         "year": 2020,
         "tenure": "condo",
         "group": "zone",
-        "n": 2120,
+        "n": 1969,
         "missing": 46,
-        "missing_share": 0.02169811320754717
+        "missing_share": 0.023362112747587607
       },
       {
         "year": 2020,
@@ -1214,9 +1215,9 @@
         "year": 2020,
         "tenure": "coop",
         "group": "zone",
-        "n": 2013,
-        "missing": 10,
-        "missing_share": 0.004967709885742673
+        "n": 1986,
+        "missing": 9,
+        "missing_share": 0.004531722054380665
       },
       {
         "year": 2021,
@@ -1230,9 +1231,9 @@
         "year": 2021,
         "tenure": "condo",
         "group": "zone",
-        "n": 4833,
-        "missing": 68,
-        "missing_share": 0.014069935857645354
+        "n": 4481,
+        "missing": 67,
+        "missing_share": 0.014952019638473556
       },
       {
         "year": 2021,
@@ -1246,9 +1247,9 @@
         "year": 2021,
         "tenure": "coop",
         "group": "zone",
-        "n": 4026,
-        "missing": 3960,
-        "missing_share": 0.9836065573770492
+        "n": 3970,
+        "missing": 3904,
+        "missing_share": 0.9833753148614609
       },
       {
         "year": 2022,
@@ -1262,9 +1263,9 @@
         "year": 2022,
         "tenure": "condo",
         "group": "zone",
-        "n": 4380,
-        "missing": 6,
-        "missing_share": 0.0013698630136986301
+        "n": 4066,
+        "missing": 5,
+        "missing_share": 0.0012297097884899164
       },
       {
         "year": 2022,
@@ -1278,9 +1279,9 @@
         "year": 2022,
         "tenure": "coop",
         "group": "zone",
-        "n": 3925,
+        "n": 3879,
         "missing": 1,
-        "missing_share": 0.00025477707006369424
+        "missing_share": 0.0002577984016499098
       },
       {
         "year": 2023,
@@ -1294,9 +1295,9 @@
         "year": 2023,
         "tenure": "condo",
         "group": "zone",
-        "n": 3112,
+        "n": 2884,
         "missing": 12,
-        "missing_share": 0.0038560411311053984
+        "missing_share": 0.004160887656033287
       },
       {
         "year": 2023,
@@ -1310,9 +1311,9 @@
         "year": 2023,
         "tenure": "coop",
         "group": "zone",
-        "n": 2756,
+        "n": 2716,
         "missing": 2,
-        "missing_share": 0.000725689404934688
+        "missing_share": 0.0007363770250368188
       },
       {
         "year": 2024,
@@ -1326,9 +1327,9 @@
         "year": 2024,
         "tenure": "condo",
         "group": "zone",
-        "n": 3056,
+        "n": 2868,
         "missing": 10,
-        "missing_share": 0.0032722513089005235
+        "missing_share": 0.003486750348675035
       },
       {
         "year": 2024,
@@ -1342,9 +1343,9 @@
         "year": 2024,
         "tenure": "coop",
         "group": "zone",
-        "n": 2777,
+        "n": 2730,
         "missing": 2,
-        "missing_share": 0.0007202016564638099
+        "missing_share": 0.0007326007326007326
       },
       {
         "year": 2025,
@@ -1358,9 +1359,9 @@
         "year": 2025,
         "tenure": "condo",
         "group": "zone",
-        "n": 3476,
+        "n": 3286,
         "missing": 16,
-        "missing_share": 0.004602991944764097
+        "missing_share": 0.004869141813755326
       },
       {
         "year": 2025,
@@ -1374,15 +1375,15 @@
         "year": 2025,
         "tenure": "coop",
         "group": "zone",
-        "n": 3083,
+        "n": 3000,
         "missing": 5,
-        "missing_share": 0.001621796951021732
+        "missing_share": 0.0016666666666666668
       }
     ],
     "coop_median_with_unit": 850000.0,
-    "coop_median_without_unit": 834662.0,
-    "coop_price_gap_without_unit": -0.018044705882352963,
-    "coop_missing_share_zone": 0.1861378729772706,
+    "coop_median_without_unit": 835000.0,
+    "coop_price_gap_without_unit": -0.01764705882352946,
+    "coop_missing_share_zone": 0.1864366505085068,
     "coop_missing_share_comparison": 0.18639499291881767,
     "selection_bias_warning": false,
     "reading_rule": "If co-ops without unit numbers are >10% cheaper at the median or missingness differs by >15 points across groups, state that the repeat-sale sample cannot represent all sales."

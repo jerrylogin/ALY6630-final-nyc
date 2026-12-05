@@ -41,20 +41,17 @@ MIN_REASONABLE_YEAR = 1800
 PRICE_THRESHOLDS = [0, 1_000, 10_000, 100_000]
 # Extreme single-sale flag used in the draft ($250m).
 EXTREME_PRICE = 250_000_000
-# CPI for All Urban Consumers, Shelter in New York-Newark-Jersey City
-# (CUURS12ASAH1), annual averages indexed to 2024 = 100 for real prices.
-# Sources: BLS series via public annual averages; 2025 provisional average
-# of published months through Dec 2025 (report uses annual scaling only).
+# BLS CUURS12ASAH1 annual observations (M13), from the public data API.
+# The 2025 average is based on the eleven published monthly observations.
+CPI_SHELTER_NY_ANNUAL = dict(zip(range(2019, 2026), (
+    384.712, 392.050, 396.728, 408.195, 431.710, 455.987, 475.850,
+)))
 CPI_SHELTER_NY = {
-    2019: 100.0 * 329.5 / 407.0,
-    2020: 100.0 * 336.9 / 407.0,
-    2021: 100.0 * 345.2 / 407.0,
-    2022: 100.0 * 364.8 / 407.0,
-    2023: 100.0 * 385.1 / 407.0,
-    2024: 100.0,
-    2025: 100.0 * 422.0 / 407.0,
+    year: 100 * cpi / CPI_SHELTER_NY_ANNUAL[2024]
+    for year, cpi in CPI_SHELTER_NY_ANNUAL.items()
 }
-# 30-year fixed mortgage rate, annual average (Freddie Mac PMMS).
+# Freddie Mac PMMS (FRED MORTGAGE30US), mean of weekly observations dated
+# in each calendar year, rounded to two decimals.
 MORTGAGE_RATE_ANNUAL = {
     2019: 3.94,
     2020: 3.11,
@@ -62,7 +59,7 @@ MORTGAGE_RATE_ANNUAL = {
     2022: 5.34,
     2023: 6.81,
     2024: 6.72,
-    2025: 6.58,
+    2025: 6.60,
 }
 
 
@@ -241,38 +238,25 @@ def _residential_before_price_screen(raw_dir=None):
     from src import ingest
 
     raw_dir = raw_dir or ingest.RAW_DIR
-    sales = pd.read_parquet(raw_dir / ingest.SALES_PATH.name)
+    path = raw_dir / ingest.SALES_PATH.name
+    if not path.exists():
+        raise FileNotFoundError(f"Price threshold validation needs {path}; run python -m src.ingest")
+    sales = pd.read_parquet(path)
     sales, _ = clean.keep_residential(sales)
     sales, _ = clean.collapse_package_deals(sales)
-    # Lightweight zone tag from the zoned table keys when available; else
-    # community-board proxy only (enough for a descriptive gap check).
-    board = sales["community_board"].astype("string")
-    manhattan = sales["borough"].astype("string") == "1"
-    sales["group"] = np.select(
-        [
-            manhattan & board.isin(zone.ZONE_PROXY_BOARDS),
-            manhattan & board.isin(zone.COMPARISON_BOARDS),
-        ],
-        ["zone", "comparison"],
-        default="other",
-    )
+    sales, _ = zone.assign_groups(sales, zone.load_zone_polygon(raw_dir / ingest.ZONE_PATH.name))
     return sales
 
 
-def price_threshold_sensitivity(sales):
+def price_threshold_sensitivity(raw_dir=None):
     """
     Compare medians and zone–comparison gaps at several minimum prices.
     Reading rule fixed first: if the zone–comparison median gap changes
     sign or moves by more than 10 log points across thresholds, the
     $10,000 screen is material; otherwise it is not.
     """
-    try:
-        study = _residential_before_price_screen()
-        study = study[study["group"].isin(["zone", "comparison"])].copy()
-        source = "pre_price_screen_rebuild"
-    except FileNotFoundError:
-        study = sales[sales["group"].isin(["zone", "comparison"])].copy()
-        source = "clean_file_already_screened"
+    study = _residential_before_price_screen(raw_dir)
+    study = study[study["group"].isin(["zone", "comparison"])]
 
     rows = []
     for thr in PRICE_THRESHOLDS:
@@ -305,16 +289,13 @@ def price_threshold_sensitivity(sales):
         "thresholds": rows,
         "gap_range_log": float(max(gaps) - min(gaps)) if gaps else None,
         "threshold_material": bool(material),
-        "source": source,
+        "source": "pre_price_screen_rebuild_official_polygon",
     }
 
 
-def plot_price_distributions(sales):
+def plot_price_distributions(raw_dir=None):
     """Three panels: residential raw, drop extremes/packages, then $10k."""
-    try:
-        residential = _residential_before_price_screen()
-    except FileNotFoundError:
-        residential = sales
+    residential = _residential_before_price_screen(raw_dir)
     no_extreme = residential[
         (residential.get("n_in_deal", pd.Series(1, index=residential.index)) <= 1)
         & (residential["sale_price"] < EXTREME_PRICE)
@@ -543,7 +524,7 @@ def boundary_sensitivity(sales, polygon=None):
     if polygon is None:
         polygon = zone.load_zone_polygon()
 
-    frame = sales.copy()
+    frame = sales.reset_index(drop=True).copy()
     board = frame["community_board"].astype("string")
     manhattan = frame["borough"].astype("string") == "1"
     polygon_flag = zone.in_zone(frame["longitude"], frame["latitude"], polygon)
@@ -625,7 +606,7 @@ def boundary_sensitivity(sales, polygon=None):
         keep = frame["boundary_distance_m"].isna() | (
             frame["boundary_distance_m"].abs() > meters
         )
-        # Donuts use the buffered study groups already stored on the frame.
+        # The descriptive donuts use the official-polygon study groups.
         sub = frame.loc[keep & frame["group"].isin(["zone", "comparison"])]
         z = sub.loc[sub["group"] == "zone", "sale_price"].median()
         c = sub.loc[sub["group"] == "comparison", "sale_price"].median()
@@ -637,7 +618,7 @@ def boundary_sensitivity(sales, polygon=None):
         }
 
     poly_gap = _gap(group_poly)
-    buf_gap = _gap(frame["group"])
+    buf_gap = _gap(frame["group_buffered"])
     gap_shift = abs(poly_gap["log_median_gap"] - buf_gap["log_median_gap"])
     return {
         "polygon_only": poly_gap,
@@ -1000,9 +981,9 @@ def run_validation(zoned_path=zone.ZONED_PATH, results_path=RESULTS_PATH):
         "validity": validity,
         "corrections": correction_log,
         "extreme_and_packages": inspect_extreme_and_packages(sales),
-        "price_thresholds": price_threshold_sensitivity(sales),
+        "price_thresholds": price_threshold_sensitivity(),
     }
-    figures["price_distributions"] = plot_price_distributions(sales)
+    figures["price_distributions"] = plot_price_distributions()
 
     section2 = {
         "area_missingness": area_missingness(sales),
