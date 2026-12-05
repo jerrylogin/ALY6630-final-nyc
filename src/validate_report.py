@@ -685,7 +685,12 @@ def missing_unit_selection(sales):
     concentrated = (
         share_zone is not None and share_cmp is not None and abs(share_zone - share_cmp) > 0.15
     )
-    selection_bias_warning = (cheaper is not None and cheaper < -0.10) or concentrated
+    # Pooled balance can conceal an entire year of missing identifiers.
+    # A majority missing in a year/group is a coverage warning, not a causal test.
+    sparse_cells = by_year_tenure.loc[
+        (by_year_tenure["tenure"] == "coop") & (by_year_tenure["missing_share"] > 0.5)
+    ].to_dict("records")
+    selection_bias_warning = (cheaper is not None and cheaper < -0.10) or concentrated or bool(sparse_cells)
 
     return {
         "overall_missing_unit_share": float(study["missing_unit"].mean()),
@@ -697,10 +702,11 @@ def missing_unit_selection(sales):
         "coop_missing_share_zone": share_zone,
         "coop_missing_share_comparison": share_cmp,
         "selection_bias_warning": bool(selection_bias_warning),
+        "coop_majority_missing_cells": sparse_cells,
         "reading_rule": (
             "If co-ops without unit numbers are >10% cheaper at the median "
             "or missingness differs by >15 points across groups, state that "
-            "the repeat-sale sample cannot represent all sales."
+            "the repeat-sale sample cannot represent all sales. Also flag any co-op year/group cell with majority missing identifiers."
         ),
     }
 

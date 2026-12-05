@@ -1385,8 +1385,26 @@
     "coop_price_gap_without_unit": -0.01764705882352946,
     "coop_missing_share_zone": 0.1864366505085068,
     "coop_missing_share_comparison": 0.18639499291881767,
-    "selection_bias_warning": false,
-    "reading_rule": "If co-ops without unit numbers are >10% cheaper at the median or missingness differs by >15 points across groups, state that the repeat-sale sample cannot represent all sales."
+    "selection_bias_warning": true,
+    "reading_rule": "If co-ops without unit numbers are >10% cheaper at the median or missingness differs by >15 points across groups, state that the repeat-sale sample cannot represent all sales. Also flag any co-op year/group cell with majority missing identifiers.",
+    "coop_majority_missing_cells": [
+      {
+        "year": 2021,
+        "tenure": "coop",
+        "group": "comparison",
+        "n": 4279,
+        "missing": 4050,
+        "missing_share": 0.9464828230895069
+      },
+      {
+        "year": 2021,
+        "tenure": "coop",
+        "group": "zone",
+        "n": 3970,
+        "missing": 3904,
+        "missing_share": 0.9833753148614609
+      }
+    ]
   },
   "figures": {
     "price_distributions": "reports/figures/validation/01_price_distributions.png",

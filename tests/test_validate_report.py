@@ -103,3 +103,16 @@ def test_apply_numeric_corrections_clears_year_190():
     assert pd.isna(corrected.loc[1, "building_units"])
     assert log["validation_frame_corrected"] is True
     assert log["frozen_clean_table_unchanged"] is True
+
+
+def test_pooled_balance_does_not_hide_year_specific_selection():
+    sales = pd.DataFrame({
+        "group": ["zone", "comparison"] * 10,
+        "tenure": ["coop"] * 20,
+        "unit_id": [None] * 2 + [f"u{i}" for i in range(18)],
+        "sale_price": [800_000] * 20,
+        "year": [2021] * 2 + [2024] * 18,
+    })
+    out = vr.missing_unit_selection(sales)
+    assert out["selection_bias_warning"] is True
+    assert len(out["coop_majority_missing_cells"]) == 2
