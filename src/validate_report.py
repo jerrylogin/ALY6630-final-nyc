@@ -395,6 +395,25 @@ def grouped_price_medians(sales):
     }
 
 
+def _median_iqr_bars(ax, frame, by, color, offset=0.0, width=0.8, label=None):
+    """
+    Median sale price per group as bars, the interquartile range (25th to
+    75th percentile) as error bars, and the number of sales above each bar.
+    Medians alone hide how wide each price distribution is.
+    """
+    stats_ = (frame.groupby(by, observed=True)["sale_price"]
+              .describe(percentiles=[0.25, 0.5, 0.75])[["count", "25%", "50%", "75%"]] / [1, 1e6, 1e6, 1e6])
+    x = np.arange(len(stats_)) + offset
+    ax.bar(x, stats_["50%"], width=width, color=color, label=label)
+    ax.errorbar(x, stats_["50%"], yerr=[stats_["50%"] - stats_["25%"], stats_["75%"] - stats_["50%"]],
+                fmt="none", ecolor="0.2", elinewidth=1, capsize=3)
+    for xi, (_, row) in zip(x, stats_.iterrows()):
+        ax.text(xi, row["75%"], f"n={int(row['count']):,}", ha="center", va="bottom", fontsize=6.5, rotation=90)
+    ax.set_xticks(np.arange(len(stats_)), [str(i) for i in stats_.index], rotation=30)
+    ax.set_ylim(top=max(ax.get_ylim()[1], stats_["75%"].max() * 1.25))
+    return stats_
+
+
 def plot_price_by_tenure_age(sales):
     study = sales[sales["group"].isin(["zone", "comparison"])].copy()
     study = study[~study["low_price_flag"].fillna(False)]
@@ -404,12 +423,12 @@ def plot_price_by_tenure_age(sales):
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
     for ax, tenure, color in zip(axes, ["condo", "coop"], ["#3d5a5b", "#c45c26"]):
         sub = study[study["tenure"] == tenure]
-        med = sub.groupby("age_band", observed=True)["sale_price"].median() / 1_000_000
-        med.plot(kind="bar", ax=ax, color=color, rot=30)
+        _median_iqr_bars(ax, sub, "age_band", color)
         ax.set_title(tenure.capitalize())
         ax.set_xlabel("Building age at sale")
-        ax.set_ylabel("Median price ($m)" if tenure == "condo" else "")
-    fig.suptitle("Median price by ownership type and building age", fontsize=12)
+        ax.set_ylabel("Price ($m): median, bar = IQR" if tenure == "condo" else "")
+    fig.suptitle("Sale price by ownership type and building age (median and interquartile range)",
+                 fontsize=12)
     fig.tight_layout()
     return _save(fig, "02_price_by_tenure_age.png")
 
@@ -748,18 +767,18 @@ def plot_price_by_tenure_era(sales):
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
     for ax, tenure, color in zip(axes, ["condo", "coop"], ["#3d5a5b", "#c45c26"]):
         sub = study[study["tenure"] == tenure]
-        med = sub.groupby("era", observed=True)["sale_price"].median() / 1_000_000
-        med.plot(kind="bar", ax=ax, color=color, rot=30)
+        _median_iqr_bars(ax, sub, "era", color)
         ax.set_title(tenure.capitalize())
         ax.set_xlabel("Construction period")
-        ax.set_ylabel("Median price ($m)" if tenure == "condo" else "")
-    fig.suptitle("Median price by ownership type and construction period", fontsize=12)
+        ax.set_ylabel("Price ($m): median, bar = IQR" if tenure == "condo" else "")
+    fig.suptitle("Sale price by ownership type and construction period (median and interquartile range)",
+                 fontsize=12)
     fig.tight_layout()
     return _save(fig, "02_price_by_tenure_era.png")
 
 
 def plot_price_interactions(sales):
-    """Small multiples: tenure × era within zone vs comparison (point 6)."""
+    """Small multiples: tenure × era within zone vs comparison."""
     study = _add_era_age(sales[sales["group"].isin(["zone", "comparison"])])
     study = study[~study["low_price_flag"].fillna(False)]
     fig, axes = plt.subplots(2, 2, figsize=(10, 8), sharey=True)
@@ -767,19 +786,19 @@ def plot_price_interactions(sales):
         for col, grp in enumerate(["zone", "comparison"]):
             ax = axes[row, col]
             sub = study[(study["tenure"] == tenure) & (study["group"] == grp)]
-            med = sub.groupby("era", observed=True)["sale_price"].median() / 1_000_000
-            med.plot(kind="bar", ax=ax, color="#3d5a5b" if grp == "zone" else "#c45c26", rot=30)
+            _median_iqr_bars(ax, sub, "era", "#3d5a5b" if grp == "zone" else "#c45c26")
             ax.set_title(f"{tenure.capitalize()} · {grp}")
             ax.set_xlabel("")
             if col == 0:
-                ax.set_ylabel("Median price ($m)")
-    fig.suptitle("Price interactions: type × construction period × group", fontsize=12)
+                ax.set_ylabel("Price ($m): median, bar = IQR")
+    fig.suptitle("Sale price by type, construction period and group (median and interquartile range)",
+                 fontsize=12)
     fig.tight_layout()
     return _save(fig, "02_price_interactions.png")
 
 
 def plot_neighborhood_price_heatmap(sales):
-    """Top neighborhoods by tenure median price (point 6)."""
+    """Median price per neighborhood and tenure, each cell labelled with its IQR and n."""
     study = sales[sales["group"].isin(["zone", "comparison"])].copy()
     study = study[~study["low_price_flag"].fillna(False)]
     counts = study.groupby(["neighborhood", "tenure"]).size().unstack("tenure", fill_value=0)
@@ -792,20 +811,30 @@ def plot_neighborhood_price_heatmap(sales):
         / 1_000_000
     )
     med = med.sort_values("condo", ascending=False).head(12)
-    fig, ax = plt.subplots(figsize=(8, 5))
+    cells = study[study["neighborhood"].isin(med.index)].groupby(["neighborhood", "tenure"])["sale_price"]
+    q1 = cells.quantile(0.25).unstack("tenure") / 1_000_000
+    q3 = cells.quantile(0.75).unstack("tenure") / 1_000_000
+    n = cells.size().unstack("tenure")
+    fig, ax = plt.subplots(figsize=(9, 6))
     im = ax.imshow(med.to_numpy(), aspect="auto", cmap="YlOrBr")
+    for i, hood in enumerate(med.index):
+        for j, tenure in enumerate(med.columns):
+            if pd.notna(med.at[hood, tenure]):
+                ax.text(j, i, f"{med.at[hood, tenure]:.2f} ({q1.at[hood, tenure]:.2f}–{q3.at[hood, tenure]:.2f})"
+                              f"\nn={int(n.at[hood, tenure]):,}", ha="center", va="center", fontsize=7,
+                        color="white" if med.at[hood, tenure] > 0.7 * np.nanmax(med.to_numpy()) else "black")
     ax.set_xticks(range(len(med.columns)))
     ax.set_xticklabels(med.columns)
     ax.set_yticks(range(len(med.index)))
     ax.set_yticklabels(med.index, fontsize=8)
-    ax.set_title("Median price ($m) by neighborhood and ownership type")
+    ax.set_title("Median price ($m), interquartile range and n by neighborhood and ownership type")
     fig.colorbar(im, ax=ax, fraction=0.03)
     fig.tight_layout()
     return _save(fig, "02_neighborhood_price_heatmap.png")
 
 
 def missing_patterns(sales):
-    """Missingness across key predictors by tenure and group (point 11)."""
+    """Missingness across key predictors by tenure and group."""
     study = sales[sales["group"].isin(["zone", "comparison", "backup"])].copy()
     fields = {
         "gross_square_feet": study["gross_square_feet"].isna() | (study["gross_square_feet"] <= 0),
@@ -873,7 +902,7 @@ def plot_missing_heatmap(sales):
 
 
 def plot_predictor_distributions(sales):
-    """Visual exploration of key predictors after corrections (point 11)."""
+    """Visual exploration of key predictors after corrections."""
     study = sales[sales["group"].isin(["zone", "comparison"])].copy()
     study = study[~study["low_price_flag"].fillna(False)]
     fig, axes = plt.subplots(2, 2, figsize=(10, 7))
@@ -918,12 +947,13 @@ def plot_predictor_distributions(sales):
 def plot_seasonal_prices(sales):
     study = sales[sales["group"].isin(["zone", "comparison"])].copy()
     study["q"] = study["sale_date"].dt.quarter
-    med = study.groupby(["group", "q"])["sale_price"].median().unstack("group") / 1_000_000
-    fig, ax = plt.subplots(figsize=(6, 3.8))
-    med.plot(kind="bar", ax=ax, color=["#c45c26", "#3d5a5b"], rot=0)
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    for offset, (grp, color) in zip((-0.2, 0.2), [("comparison", "#c45c26"), ("zone", "#3d5a5b")]):
+        _median_iqr_bars(ax, study[study["group"] == grp], "q", color, offset=offset, width=0.4, label=grp)
+    ax.set_xticks(range(4), ["Q1", "Q2", "Q3", "Q4"], rotation=0)
     ax.set_xlabel("Quarter of year")
-    ax.set_ylabel("Median price ($m)")
-    ax.set_title("Seasonal median prices by group")
+    ax.set_ylabel("Price ($m): median, bar = IQR")
+    ax.set_title("Seasonal sale prices by group")
     ax.legend(frameon=False)
     return _save(fig, "03_seasonal_prices.png")
 

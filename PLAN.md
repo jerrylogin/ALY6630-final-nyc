@@ -16,7 +16,7 @@ The instructor's ten comments on the final draft ask for clearer model developme
 | 1 | 6 (MapPLUTO leakage) | Lot area, floors and building units come from the current MapPLUTO snapshot and are joined to 2019–2024 sales; missing year built is filled from it | Label each feature by source and timing; refit the tree models and the residual DiD with sale-time fields only; compare with the full feature set; if feasible, compare one archived PLUTO release with the current one | Done (2026-12-13), results below; archived-release comparison open |
 | 2 | 4, 5, 7, 9 (models) | Expanding-window CV with one tuned parameter per model; one SHAP plot; no linear diagnostics | VIF (age vs year built vs era); linear residual, heteroscedasticity and influence diagnostics; RF vs XGBoost with bootstrap RMSE difference, actual vs predicted, errors by tenure and area; permutation importance next to SHAP | Done (2026-12-13), results below |
 | 3 | 1, 2 (cleaning) | Before/after only for price; imputation in code but not explained | Before/after distributions and correlations for every corrected numeric field; explain median + missing-indicator imputation fitted inside each training fold; compare with complete cases and native missing handling | Done (2026-12-13), results below |
-| 4 | 3, 8, 9 (report) | Validation in a separate section; caption cites a feedback point; medians without spread | Move each check into the section it supports; frame the policy result around the comparison-group problem; add IQR and n to grouped plots; remove feedback numbers | To do |
+| 4 | 3, 8, 9 (report) | Validation in a separate section; caption cites a feedback point; medians without spread | Move each check into the section it supports; frame the policy result around the comparison-group problem; add IQR and n to grouped plots; remove feedback numbers | Done (2026-12-13), see below |
 | 5 | 10 (presentation) | — | Talking points and Q&A on DiD assumptions, cross-fitting and correlation vs causation, for every team member | To do |
 
 ### Step 1 · MapPLUTO timing (`src/leakage.py`, `reports/leakage_results.json`)
@@ -63,6 +63,13 @@ Same training years (2019–2023, 54,953 sales) and 2024 holdout (9,940 sales) a
 | XGBoost | 0.517 | 0.520 | 0.493 | 0.497 |
 
 For the tree models the treatment changes RMSE by at most 0.004. Complete-case training scores well only on complete rows, which are all condos; it cannot predict co-ops at all. The linear model scores better on condo-only data, plausibly because it no longer has to fit co-ops and condos with one set of slopes.
+
+### Step 4 · Report structure (`src/build_report.py` → `reports/drafts/ALY6630_Final_Report.{md,docx,pdf}`)
+The report is now written once, as Markdown, with every number read from the result JSONs; the Word file is converted from that Markdown and `src.build_pdf` renders the PDF from it, so the formats cannot disagree. Figures and tables are numbered automatically and cross-references are filled in at build time. `src/report_supplement.py` (the appended "additional validation" block) is removed; its content now sits in the sections it supports. The 2026-12-05 drafts (`ALY6630_Five_Questions_Draft.*`) are kept as the previous version.
+
+One story, in order: **1 Data and sample** (sources, cleaning with the $250M record and price-screen check, before/after of every numeric field, missing values and how they are handled) → **2 What explains price without floor area** (grouped medians now with IQR whiskers and n, neighborhood heatmap with IQR and n, tenure interactions, VIF) → **3 Price model** (feature sources and timing, preprocessing, expanding-window CV, grids and selection rule, linear diagnostics and why nonlinear, RF vs XGBoost, permutation importance and SHAP linked to the EDA, MapPLUTO timing, cross-fitting explained) → **4 Policy comparison** (DiD and its four assumptions; suitability of the comparison area with placebos, event studies, composition and macro context; boundary and spillover; repeat sales; 311 as context; one ledger of estimates with fixed roles) → **5 Discussion** (correlation vs causation, limitations, recommendations) → conclusion. No figure caption or heading cites a feedback number.
+
+Build: `python -m src.validate_report` (grouped plots), `python -m src.build_report`, then `FONT_DIR=<folder with DejaVuSerif*.ttf> python -m src.build_pdf` (matplotlib ships these fonts in `mpl-data/fonts/ttf`).
 
 ## Change plan after instructor feedback (2026-11-16)
 
@@ -304,7 +311,8 @@ fonts; override FONT_DIR if needed). The review does not re-estimate frozen mode
 
 Formal numeric corrections now occur in `src.clean` before model fitting.
 Run `python -m src.clean`, `python -m src.zone`, `python -m src.model`,
-`python -m src.event_study`, `python -m src.deep_validation`,
+`python -m src.event_study`, `python -m src.leakage`, `python -m src.model_diagnostics`,
+`python -m src.cleaning_effects`, `python -m src.deep_validation`,
 `python -m src.validate_report`, `python -m src.build_report`, and
 `python -m src.build_pdf`. The latest audit and new diagnostic JSONs supersede
 the historical frozen-model notes above. The 311 analysis remains archived.

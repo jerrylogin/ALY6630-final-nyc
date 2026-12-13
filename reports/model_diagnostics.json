@@ -184,7 +184,7 @@
     "bootstrap_rf_minus_xgb": {
       "diff": 2.885914718653293e-05,
       "ci": [
-        -0.003375175643395439,
+        -0.00337517564339555,
         0.0037739598435841373
       ],
       "share_a_better": 0.484
@@ -195,7 +195,7 @@
         "tenure": "condo",
         "n": 4339,
         "random_forest_rmse": 0.5256274421715007,
-        "random_forest_bias": 0.01088443126712836,
+        "random_forest_bias": 0.010884431267128257,
         "xgboost_rmse": 0.5198004216645743,
         "xgboost_bias": 0.006210791631208023
       },
@@ -203,7 +203,7 @@
         "tenure": "coop",
         "n": 5601,
         "random_forest_rmse": 0.5108234494689698,
-        "random_forest_bias": -0.008138617006079542,
+        "random_forest_bias": -0.008138617006079554,
         "xgboost_rmse": 0.5153705134677308,
         "xgboost_bias": 0.0055900812851782155
       }
@@ -213,7 +213,7 @@
         "group": "comparison",
         "n": 4388,
         "random_forest_rmse": 0.5461988695417436,
-        "random_forest_bias": -0.0013664521390882036,
+        "random_forest_bias": -0.0013664521390882116,
         "xgboost_rmse": 0.5511658550077772,
         "xgboost_bias": 0.01390202694421704
       },
@@ -221,7 +221,7 @@
         "group": "zone",
         "n": 5552,
         "random_forest_rmse": 0.49333441646140846,
-        "random_forest_bias": 0.001375926765730814,
+        "random_forest_bias": 0.0013759267657307219,
         "xgboost_rmse": 0.48889419488843827,
         "xgboost_bias": -0.0004941325765723296
       }
@@ -231,7 +231,7 @@
         "size_band": "200+",
         "n": 2898,
         "random_forest_rmse": 0.45934514267990917,
-        "random_forest_bias": -0.00676016604941986,
+        "random_forest_bias": -0.006760166049419903,
         "xgboost_rmse": 0.4553861553928433,
         "xgboost_bias": -0.006759058476190104
       },
@@ -239,15 +239,15 @@
         "size_band": "50-199",
         "n": 4346,
         "random_forest_rmse": 0.5147546344117255,
-        "random_forest_bias": -0.009801957270967405,
+        "random_forest_bias": -0.009801957270967459,
         "xgboost_rmse": 0.5176507268972895,
         "xgboost_bias": 0.007186167324300368
       },
       {
         "size_band": "<50 units",
         "n": 2165,
-        "random_forest_rmse": 0.544848778942024,
-        "random_forest_bias": -0.005626212999857981,
+        "random_forest_rmse": 0.5448487789420241,
+        "random_forest_bias": -0.005626212999857976,
         "xgboost_rmse": 0.5460241032006856,
         "xgboost_bias": 0.0007209764608004566
       },
@@ -255,7 +255,7 @@
         "size_band": "unknown",
         "n": 531,
         "random_forest_rmse": 0.6924142289080587,
-        "random_forest_bias": 0.14315286642665548,
+        "random_forest_bias": 0.14315286642665517,
         "xgboost_rmse": 0.6847948329174525,
         "xgboost_bias": 0.08484825687580286
       }
@@ -264,24 +264,24 @@
       {
         "neighborhood_grouped": "CHELSEA",
         "n": 645,
-        "random_forest_rmse": 0.5722747795334755,
-        "random_forest_bias": 0.10745887335053131,
+        "random_forest_rmse": 0.5722747795334749,
+        "random_forest_bias": 0.10745887335053093,
         "xgboost_rmse": 0.5736958442160677,
         "xgboost_bias": 0.07511168575813848
       },
       {
         "neighborhood_grouped": "FINANCIAL",
         "n": 229,
-        "random_forest_rmse": 0.3550422798439649,
-        "random_forest_bias": -0.020061024558572133,
+        "random_forest_rmse": 0.3550422798439652,
+        "random_forest_bias": -0.02006102455857234,
         "xgboost_rmse": 0.34131314409992697,
         "xgboost_bias": -0.024069366006266933
       },
       {
         "neighborhood_grouped": "FLATIRON",
         "n": 224,
-        "random_forest_rmse": 0.4783982891006275,
-        "random_forest_bias": 0.06234075117979369,
+        "random_forest_rmse": 0.4783982891006276,
+        "random_forest_bias": 0.06234075117979411,
         "xgboost_rmse": 0.477288545550235,
         "xgboost_bias": 0.04569275142234525
       },
@@ -289,7 +289,7 @@
         "neighborhood_grouped": "GRAMERCY",
         "n": 360,
         "random_forest_rmse": 0.4324108855491076,
-        "random_forest_bias": -0.011297957162349902,
+        "random_forest_bias": -0.011297957162349754,
         "xgboost_rmse": 0.4315024140657764,
         "xgboost_bias": 0.0063428035299275985
       },
@@ -297,7 +297,7 @@
         "neighborhood_grouped": "GREENWICH VILLAGE-CENTRAL",
         "n": 424,
         "random_forest_rmse": 0.5017295193324319,
-        "random_forest_bias": 0.013689809505410641,
+        "random_forest_bias": 0.013689809505410665,
         "xgboost_rmse": 0.4768796115216193,
         "xgboost_bias": -0.034046736772265024
       },
@@ -305,55 +305,55 @@
         "neighborhood_grouped": "GREENWICH VILLAGE-WEST",
         "n": 330,
         "random_forest_rmse": 0.5448199312796982,
-        "random_forest_bias": 0.07600579938934353,
+        "random_forest_bias": 0.07600579938934345,
         "xgboost_rmse": 0.5572269725660489,
         "xgboost_bias": 0.07578840881748602
       },
       {
         "neighborhood_grouped": "MIDTOWN EAST",
         "n": 783,
-        "random_forest_rmse": 0.4309983027866475,
-        "random_forest_bias": -0.019450390938055274,
+        "random_forest_rmse": 0.43099830278664764,
+        "random_forest_bias": -0.01945039093805515,
         "xgboost_rmse": 0.4279820133675826,
         "xgboost_bias": -0.005618634109383782
       },
       {
         "neighborhood_grouped": "MIDTOWN WEST",
         "n": 481,
-        "random_forest_rmse": 0.5576517011464126,
-        "random_forest_bias": -0.036174002621192275,
+        "random_forest_rmse": 0.5576517011464128,
+        "random_forest_bias": -0.03617400262119234,
         "xgboost_rmse": 0.5550308843511919,
         "xgboost_bias": -0.026332645177878353
       },
       {
         "neighborhood_grouped": "MURRAY HILL",
         "n": 437,
-        "random_forest_rmse": 0.3649451041521381,
-        "random_forest_bias": -0.023606719898676944,
+        "random_forest_rmse": 0.36494510415213816,
+        "random_forest_bias": -0.02360671989867719,
         "xgboost_rmse": 0.37052284131286517,
         "xgboost_bias": 0.005034250360534889
       },
       {
         "neighborhood_grouped": "Other (pooled)",
         "n": 1725,
-        "random_forest_rmse": 0.5045717698713218,
-        "random_forest_bias": -0.030747825466446475,
+        "random_forest_rmse": 0.5045717698713219,
+        "random_forest_bias": -0.030747825466446676,
         "xgboost_rmse": 0.49497559638733635,
         "xgboost_bias": -0.025062130693694454
       },
       {
         "neighborhood_grouped": "UPPER EAST SIDE (59-79)",
         "n": 1275,
-        "random_forest_rmse": 0.5847611356014087,
-        "random_forest_bias": -0.013190085120053985,
+        "random_forest_rmse": 0.5847611356014086,
+        "random_forest_bias": -0.013190085120054124,
         "xgboost_rmse": 0.6051280483513838,
         "xgboost_bias": -0.04286133987263289
       },
       {
         "neighborhood_grouped": "UPPER EAST SIDE (79-96)",
         "n": 1136,
-        "random_forest_rmse": 0.528603558603486,
-        "random_forest_bias": -0.023386598266406593,
+        "random_forest_rmse": 0.5286035586034861,
+        "random_forest_bias": -0.02338659826640662,
         "xgboost_rmse": 0.5265355666133589,
         "xgboost_bias": -0.01413819476195927
       },
@@ -361,23 +361,23 @@
         "neighborhood_grouped": "UPPER WEST SIDE (59-79)",
         "n": 1018,
         "random_forest_rmse": 0.5616969620688634,
-        "random_forest_bias": 0.06159943290000112,
+        "random_forest_bias": 0.06159943290000132,
         "xgboost_rmse": 0.5600291980829849,
         "xgboost_bias": 0.05724315144396602
       },
       {
         "neighborhood_grouped": "UPPER WEST SIDE (79-96)",
         "n": 617,
-        "random_forest_rmse": 0.537991877255509,
-        "random_forest_bias": -0.01246177214074742,
+        "random_forest_rmse": 0.5379918772555091,
+        "random_forest_bias": -0.012461772140747339,
         "xgboost_rmse": 0.5427756171808548,
         "xgboost_bias": 0.08867060567217804
       },
       {
         "neighborhood_grouped": "UPPER WEST SIDE (96-116)",
         "n": 256,
-        "random_forest_rmse": 0.44802168357782257,
-        "random_forest_bias": -0.07619761803432437,
+        "random_forest_rmse": 0.44802168357782224,
+        "random_forest_bias": -0.07619761803432454,
         "xgboost_rmse": 0.4285938241400512,
         "xgboost_bias": 0.03146125060390197
       }

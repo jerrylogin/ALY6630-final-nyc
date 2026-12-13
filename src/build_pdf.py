@@ -1,4 +1,4 @@
-"""Render the archived five-question Markdown draft as a submission PDF.
+"""Render the final report Markdown as a submission PDF.
 
 Requires reportlab and DejaVu Serif fonts (Linux default; override FONT_DIR).
 Run python -m src.build_report first.
@@ -18,7 +18,7 @@ from reportlab.platypus import (
     Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 )
 
-from src.build_report import AUTHORS, TITLE, OUT_MD
+from src.build_report import AUTHORS, COURSE, DATE, TITLE, OUT_MD
 
 def build():
     font_dir = Path(os.environ.get("FONT_DIR", "/usr/share/fonts/truetype/dejavu"))
@@ -42,7 +42,7 @@ def build():
     def paragraph(line, style=body):
         return Paragraph(markup(line), style)
     story = [Spacer(1, 1.5*inch), paragraph(TITLE, cover_title)]
-    for line in (AUTHORS, "Northeastern University", "ALY6630", "Vivian Clements Edwin, Ph.D.", "December 5, 2026"):
+    for line in (AUTHORS, *COURSE.split(" | "), DATE):
         story.append(paragraph(line, cover))
     story.append(PageBreak())
     lines = OUT_MD.read_text().splitlines()

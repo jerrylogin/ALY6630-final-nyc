@@ -61,6 +61,7 @@ PERMUTATION_REPEATS = 5
 SHAP_ROWS = 3_000
 MIN_GROUP_SALES = 200  # neighborhoods with fewer holdout sales are pooled
 TREE_MODELS = ("random_forest", "xgboost")
+LABELS = {"linear": "Linear (ridge)", "random_forest": "Random forest", "xgboost": "XGBoost"}
 
 
 # ---------------------------------------------------------------------------
@@ -211,10 +212,10 @@ def plot_rf_vs_xgb(test, predictions, path):
         pred = predictions[name]
         axes[0, col].hexbin(pred, y, gridsize=60, bins="log", cmap="Greys", extent=(lo, hi, lo, hi))
         axes[0, col].plot([lo, hi], [lo, hi], color="tab:red", lw=1)
-        axes[0, col].set(title=f"{name}: actual vs predicted (2024)", ylabel="Actual log price")
+        axes[0, col].set(title=f"{LABELS[name]}: actual vs predicted (2024)", ylabel="Actual log price")
         axes[1, col].hexbin(pred, y - pred, gridsize=60, bins="log", cmap="Greys", extent=(lo, hi, -3, 3))
         axes[1, col].axhline(0, color="tab:red", lw=1)
-        axes[1, col].set(title=f"{name}: residual vs predicted", xlabel="Predicted log price",
+        axes[1, col].set(title=f"{LABELS[name]}: residual vs predicted", xlabel="Predicted log price",
                          ylabel="Residual")
     fig.tight_layout()
     fig.savefig(path, dpi=160)
