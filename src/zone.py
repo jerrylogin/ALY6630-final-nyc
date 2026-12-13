@@ -15,7 +15,7 @@ sales geocode just outside it. Those sales are flagged as edge_buffer and
 enter group_buffered for sensitivity only — they are not in the main zone.
 
 Functions:
-    load_zone_polygon - shapely polygon from data/raw/zone_polygon.geojson
+    load_zone_polygon - shapely polygon from data/bronze/zone_polygon.geojson
     in_zone           - point-in-polygon for longitude/latitude columns
     boundary_distance_m - signed distance to the polygon edge in metres
     assign_groups     - in_zone, group, group_buffered, zone_source, ...
@@ -38,11 +38,11 @@ import shapely
 from shapely.geometry import shape
 
 # Local imports
-from src import clean, ingest
+from src import clean, ingest, layers
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
-ZONED_PATH = PROJECT_DIR / "data" / "processed" / "sales_zoned.parquet"
+ZONED_PATH = layers.SILVER_DIR / "sales_zoned.parquet"
 ZONE_SUMMARY_PATH = PROJECT_DIR / "reports" / "zone_summary.json"
 
 ZONE_PROXY_BOARDS = {"101", "102", "103", "104", "105", "106"}

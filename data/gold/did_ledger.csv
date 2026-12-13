@@ -1,0 +1,14 @@
+specification,role,estimate_pct,ci_low_pct,ci_high_pct,p,clusters
+Baseline: official polygon,headline,-4.5665,-9.0373,0.1240,0.0562,31
+"Same estimate, wild cluster bootstrap interval",uncertainty,-4.5665,-8.8792,-0.1532,,
+Sales from 2023 on,supplementary,-2.6512,-7.8765,2.8704,0.3398,30
+Cross-fitted residual DiD,supplementary,-4.7197,-8.2603,-1.0425,0.0123,31
+With 0.004° edge buffer,sensitivity,-4.2666,-8.7257,0.4104,0.0732,31
+Drop 59th–60th St strip,sensitivity,-4.3093,-8.6596,0.2483,0.0635,31
+Drop new construction (age ≤ 3),sensitivity,-5.5900,-9.4365,-1.5803,0.0067,31
+Drop 2025Q1,sensitivity,-5.0304,-9.6088,-0.2200,0.0406,31
+Drop 2020,sensitivity,-3.7839,-8.3909,1.0547,0.1233,31
+Condominiums only,sensitivity,-7.4367,-15.4189,1.2988,0.0930,31
+Co-ops only,sensitivity,-2.6620,-7.6476,2.5926,0.3145,30
+Reweighted comparison mix,diagnostic,-7.6728,-11.7383,-3.4199,0.0005,31
+"Backup comparison (Brooklyn, Queens)",sensitivity,-12.4356,-20.2034,-3.9118,0.0051,40

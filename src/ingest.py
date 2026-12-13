@@ -2,7 +2,7 @@
 NYC congestion pricing and Manhattan sale prices - ingestion step.
 
 Pulls every raw input from the NYC and NY State open data portals
-(Socrata) and saves it to data/raw/ unchanged apart from column types:
+(Socrata) and saves it to data/bronze/ (the bronze layer) unchanged apart from column types:
 
     raw_sales.parquet     - Citywide Annualized Calendar Sales (w2pb-icbu):
                             all of Manhattan plus the backup comparison
@@ -34,7 +34,7 @@ Functions:
     pull_pluto        - MapPLUTO rows for the study areas
     pull_condo_tables - the two condo bridge tables
     pull_311          - 311 requests month by month, skipping months on disk
-    run_ingestion     - all of the above except 311, then write data/raw/
+    run_ingestion     - all of the above except 311, then write data/bronze/
 
 Every function that changes data returns a tuple: (result, summary_dict).
 
@@ -54,15 +54,18 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+# Local imports
+from src import layers
+
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
-RAW_DIR = PROJECT_DIR / "data" / "raw"
-SALES_PATH = RAW_DIR / "raw_sales.parquet"
-ZONE_PATH = RAW_DIR / "zone_polygon.geojson"
-PLUTO_PATH = RAW_DIR / "pluto.parquet"
-CONDO_UNITS_PATH = RAW_DIR / "condo_units.parquet"
-CONDO_BILLING_PATH = RAW_DIR / "condo_billing.parquet"
-RAW_311_DIR = RAW_DIR / "311"
+BRONZE_DIR = layers.BRONZE_DIR
+SALES_PATH = BRONZE_DIR / "raw_sales.parquet"
+ZONE_PATH = BRONZE_DIR / "zone_polygon.geojson"
+PLUTO_PATH = BRONZE_DIR / "pluto.parquet"
+CONDO_UNITS_PATH = BRONZE_DIR / "condo_units.parquet"
+CONDO_BILLING_PATH = BRONZE_DIR / "condo_billing.parquet"
+BRONZE_311_DIR = BRONZE_DIR / "311"
 
 NYC_DOMAIN = "https://data.cityofnewyork.us/resource"
 NYS_DOMAIN = "https://data.ny.gov/resource"
@@ -278,7 +281,7 @@ def pull_condo_tables(session=None):
     return (units, billing), {"units": unit_summary, "billing": billing_summary}
 
 
-def pull_311(raw_dir=RAW_311_DIR, first=FIRST_311_MONTH, last=LAST_311_MONTH, session=None):
+def pull_311(raw_dir=BRONZE_311_DIR, first=FIRST_311_MONTH, last=LAST_311_MONTH, session=None):
     """
     311 requests for BOARDS_311, one parquet file per month.
 
@@ -316,7 +319,7 @@ def pull_311(raw_dir=RAW_311_DIR, first=FIRST_311_MONTH, last=LAST_311_MONTH, se
 # ---------------------------------------------------------------------------
 # 3. Run everything
 # ---------------------------------------------------------------------------
-def run_ingestion(raw_dir=RAW_DIR):
+def run_ingestion(raw_dir=BRONZE_DIR):
     """
     Pull every source and write it to raw_dir.
 

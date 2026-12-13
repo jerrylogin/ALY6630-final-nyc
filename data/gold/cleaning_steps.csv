@@ -1,0 +1,9 @@
+step,rows_in,rows_out,removed
+raw,151996,151996,0
+keep_market_sales,151996,119505,32491
+keep_residential,119505,103025,16480
+collapse_package_deals,103025,99708,3317
+flag_low_prices,99708,99708,0
+parse_units,99708,99708,0
+attach_pluto,99708,99708,0
+correct_numeric_fields,99708,99708,0

@@ -435,7 +435,7 @@ def plot_event_study(coefs, path=EVENT_CHART_PATH):
 # ---------------------------------------------------------------------------
 # Run everything
 # ---------------------------------------------------------------------------
-def load_raw(raw_dir=ingest.RAW_311_DIR):
+def load_raw(raw_dir=ingest.BRONZE_311_DIR):
     """All monthly 311 files as one frame."""
     files = sorted(raw_dir.glob("*.parquet"))
     if not files:

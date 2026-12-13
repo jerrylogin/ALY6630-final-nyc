@@ -237,7 +237,7 @@ def _residential_before_price_screen(raw_dir=None):
     """
     from src import ingest
 
-    raw_dir = raw_dir or ingest.RAW_DIR
+    raw_dir = raw_dir or ingest.BRONZE_DIR
     path = raw_dir / ingest.SALES_PATH.name
     if not path.exists():
         raise FileNotFoundError(f"Price threshold validation needs {path}; run python -m src.ingest")

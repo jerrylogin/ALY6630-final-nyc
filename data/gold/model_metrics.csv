@@ -1,0 +1,4 @@
+model,selected,cv_rmse_mean,rmse_2024,mae_2024,r2_2024
+Linear (ridge),alpha=10.0,0.9222,0.7040,0.5485,0.3618
+Random forest,"n_estimators=300, min_samples_leaf=5, max_features=0.5",0.5375,0.5173,0.3783,0.6554
+XGBoost,"n_estimators=600, learning_rate=0.05, max_depth=6",0.5321,0.5173,0.3806,0.6554
