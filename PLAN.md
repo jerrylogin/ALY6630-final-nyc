@@ -5,6 +5,32 @@ Draft pipeline, 2026-11-02. Team plan: *Team Plan: Congestion Pricing and Manhat
 ## Question
 Did Manhattan residential sale prices inside the congestion-pricing toll zone change, relative to nearby areas outside it, in the first year after tolling began on **January 5, 2025**? Framing: early impact in the first year, not the long-run effect.
 
+## Change plan after final-draft feedback (2026-12-13)
+
+The instructor's ten comments on the final draft ask for clearer model development, model diagnostics and a report built around one analytical story. Work happens on the branch `final-draft-revisions`; each step lands as its own commit.
+
+**Order of work:** 1 MapPLUTO timing → 2 model diagnostics → 3 cleaning and missing values → 4 report structure → 5 presentation. Step 1 comes first because it can change the model and the residual DiD, and every later figure depends on them.
+
+| Step | Comments | Current state | Change | Status |
+|---|---|---|---|---|
+| 1 | 6 (MapPLUTO leakage) | Lot area, floors and building units come from the current MapPLUTO snapshot and are joined to 2019–2024 sales; missing year built is filled from it | Label each feature by source and timing; refit the tree models and the residual DiD with sale-time fields only; compare with the full feature set; if feasible, compare one archived PLUTO release with the current one | Done (2026-12-13), results below; archived-release comparison open |
+| 2 | 4, 5, 7, 9 (models) | Expanding-window CV with one tuned parameter per model; one SHAP plot; no linear diagnostics | VIF (age vs year built vs era); linear residual, heteroscedasticity and influence diagnostics; RF vs XGBoost with bootstrap RMSE difference, actual vs predicted, errors by tenure and area; permutation importance next to SHAP | To do |
+| 3 | 1, 2 (cleaning) | Before/after only for price; imputation in code but not explained | Before/after distributions and correlations for every corrected numeric field; explain median + missing-indicator imputation fitted inside each training fold; compare with complete cases and native missing handling | To do |
+| 4 | 3, 8, 9 (report) | Validation in a separate section; caption cites a feedback point; medians without spread | Move each check into the section it supports; frame the policy result around the comparison-group problem; add IQR and n to grouped plots; remove feedback numbers | To do |
+| 5 | 10 (presentation) | — | Talking points and Q&A on DiD assumptions, cross-fitting and correlation vs causation, for every team member | To do |
+
+### Step 1 · MapPLUTO timing (`src/leakage.py`, `reports/leakage_results.json`)
+MapPLUTO was pulled on 2026-11-02 and describes each building as it is in that snapshot. Three model features come only from it (lot area, floors, building units), and 8,192 of 99,708 clean sales (8.2%) take their year built from it: 9.3% of zone sales and 8.3% of comparison sales. `clean.attach_pluto` now records `year_built_source` ("sales", "pluto" or "missing"). The check repeats the model protocol (same grids, expanding-window CV, 2024 holdout) and the two DiD estimates with sale-time fields only: sales-file year built and age, residential units, and the time terms.
+
+| Feature set | Best model (CV) | 2024 RMSE (RF / XGB) | 2024 R² (RF / XGB) | Baseline DiD | Residual DiD |
+|---|---|---|---|---|---|
+| Full (with MapPLUTO fields) | XGBoost | 0.517 / 0.517 | 0.655 / 0.655 | −4.6% (−9.0% to +0.1%), p = 0.056 | −4.7% (−8.3% to −1.0%), p = 0.012 |
+| Sale-time fields only | XGBoost | 0.632 / 0.636 | 0.486 / 0.479 | −4.7% (−9.1% to −0.2%), p = 0.043 | −4.3% (−8.7% to +0.3%), p = 0.068 |
+
+**Reading.** The prediction model leans heavily on the MapPLUTO building fields: without them, holdout R² falls from about 0.66 to about 0.48. That drop measures how much the model uses these fields, not how much of it is leakage; most Manhattan buildings do not change lot area or floor count between 2019 and 2026, but the snapshot cannot show which ones did. The policy estimates barely move (baseline −4.6% vs −4.7%, residual −4.7% vs −4.3%), so the DiD reading does not depend on the current-snapshot fields. The linear model's CV RMSE is much worse with the MapPLUTO fields (0.92 vs 0.75) than without them, while its 2024 RMSE is better; this goes to step 2. Archived PLUTO releases would show which buildings changed, but their download location could not be confirmed and the comparison stays open.
+
+**Rerun note.** All numbers above come from one fresh run of `src.clean`, `src.zone`, `src.model` and `src.event_study` on the raw pull of 2026-11-02. Everything that does not use model residuals (baseline DiD, placebos, repeat sales) matches the committed results exactly, and model metrics match to three decimals. The residual DiD is the same in two runs on one machine (−4.7%) but differs from the committed run made on another machine (−4.4%), and the supplementary table below (−3.7%) predates the numeric corrections; small differences between XGBoost fits add up across the seven cross-fitted years. The report must use one run throughout.
+
 ## Change plan after instructor feedback (2026-11-16)
 
 Entries in the original change plan and first-run tables are historical; use the locked specification below and the current generated report for the submitted results.

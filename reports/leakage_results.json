@@ -1,0 +1,205 @@
+{
+  "pluto_snapshot_pulled": "2026-11-02",
+  "year_built_source": {
+    "sales": 91268,
+    "pluto": 8192,
+    "missing": 248
+  },
+  "year_built_from_pluto_by_group": {
+    "backup": 0.05462425382288004,
+    "comparison": 0.08321708012373386,
+    "other": 0.06735414344109997,
+    "zone": 0.09270478498433964
+  },
+  "feature_sources": [
+    {
+      "feature": "year_built",
+      "source": "sales file; MapPLUTO when missing",
+      "timing": "sale time, or current for filled rows",
+      "non_missing": 0.9983168746466095
+    },
+    {
+      "feature": "building_age",
+      "source": "sale year minus year built",
+      "timing": "as year built",
+      "non_missing": 0.9983168746466095
+    },
+    {
+      "feature": "residential_units",
+      "source": "sales file",
+      "timing": "sale time",
+      "non_missing": 0.44583097739615246
+    },
+    {
+      "feature": "building_units",
+      "source": "MapPLUTO",
+      "timing": "current snapshot",
+      "non_missing": 0.953529960946232
+    },
+    {
+      "feature": "building_floors",
+      "source": "MapPLUTO",
+      "timing": "current snapshot",
+      "non_missing": 0.9482833436337098
+    },
+    {
+      "feature": "lot_area",
+      "source": "MapPLUTO",
+      "timing": "current snapshot",
+      "non_missing": 0.95696195873713
+    },
+    {
+      "feature": "quarter_index",
+      "source": "sale date",
+      "timing": "sale time",
+      "non_missing": 1.0
+    },
+    {
+      "feature": "covid_2020",
+      "source": "sale date",
+      "timing": "sale time",
+      "non_missing": 1.0
+    }
+  ],
+  "full": {
+    "features": [
+      "year_built",
+      "building_age",
+      "residential_units",
+      "building_units",
+      "building_floors",
+      "lot_area",
+      "quarter_index",
+      "covid_2020"
+    ],
+    "models": {
+      "linear": {
+        "cv_rmse_mean": 0.922150154124265,
+        "test_2024": {
+          "rmse": 0.7039900562662285,
+          "mae": 0.5485377623303133,
+          "r2": 0.36184592477307065
+        }
+      },
+      "random_forest": {
+        "cv_rmse_mean": 0.5374829908140091,
+        "test_2024": {
+          "rmse": 0.5173377776730627,
+          "mae": 0.37831052929968945,
+          "r2": 0.6553796782543042
+        }
+      },
+      "xgboost": {
+        "cv_rmse_mean": 0.5321055390233393,
+        "test_2024": {
+          "rmse": 0.5173089185258761,
+          "mae": 0.38064059944850503,
+          "r2": 0.6554181257507743
+        }
+      }
+    },
+    "best_model": "xgboost",
+    "did_baseline": {
+      "coef": -0.04674096450498233,
+      "se": 0.024479656318135812,
+      "p": 0.05621309772750642,
+      "pct": -4.56654278961998,
+      "ci_pct": [
+        -9.037339776113798,
+        0.12399299568695275
+      ],
+      "mde_pct": 7.094671503273064,
+      "n": 76049,
+      "clusters": 31
+    },
+    "did_residual": {
+      "coef": -0.04834762080162574,
+      "se": 0.019320118887017075,
+      "p": 0.01233372387217016,
+      "pct": -4.719748447183903,
+      "ci_pct": [
+        -8.260307970765247,
+        -1.0425461960901554
+      ],
+      "mde_pct": 5.558628492807023,
+      "n": 76049,
+      "clusters": 31
+    }
+  },
+  "sale_time": {
+    "features": [
+      "year_built",
+      "building_age",
+      "residential_units",
+      "quarter_index",
+      "covid_2020"
+    ],
+    "models": {
+      "linear": {
+        "cv_rmse_mean": 0.7534971919939588,
+        "best_params": {
+          "model__alpha": 10.0
+        },
+        "test_2024": {
+          "rmse": 0.7540375645089663,
+          "mae": 0.5879730606588434,
+          "r2": 0.26788642232868953
+        }
+      },
+      "random_forest": {
+        "cv_rmse_mean": 0.6446309654679775,
+        "best_params": {
+          "model__n_estimators": 300,
+          "model__min_samples_leaf": 5,
+          "model__max_features": 0.5
+        },
+        "test_2024": {
+          "rmse": 0.6318879131947016,
+          "mae": 0.47963417818507786,
+          "r2": 0.4858704172017435
+        }
+      },
+      "xgboost": {
+        "cv_rmse_mean": 0.6403847758488498,
+        "best_params": {
+          "model__n_estimators": 600,
+          "model__learning_rate": 0.05,
+          "model__max_depth": 6
+        },
+        "test_2024": {
+          "rmse": 0.6359359897259741,
+          "mae": 0.487207237266267,
+          "r2": 0.47926195900298796
+        }
+      },
+      "best_model": "xgboost"
+    },
+    "best_model": "xgboost",
+    "did_baseline": {
+      "coef": -0.04853534980700047,
+      "se": 0.023973305090496704,
+      "p": 0.04291275693368818,
+      "pct": -4.737633635202963,
+      "ci_pct": [
+        -9.11025684813863,
+        -0.15464748031951525
+      ],
+      "mde_pct": 6.942942036961278,
+      "n": 76049,
+      "clusters": 31
+    },
+    "did_residual": {
+      "coef": -0.04394217118138838,
+      "se": 0.024071681959398662,
+      "p": 0.06792989685159014,
+      "pct": -4.299070140998666,
+      "ci_pct": [
+        -8.709428012561595,
+        0.3243574499426656
+      ],
+      "mde_pct": 6.972404087521519,
+      "n": 76049,
+      "clusters": 31
+    }
+  }
+}

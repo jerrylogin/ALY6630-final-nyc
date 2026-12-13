@@ -164,7 +164,8 @@ def attach_pluto(sales, pluto, condo_units, condo_billing):
 
     building_bbl is the BBL that MapPLUTO knows: the sale BBL for co-ops,
     and the condo billing BBL (via the two condo tables) for condo units.
-    Year built 0 becomes missing and is then filled from MapPLUTO.
+    Year built 0 becomes missing and is then filled from MapPLUTO;
+    year_built_source records "sales", "pluto" or "missing".
     """
     sales = sales.copy()
     bridge = (condo_units.dropna(subset=["unit_bbl"])
@@ -184,6 +185,11 @@ def attach_pluto(sales, pluto, condo_units, condo_billing):
     pluto_year = sales["pluto_year_built"].where(sales["pluto_year_built"] > 0)
     filled = sales["year_built"].isna() & pluto_year.notna()
     sales["year_built"] = sales["year_built"].fillna(pluto_year)
+    # Sales-file year built is recorded with the sale; MapPLUTO is the
+    # current snapshot, so keep track of which one each value came from.
+    sales["year_built_source"] = "missing"
+    sales.loc[sales["year_built"].notna(), "year_built_source"] = "sales"
+    sales.loc[filled, "year_built_source"] = "pluto"
     return sales, _step("attach_pluto", len(sales), len(sales),
                         matched=int(sales["lot_area"].notna().sum()),
                         year_built_filled=int(filled.sum()),
@@ -211,6 +217,9 @@ def correct_numeric_fields(sales):
     examples = examples.astype(object).where(examples.notna(), None).to_dict("records")
     year_filled = int((invalid & replacement.notna()).sum())
     out.loc[invalid, "year_built"] = replacement[invalid]
+    if "year_built_source" in out:
+        out.loc[invalid, "year_built_source"] = "missing"
+        out.loc[invalid & replacement.notna(), "year_built_source"] = "pluto"
     counts["year_built"] = int(invalid.sum())
     for col in ("building_floors", "building_units", "lot_area", "gross_square_feet",
                 "land_square_feet", "residential_units", "commercial_units", "total_units",
