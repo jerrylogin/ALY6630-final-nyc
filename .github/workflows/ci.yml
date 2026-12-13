@@ -1,0 +1,33 @@
+name: CI
+
+# Runs on every push and pull request. The checks use simulated data and the
+# committed gold tables, so no raw data or API access is needed.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests (cleaning, zoning, models, policy, report)
+        run: pytest -q --ignore=tests/test_gold.py --ignore=tests/test_dashboard.py
+
+      - name: Gold layer checks (schema, keys, agreement with results)
+        run: pytest -q tests/test_gold.py
+
+      - name: Dashboard smoke test (every page renders)
+        run: pytest -q tests/test_dashboard.py
+
+      - name: Pipeline order
+        run: python -m src.pipeline --dry-run
