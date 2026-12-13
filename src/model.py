@@ -80,14 +80,20 @@ GRIDS = {
 }
 
 
-def make_pipeline(name, numeric=None):
+def make_pipeline(name, numeric=None, impute=True):
     """Preprocessing plus one regressor; everything is fitted on training rows only.
 
     numeric: numeric feature list (default features.NUMERIC_FEATURES).
+    impute:  True fills missing numbers with the training median and adds a
+             missing-indicator column; False leaves them missing for the
+             tree models, which route missing values in each split.
     """
     numeric_features = features.NUMERIC_FEATURES if numeric is None else numeric
-    numeric_steps = Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
-                              ("scale", StandardScaler())])
+    if impute:
+        numeric_steps = Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
+                                  ("scale", StandardScaler())])
+    else:
+        numeric_steps = Pipeline([("scale", StandardScaler())])
     categorical = Pipeline([("impute", SimpleImputer(strategy="constant", fill_value="missing")),
                             ("onehot", OneHotEncoder(handle_unknown="infrequent_if_exist",
                                                      min_frequency=20, sparse_output=False))])

@@ -1,0 +1,510 @@
+{
+  "rows": {
+    "extracted": 126498,
+    "model_sample": 76049
+  },
+  "summary_extracted": [
+    {
+      "field": "sale_price",
+      "rows": 126498,
+      "missing_share": 0.0,
+      "zero_or_negative": 22619,
+      "p1": 0.0,
+      "p25": 400000.0,
+      "p50": 865000.0,
+      "p75": 1780000.0,
+      "p99": 18600000.0,
+      "max": 250000000.0
+    },
+    {
+      "field": "year_built",
+      "rows": 126498,
+      "missing_share": 0.09855491786431406,
+      "zero_or_negative": 148,
+      "p1": 1900.0,
+      "p25": 1927.0,
+      "p50": 1960.0,
+      "p75": 1990.0,
+      "p99": 2021.0,
+      "max": 2025.0
+    },
+    {
+      "field": "building_age",
+      "rows": 126498,
+      "missing_share": 0.09855491786431406,
+      "zero_or_negative": 7,
+      "p1": 2.0,
+      "p25": 31.0,
+      "p50": 63.0,
+      "p75": 95.0,
+      "p99": 125.0,
+      "max": 2019.0
+    },
+    {
+      "field": "residential_units",
+      "rows": 126498,
+      "missing_share": 0.49022909453113883,
+      "zero_or_negative": 566,
+      "p1": 1.0,
+      "p25": 1.0,
+      "p50": 1.0,
+      "p75": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    },
+    {
+      "field": "building_units",
+      "rows": 126498,
+      "missing_share": 0.0684832961785957,
+      "zero_or_negative": 544,
+      "p1": 4.0,
+      "p25": 51.0,
+      "p50": 117.0,
+      "p75": 245.0,
+      "p99": 1117.0,
+      "max": 8018.0
+    },
+    {
+      "field": "building_floors",
+      "rows": 126498,
+      "missing_share": 0.08203291751648248,
+      "zero_or_negative": 0,
+      "p1": 4.0,
+      "p25": 9.0,
+      "p50": 15.0,
+      "p75": 24.0,
+      "p99": 72.0,
+      "max": 98.0
+    },
+    {
+      "field": "lot_area",
+      "rows": 126498,
+      "missing_share": 0.0684832961785957,
+      "zero_or_negative": 222,
+      "p1": 1892.0,
+      "p25": 8578.0,
+      "p50": 15002.0,
+      "p75": 29283.0,
+      "p99": 350782.0,
+      "max": 4227757.0
+    }
+  ],
+  "summary_model_sample": [
+    {
+      "field": "sale_price",
+      "rows": 76049,
+      "missing_share": 0.0,
+      "zero_or_negative": 0,
+      "p1": 243000.0,
+      "p25": 700000.0,
+      "p50": 1200000.0,
+      "p75": 2250000.0,
+      "p99": 15035814.760000208,
+      "max": 250000000.0
+    },
+    {
+      "field": "year_built",
+      "rows": 76049,
+      "missing_share": 0.0016831253533905772,
+      "zero_or_negative": 0,
+      "p1": 1895.0,
+      "p25": 1926.0,
+      "p50": 1960.0,
+      "p75": 1986.0,
+      "p99": 2021.0,
+      "max": 2024.0
+    },
+    {
+      "field": "building_age",
+      "rows": 76049,
+      "missing_share": 0.0016831253533905772,
+      "zero_or_negative": 0,
+      "p1": 2.0,
+      "p25": 37.0,
+      "p50": 63.0,
+      "p75": 96.0,
+      "p99": 126.0,
+      "max": 222.0
+    },
+    {
+      "field": "residential_units",
+      "rows": 76049,
+      "missing_share": 0.5541690226038475,
+      "zero_or_negative": 405,
+      "p1": 0.0,
+      "p25": 1.0,
+      "p50": 1.0,
+      "p75": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    },
+    {
+      "field": "building_units",
+      "rows": 76049,
+      "missing_share": 0.04647003905376797,
+      "zero_or_negative": 0,
+      "p1": 5.0,
+      "p25": 52.0,
+      "p50": 119.0,
+      "p75": 236.0,
+      "p99": 1117.0,
+      "max": 8018.0
+    },
+    {
+      "field": "building_floors",
+      "rows": 76049,
+      "missing_share": 0.05171665636629016,
+      "zero_or_negative": 0,
+      "p1": 4.0,
+      "p25": 11.0,
+      "p50": 16.0,
+      "p75": 24.0,
+      "p99": 70.0,
+      "max": 98.0
+    },
+    {
+      "field": "lot_area",
+      "rows": 76049,
+      "missing_share": 0.04303804126286999,
+      "zero_or_negative": 0,
+      "p1": 1950.0,
+      "p25": 8234.0,
+      "p50": 13975.0,
+      "p75": 25542.0,
+      "p99": 328454.0,
+      "max": 4227757.0
+    }
+  ],
+  "spearman": {
+    "extracted": {
+      "log_price": {
+        "log_price": 1.0,
+        "year_built": 0.1798,
+        "building_age": -0.1788,
+        "residential_units": 0.0839,
+        "building_units": -0.1281,
+        "building_floors": 0.2094,
+        "lot_area": 0.0165
+      },
+      "year_built": {
+        "log_price": 0.1798,
+        "year_built": 1.0,
+        "building_age": -0.9957,
+        "residential_units": 0.1067,
+        "building_units": 0.3738,
+        "building_floors": 0.541,
+        "lot_area": 0.3345
+      },
+      "building_age": {
+        "log_price": -0.1788,
+        "year_built": -0.9957,
+        "building_age": 1.0,
+        "residential_units": -0.1008,
+        "building_units": -0.3701,
+        "building_floors": -0.5372,
+        "lot_area": -0.3313
+      },
+      "residential_units": {
+        "log_price": 0.0839,
+        "year_built": 0.1067,
+        "building_age": -0.1008,
+        "residential_units": 1.0,
+        "building_units": 0.0099,
+        "building_floors": 0.0557,
+        "lot_area": 0.0203
+      },
+      "building_units": {
+        "log_price": -0.1281,
+        "year_built": 0.3738,
+        "building_age": -0.3701,
+        "residential_units": 0.0099,
+        "building_units": 1.0,
+        "building_floors": 0.6856,
+        "lot_area": 0.8268
+      },
+      "building_floors": {
+        "log_price": 0.2094,
+        "year_built": 0.541,
+        "building_age": -0.5372,
+        "residential_units": 0.0557,
+        "building_units": 0.6856,
+        "building_floors": 1.0,
+        "lot_area": 0.4898
+      },
+      "lot_area": {
+        "log_price": 0.0165,
+        "year_built": 0.3345,
+        "building_age": -0.3313,
+        "residential_units": 0.0203,
+        "building_units": 0.8268,
+        "building_floors": 0.4898,
+        "lot_area": 1.0
+      }
+    },
+    "model sample": {
+      "log_price": {
+        "log_price": 1.0,
+        "year_built": 0.1777,
+        "building_age": -0.1774,
+        "residential_units": 0.0976,
+        "building_units": -0.1838,
+        "building_floors": 0.157,
+        "lot_area": 0.0385
+      },
+      "year_built": {
+        "log_price": 0.1777,
+        "year_built": 1.0,
+        "building_age": -0.9956,
+        "residential_units": 0.1013,
+        "building_units": 0.3975,
+        "building_floors": 0.5933,
+        "lot_area": 0.3487
+      },
+      "building_age": {
+        "log_price": -0.1774,
+        "year_built": -0.9956,
+        "building_age": 1.0,
+        "residential_units": -0.0939,
+        "building_units": -0.393,
+        "building_floors": -0.5883,
+        "lot_area": -0.3446
+      },
+      "residential_units": {
+        "log_price": 0.0976,
+        "year_built": 0.1013,
+        "building_age": -0.0939,
+        "residential_units": 1.0,
+        "building_units": 0.0135,
+        "building_floors": 0.0763,
+        "lot_area": 0.0299
+      },
+      "building_units": {
+        "log_price": -0.1838,
+        "year_built": 0.3975,
+        "building_age": -0.393,
+        "residential_units": 0.0135,
+        "building_units": 1.0,
+        "building_floors": 0.6793,
+        "lot_area": 0.8261
+      },
+      "building_floors": {
+        "log_price": 0.157,
+        "year_built": 0.5933,
+        "building_age": -0.5883,
+        "residential_units": 0.0763,
+        "building_units": 0.6793,
+        "building_floors": 1.0,
+        "lot_area": 0.5289
+      },
+      "lot_area": {
+        "log_price": 0.0385,
+        "year_built": 0.3487,
+        "building_age": -0.3446,
+        "residential_units": 0.0299,
+        "building_units": 0.8261,
+        "building_floors": 0.5289,
+        "lot_area": 1.0
+      }
+    },
+    "change": {
+      "log_price": {
+        "log_price": 0.0,
+        "year_built": -0.0021,
+        "building_age": 0.0014,
+        "residential_units": 0.0137,
+        "building_units": -0.0557,
+        "building_floors": -0.0524,
+        "lot_area": 0.0219
+      },
+      "year_built": {
+        "log_price": -0.0021,
+        "year_built": 0.0,
+        "building_age": 0.0001,
+        "residential_units": -0.0054,
+        "building_units": 0.0237,
+        "building_floors": 0.0522,
+        "lot_area": 0.0142
+      },
+      "building_age": {
+        "log_price": 0.0014,
+        "year_built": 0.0001,
+        "building_age": 0.0,
+        "residential_units": 0.0069,
+        "building_units": -0.0229,
+        "building_floors": -0.0511,
+        "lot_area": -0.0133
+      },
+      "residential_units": {
+        "log_price": 0.0137,
+        "year_built": -0.0054,
+        "building_age": 0.0069,
+        "residential_units": 0.0,
+        "building_units": 0.0036,
+        "building_floors": 0.0206,
+        "lot_area": 0.0097
+      },
+      "building_units": {
+        "log_price": -0.0557,
+        "year_built": 0.0237,
+        "building_age": -0.0229,
+        "residential_units": 0.0036,
+        "building_units": 0.0,
+        "building_floors": -0.0063,
+        "lot_area": -0.0006
+      },
+      "building_floors": {
+        "log_price": -0.0524,
+        "year_built": 0.0522,
+        "building_age": -0.0511,
+        "residential_units": 0.0206,
+        "building_units": -0.0063,
+        "building_floors": 0.0,
+        "lot_area": 0.0391
+      },
+      "lot_area": {
+        "log_price": 0.0219,
+        "year_built": 0.0142,
+        "building_age": -0.0133,
+        "residential_units": 0.0097,
+        "building_units": -0.0006,
+        "building_floors": 0.0391,
+        "lot_area": 0.0
+      }
+    }
+  },
+  "missing": {
+    "share_by_tenure": {
+      "condo": {
+        "year_built": 0.0037,
+        "building_age": 0.0037,
+        "residential_units": 0.0006,
+        "building_units": 0.0996,
+        "building_floors": 0.1118,
+        "lot_area": 0.0958,
+        "quarter_index": 0.0,
+        "covid_2020": 0.0
+      },
+      "coop": {
+        "year_built": 0.0001,
+        "building_age": 0.0001,
+        "residential_units": 0.9905,
+        "building_units": 0.0046,
+        "building_floors": 0.0043,
+        "lot_area": 0.0015,
+        "quarter_index": 0.0,
+        "covid_2020": 0.0
+      }
+    },
+    "log_price_gap": {
+      "year_built": {
+        "missing_n": 128,
+        "mean_log_price_missing": 13.976012219420356,
+        "mean_log_price_present": 14.083434924581383
+      },
+      "building_age": {
+        "missing_n": 128,
+        "mean_log_price_missing": 13.976012219420356,
+        "mean_log_price_present": 14.083434924581383
+      },
+      "residential_units": {
+        "missing_n": 42144,
+        "mean_log_price_missing": 13.774043913268851,
+        "mean_log_price_present": 14.467603179248684
+      },
+      "building_units": {
+        "missing_n": 3534,
+        "mean_log_price_missing": 14.786494645637255,
+        "mean_log_price_present": 14.048981871275558
+      },
+      "building_floors": {
+        "missing_n": 3933,
+        "mean_log_price_missing": 14.686015509798164,
+        "mean_log_price_present": 14.050381239575032
+      },
+      "lot_area": {
+        "missing_n": 3273,
+        "mean_log_price_missing": 14.764874754278614,
+        "mean_log_price_present": 14.052599172838232
+      }
+    }
+  },
+  "imputation": {
+    "complete_case_rows": {
+      "train": 21696,
+      "test": 3770,
+      "train_share": 0.3948101104580278,
+      "test_coop_share": 0.0
+    },
+    "linear": {
+      "median_indicator__all_test": {
+        "rmse": 0.7039900562662285,
+        "mae": 0.5485377623303133,
+        "r2": 0.36184592477307065
+      },
+      "median_indicator__complete_test": {
+        "rmse": 0.7024834753625571,
+        "mae": 0.5442359615088157,
+        "r2": 0.2987478207519032
+      },
+      "complete_case__complete_test": {
+        "rmse": 0.6771709916975314,
+        "mae": 0.5278876328713016,
+        "r2": 0.34837357153424975
+      }
+    },
+    "random_forest": {
+      "median_indicator__all_test": {
+        "rmse": 0.5173377776730627,
+        "mae": 0.37831052929968945,
+        "r2": 0.6553796782543042
+      },
+      "median_indicator__complete_test": {
+        "rmse": 0.49782392087169863,
+        "mae": 0.37010239863484795,
+        "r2": 0.6478290568110256
+      },
+      "complete_case__complete_test": {
+        "rmse": 0.49719994614379315,
+        "mae": 0.36948702343534917,
+        "r2": 0.6487113288115505
+      },
+      "native__all_test": {
+        "rmse": 0.516821644114093,
+        "mae": 0.3777662492647152,
+        "r2": 0.6560669715191225
+      },
+      "native__complete_test": {
+        "rmse": 0.4966464489134964,
+        "mae": 0.3688961187738887,
+        "r2": 0.6494930227013161
+      }
+    },
+    "xgboost": {
+      "median_indicator__all_test": {
+        "rmse": 0.5173089185258761,
+        "mae": 0.38064059944850503,
+        "r2": 0.6554181257507743
+      },
+      "median_indicator__complete_test": {
+        "rmse": 0.49271752076564845,
+        "mae": 0.3699804877619401,
+        "r2": 0.6550167493080747
+      },
+      "complete_case__complete_test": {
+        "rmse": 0.4966930049085863,
+        "mae": 0.3692576243591883,
+        "r2": 0.6494273060693347
+      },
+      "native__all_test": {
+        "rmse": 0.5195827272770914,
+        "mae": 0.3816012939319334,
+        "r2": 0.6523822792681182
+      },
+      "native__complete_test": {
+        "rmse": 0.4924153425050147,
+        "mae": 0.36832607272680956,
+        "r2": 0.6554397684525137
+      }
+    }
+  }
+}
