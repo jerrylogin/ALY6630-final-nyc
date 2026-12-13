@@ -1,6 +1,7 @@
 """Render the final report Markdown as a submission PDF.
 
-Requires reportlab and DejaVu Serif fonts (Linux default; override FONT_DIR).
+Requires reportlab and DejaVu Serif fonts: FONT_DIR, else the Linux system folder, else
+the copy that ships with matplotlib.
 Run python -m src.build_report first.
 """
 import os
@@ -22,6 +23,10 @@ from src.build_report import AUTHORS, COURSE, DATE, TITLE, OUT_MD
 
 def build():
     font_dir = Path(os.environ.get("FONT_DIR", "/usr/share/fonts/truetype/dejavu"))
+    if not (font_dir / "DejaVuSerif.ttf").exists():
+        # matplotlib ships the DejaVu fonts, so use them when the system has none (macOS).
+        import matplotlib
+        font_dir = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
     for name, file in [("Serif", "DejaVuSerif.ttf"), ("SerifBold", "DejaVuSerif-Bold.ttf"),
                        ("SerifItalic", "DejaVuSerif-Italic.ttf")]:
         pdfmetrics.registerFont(TTFont(name, str(font_dir / file)))
