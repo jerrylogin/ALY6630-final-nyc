@@ -29,3 +29,12 @@ def test_overview_headline_matches_gold_ledger():
     headline = pd.read_csv(layers.GOLD_DIR / "did_ledger.csv").iloc[0]
     app = AppTest.from_file(APP, default_timeout=60).run()
     assert app.metric[0].value == f"{headline['estimate_pct']:.1f}%"
+
+
+def test_policy_page_walks_through_the_did_and_each_check():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.sidebar.radio[0].set_value("Policy comparison").run()
+    assert any("Difference of the two changes" in m.value for m in app.markdown)
+    for assumption in app.selectbox[0].options:
+        app.selectbox[0].set_value(assumption).run()
+        assert not app.exception, app.exception

@@ -10,7 +10,9 @@ Tables (one row per ...):
     price_quarterly.csv     group x tenure x quarter: median price, IQR, n
     sales_points.parquet    zone or comparison sale with coordinates (map)
     zone_polygon.geojson    the official congestion zone boundary
+    did_2x2.csv             group x period: mean log price, n (the DiD by hand)
     did_ledger.csv          DiD specification: estimate, CI, p, role
+    assumption_checks.csv   check behind each DiD assumption, plus repeat sales
     placebos.csv            placebo start date: estimate, CI, p
     event_study.csv         quarter: zone-minus-comparison coefficient, CI
     assumptions.csv         DiD assumption: verdict
@@ -22,7 +24,7 @@ Tables (one row per ...):
 
 Functions:
     price_quarterly, sales_points   - aggregates from the silver sales
-    did_ledger, placebos, event_study, assumptions
+    did_2x2, did_ledger, assumption_checks, placebos, event_study, assumptions
                                     - policy results as tables
     model_metrics, feature_importance
                                     - model results as tables
@@ -44,6 +46,7 @@ import numpy as np
 import pandas as pd
 
 # Local imports
+from src import event_study as policy_design
 from src import features, ingest, layers, zone
 
 
@@ -87,6 +90,64 @@ def sales_points(sales):
     points["longitude"] = points["longitude"].astype(float).round(5)
     points["sale_price"] = points["sale_price"].astype("int64")
     return points.reset_index(drop=True)
+
+
+def did_2x2(sales):
+    """
+    Mean log price by group (zone, comparison) and period (before, after the toll).
+
+    The difference of the two changes is the DiD without controls; the
+    regression adds category, building age and quarter, so it differs.
+    """
+    frame = features.add_features(policy_design.policy_sample(sales))
+    frame["period"] = frame["post"].map({0: "before", 1: "after"})
+    table = frame.groupby(["group", "period"])["log_price"].agg(mean_log_price="mean", n="size").reset_index()
+    table["geometric_mean_price"] = np.exp(table["mean_log_price"]).round().astype("int64")
+    table["group"] = pd.Categorical(table["group"], ["zone", "comparison"])
+    table["period"] = pd.Categorical(table["period"], ["before", "after"])
+    return table.sort_values(["group", "period"]).reset_index(drop=True)
+
+
+def _ci_from_se(coef, se):
+    return [100 * np.expm1(coef - 1.96 * se), 100 * np.expm1(coef + 1.96 * se)]
+
+
+def assumption_checks(policy):
+    """The individual checks behind the spillover, anticipation and composition verdicts, and repeat sales."""
+    diag = policy["diagnostics"]
+    rows = []
+
+    def add(assumption, check, est, unit="%"):
+        if not est:
+            return
+        if unit == "points":
+            value, se = est["coef_points"], est["se_points"]
+            low, high = value - 1.96 * se, value + 1.96 * se
+        else:
+            value = est["pct"]
+            low, high = est.get("ci_pct") or _ci_from_se(est["coef"], est["se"])
+        rows.append({"assumption": assumption, "check": check, "estimate": value, "unit": unit,
+                     "ci_low": low, "ci_high": high, "p": est.get("p"), "clusters": est.get("clusters")})
+
+    spill = diag["no_spillover"]
+    add("No spillover", "Comparison sales within 400 m of the boundary vs farther away",
+        spill["near_vs_far_comparison"])
+    add("No spillover", "DiD without sales within 200 m of the boundary", spill["donuts"].get("donut_200m"))
+    add("No spillover", "DiD without sales within 400 m of the boundary", spill["donuts"].get("donut_400m"))
+    antic = diag["no_anticipation"]
+    add("No anticipation", "Zone change from the pause to the toll start (Jun 5, 2024 – Jan 4, 2025)", antic.get("window_2024h2"))
+    for key, label in (("start_2024_06_05", "Toll start moved to June 5, 2024 (pause announced)"),
+                       ("start_2024_11_14", "Toll start moved to November 14, 2024 (revived at $9)")):
+        add("No anticipation", label, antic["alternative_starts"].get(key))
+    comp = diag["composition"]
+    for key, label in (("top_quintile", "Zone share of top-quintile prices"),
+                       ("new_construction", "Zone share of new construction"),
+                       ("condo", "Zone share of condominiums")):
+        add("Stable composition", f"{label}, after vs before", comp.get(key), unit="points")
+    add("Other design", "Repeat sales of the same unit", policy.get("repeat_sales"))
+    table = pd.DataFrame(rows)
+    table["clusters"] = table["clusters"].astype("Int64")
+    return table
 
 
 def _estimate_row(name, est, role):
@@ -203,7 +264,9 @@ def build_gold(zoned_path=zone.ZONED_PATH, reports_dir=REPORTS_DIR, gold_dir=GOL
     policy = _read_json("policy_results", reports_dir)
     tables = {
         "price_quarterly.csv": price_quarterly(sales),
+        "did_2x2.csv": did_2x2(sales),
         "did_ledger.csv": did_ledger(policy),
+        "assumption_checks.csv": assumption_checks(policy),
         "placebos.csv": placebos(policy),
         "event_study.csv": event_study(policy),
         "assumptions.csv": assumptions(policy),

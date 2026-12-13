@@ -9,6 +9,7 @@ Run from the project folder:
 
 # Standard library imports
 import json
+import math
 from pathlib import Path
 
 # Third-party imports
@@ -180,15 +181,87 @@ def page_map():
     st.caption(note + " Black outline: the official congestion zone. Only zone and comparison sales are mapped.")
 
 
+def did_by_hand():
+    """The DiD as two differences of group means, before any controls."""
+    st.subheader("The two differences, step by step")
+    cells = load("did_2x2.csv").set_index(["group", "period"])
+    mean = cells["mean_log_price"]
+    zone_change = mean["zone", "after"] - mean["zone", "before"]
+    comp_change = mean["comparison", "after"] - mean["comparison", "before"]
+    raw_did = zone_change - comp_change
+
+    def pct(x):
+        return f"{100 * (math.exp(x) - 1):+.1f}%"
+
+    table = pd.DataFrame({
+        "Before toll": [cells.loc[(g, "before"), "geometric_mean_price"] for g in ("zone", "comparison")],
+        "After toll": [cells.loc[(g, "after"), "geometric_mean_price"] for g in ("zone", "comparison")],
+        "Change": [pct(zone_change), pct(comp_change)],
+        "Sales (before / after)": [f"{cells.loc[(g, 'before'), 'n']:,} / {cells.loc[(g, 'after'), 'n']:,}"
+                                   for g in ("zone", "comparison")],
+    }, index=[GROUP_LABELS["zone"], GROUP_LABELS["comparison"]])
+    left, right = st.columns([3, 2])
+    left.dataframe(table.style.format({"Before toll": "${:,.0f}", "After toll": "${:,.0f}"}),
+                   use_container_width=True)
+    left.markdown(
+        f"1. Zone change: **{pct(zone_change)}**  \n"
+        f"2. Comparison change (what the zone would have done, *if* trends were parallel): **{pct(comp_change)}**  \n"
+        f"3. Difference of the two changes: **{pct(raw_did)}**")
+    headline = load("did_ledger.csv").iloc[0]
+    left.caption(
+        f"Prices are geometric means (the average of log prices, converted back to dollars). This raw "
+        f"comparison does not hold the type of home, building age or quarter fixed; the regression does, "
+        f"and gives {headline['estimate_pct']:.1f}%, which suggests part of the raw gap comes from "
+        f"differences in what was sold. Either way, the arithmetic only reads as an effect if trends were "
+        f"parallel, which the checks below question.")
+
+    before = [cells.loc[(g, "before"), "geometric_mean_price"] for g in ("zone", "comparison")]
+    after = [cells.loc[(g, "after"), "geometric_mean_price"] for g in ("zone", "comparison")]
+    counterfactual = before[0] * math.exp(comp_change)
+    fig = go.Figure()
+    for i, group in enumerate(("zone", "comparison")):
+        fig.add_trace(go.Scatter(x=["Before toll", "After toll"], y=[before[i], after[i]], name=GROUP_LABELS[group],
+                                 mode="lines+markers", line=dict(color=GROUP_COLORS[group], width=2),
+                                 marker=dict(size=9), hovertemplate="$%{y:,.0f}"))
+    fig.add_trace(go.Scatter(x=["Before toll", "After toll"], y=[before[0], counterfactual],
+                             name="Zone if it followed the comparison", mode="lines+markers",
+                             line=dict(color=GROUP_COLORS["zone"], width=2, dash="dash"),
+                             marker=dict(size=9, symbol="circle-open"), hovertemplate="$%{y:,.0f}"))
+    fig.add_shape(type="line", x0=1, x1=1, y0=after[0], y1=counterfactual, xref="x", yref="y",
+                  line=dict(color="#191919", width=1.5, dash="dot"))
+    fig.add_annotation(x="After toll", y=counterfactual, text=f"DiD {pct(raw_did)}",
+                       showarrow=False, xanchor="left", xshift=10, font=dict(color="#191919"))
+    fig.update_yaxes(tickprefix="$", tickformat="~s")
+    fig.update_xaxes(range=[-0.25, 2.1], tickangle=0)
+    fig.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title=None))
+    right.plotly_chart(_layout(fig, height=360), use_container_width=True)
+
+
 def page_policy():
     st.markdown(
         "**Difference-in-differences.** Compare how much zone prices changed with how much comparison "
         "prices changed over the same period. The comparison removes citywide movements only if the two "
         "areas would otherwise have moved together (parallel trends).")
+    did_by_hand()
+
     verdicts = load("assumptions.csv").copy()
     verdicts["verdict"] = verdicts["verdict"].map(VERDICT_BADGES).fillna(verdicts["verdict"])
     st.subheader("Assumption checks")
     st.dataframe(verdicts, hide_index=True, use_container_width=True)
+    with st.expander("The checks behind each verdict, and repeat sales"):
+        checks = load("assumption_checks.csv")
+        chosen = st.selectbox("Assumption", checks["assumption"].unique())
+        rows = checks[checks["assumption"] == chosen].copy()
+        rows["estimate"] = rows.apply(lambda r: f"{r['estimate']:+.1f}{' pts' if r['unit'] == 'points' else '%'}",
+                                      axis=1)
+        rows["95% CI"] = rows.apply(lambda r: f"{r['ci_low']:.1f} to {r['ci_high']:+.1f}", axis=1)
+        st.dataframe(rows[["check", "estimate", "95% CI", "p", "clusters"]]
+                     .style.format({"p": "{:.3f}"}, na_rep="—"), hide_index=True, use_container_width=True)
+        repeat = checks[checks["assumption"] == "Other design"].iloc[0]
+        st.caption("Percentages are relative price changes; points are changes in a share of sales. "
+                   "Repeat sales compare the same unit sold before and after tolling, so the mix of homes "
+                   f"cannot shift; it gives {repeat['estimate']:.1f}% (95% CI {repeat['ci_low']:.1f} to "
+                   f"{repeat['ci_high']:+.1f}%).")
 
     st.subheader("Placebo starts: the gap was already there")
     placebos = load("placebos.csv")

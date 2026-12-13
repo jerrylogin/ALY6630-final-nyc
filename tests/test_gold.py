@@ -69,6 +69,28 @@ def test_missingness_counts_zero_floor_area_as_missing(sales):
     assert table["share_missing"].between(0, 1).all()
 
 
+def test_did_2x2_has_four_cells_that_add_up_to_the_policy_sample(sales):
+    table = gold.did_2x2(sales)
+    assert len(table) == 4
+    assert set(zip(table["group"], table["period"])) == {
+        (g, t) for g in ("zone", "comparison") for t in ("before", "after")}
+    kept = sales[sales["group"].isin(["zone", "comparison"]) & ~sales["low_price_flag"]]
+    assert table["n"].sum() == len(kept)
+
+
+def test_assumption_checks_fill_missing_intervals_from_the_standard_error():
+    est = {"pct": -4.0, "ci_pct": [-8.0, 0.5], "p": 0.07, "clusters": 31}
+    policy = {"diagnostics": {
+        "no_spillover": {"near_vs_far_comparison": est, "donuts": {}},
+        "no_anticipation": {"alternative_starts": {}},
+        "composition": {"top_quintile": {"coef_points": -3.0, "se_points": 1.0, "p": 0.02}}},
+        "repeat_sales": {"coef": -0.04, "se": 0.02, "p": 0.05, "pct": -3.9}}
+    table = gold.assumption_checks(policy).set_index("assumption")
+    assert table.loc["Stable composition", "ci_low"] == pytest.approx(-4.96)
+    repeat = table.loc["Other design"]
+    assert repeat["ci_low"] < repeat["estimate"] < repeat["ci_high"]
+
+
 def test_ledger_keeps_the_headline_first():
     est = {"pct": -4.0, "ci_pct": [-8.0, 0.5], "p": 0.07, "clusters": 31}
     policy = {"diff_in_diff": est, "robustness": {"drop_2020": est}, "supplementary": {},
@@ -83,6 +105,8 @@ def test_ledger_keeps_the_headline_first():
 GOLD = layers.GOLD_DIR
 EXPECTED_COLUMNS = {
     "price_quarterly.csv": ["group", "tenure", "quarter", "median", "q1", "q3", "n", "quarter_start"],
+    "did_2x2.csv": ["group", "period", "mean_log_price", "n", "geometric_mean_price"],
+    "assumption_checks.csv": ["assumption", "check", "estimate", "unit", "ci_low", "ci_high", "p", "clusters"],
     "did_ledger.csv": ["specification", "role", "estimate_pct", "ci_low_pct", "ci_high_pct", "p", "clusters"],
     "placebos.csv": ["placebo_start", "estimate_pct", "ci_low_pct", "ci_high_pct", "p"],
     "event_study.csv": ["quarter", "coef_pct", "ci_low_pct", "ci_high_pct"],
@@ -112,6 +136,10 @@ def test_gold_keys_are_unique_and_values_in_range():
     ledger = pd.read_csv(GOLD / "did_ledger.csv")
     assert (ledger["ci_low_pct"] <= ledger["estimate_pct"]).all()
     assert (ledger["estimate_pct"] <= ledger["ci_high_pct"]).all()
+    cells = pd.read_csv(GOLD / "did_2x2.csv")
+    assert len(cells) == 4 and (cells["n"] > 0).all()
+    checks = pd.read_csv(GOLD / "assumption_checks.csv")
+    assert (checks["ci_low"] <= checks["estimate"]).all() and (checks["estimate"] <= checks["ci_high"]).all()
     steps = pd.read_csv(GOLD / "cleaning_steps.csv")
     assert (steps["rows_in"] - steps["rows_out"] == steps["removed"]).all()
 
@@ -122,6 +150,8 @@ def test_gold_agrees_with_result_files():
     ledger = pd.read_csv(GOLD / "did_ledger.csv")
     headline = ledger[ledger["role"] == "headline"].iloc[0]
     assert headline["estimate_pct"] == pytest.approx(policy["diff_in_diff"]["pct"], abs=1e-3)
+    cells = pd.read_csv(GOLD / "did_2x2.csv")
+    assert cells["n"].sum() == policy["diff_in_diff"]["n"]
     points = pd.read_parquet(GOLD / "sales_points.parquet")
     assert len(points) == policy["diff_in_diff"]["n"]
     assert set(points["group"]) == {"zone", "comparison"}
