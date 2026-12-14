@@ -1,0 +1,466 @@
+{
+  "rows": {
+    "train": 54953,
+    "test": 9940
+  },
+  "multicollinearity": {
+    "constant_features": [],
+    "rows": 21696,
+    "all_numeric": {
+      "year_built": 24080.60053959446,
+      "building_age": 24000.671973436576,
+      "residential_units": 1.1121696755428723,
+      "building_units": 2.9979092351324095,
+      "building_floors": 1.5917797909372644,
+      "lot_area": 2.5259474033630194,
+      "quarter_index": 29.320106787739526,
+      "covid_2020": 1.104194978891828
+    },
+    "without_year_built": {
+      "building_age": 1.257132531638388,
+      "residential_units": 1.0926936027612453,
+      "building_units": 2.9972767521780614,
+      "building_floors": 1.5914004891879785,
+      "lot_area": 2.525694389910121,
+      "quarter_index": 1.1644691467066874,
+      "covid_2020": 1.0989887504749507
+    },
+    "corr_age_year_built": -0.9993345622234435
+  },
+  "linear": {
+    "rows": 54953,
+    "parameters": 54,
+    "r2_train": 0.3670860202794708,
+    "breusch_pagan": {
+      "lm": 694.6265215744071,
+      "p": 4.4076666693167027e-153
+    },
+    "residual_skew": 0.5131234845151796,
+    "residual_kurtosis": 1.203078811216482,
+    "share_abs_std_resid_over_3": 0.008225210634542245,
+    "cooks_cutoff": 7.278947464196677e-05,
+    "cooks_over_cutoff": 1759,
+    "max_cooks": 0.03622483974343403,
+    "max_leverage": 0.3334126321133226,
+    "top_influential": [
+      {
+        "address": "222 BOWERY, 3S",
+        "neighborhood": "LITTLE ITALY",
+        "tenure": "coop",
+        "sale_price": 100000,
+        "lot_area": 4855.0,
+        "building_units": 8.0,
+        "cooks_d": 0.03622483974343403,
+        "residual": -2.411148708003404
+      },
+      {
+        "address": "1 CENTRAL PARK SOUTH, 605",
+        "neighborhood": "MANHATTAN-UNKNOWN",
+        "tenure": "condo",
+        "sale_price": 19600000,
+        "lot_area": 53772.0,
+        "building_units": 163.0,
+        "cooks_d": 0.017485883338631828,
+        "residual": 0.8605473499067493
+      },
+      {
+        "address": "100 GREENE STREET, 3",
+        "neighborhood": "SOHO",
+        "tenure": "coop",
+        "sale_price": 3800000,
+        "lot_area": 2500.0,
+        "building_units": 4.0,
+        "cooks_d": 0.009905011187636432,
+        "residual": 1.263346078279378
+      },
+      {
+        "address": "256 MOTT STREET",
+        "neighborhood": "LITTLE ITALY",
+        "tenure": "coop",
+        "sale_price": 3500000,
+        "lot_area": 3738.0,
+        "building_units": 5.0,
+        "cooks_d": 0.009547131188788947,
+        "residual": 1.237005931168504
+      },
+      {
+        "address": "100 GREENE STREET, 2",
+        "neighborhood": "SOHO",
+        "tenure": "coop",
+        "sale_price": 3750000,
+        "lot_area": 2500.0,
+        "building_units": 4.0,
+        "cooks_d": 0.008836228124953936,
+        "residual": 1.1935784821445914
+      },
+      {
+        "address": "222 BOWERY",
+        "neighborhood": "LITTLE ITALY",
+        "tenure": "coop",
+        "sale_price": 357500,
+        "lot_area": 4855.0,
+        "building_units": 8.0,
+        "cooks_d": 0.007833487321593524,
+        "residual": -1.121312007046642
+      },
+      {
+        "address": "100 CENTRAL PARK SOUTH, 5C",
+        "neighborhood": "MANHATTAN-UNKNOWN",
+        "tenure": "condo",
+        "sale_price": 4750000,
+        "lot_area": 7179.0,
+        "building_units": 78.0,
+        "cooks_d": 0.005199786624609359,
+        "residual": -0.4692205430596115
+      },
+      {
+        "address": "170 EAST 87TH STREET, E6C",
+        "neighborhood": "MANHATTAN-UNKNOWN",
+        "tenure": "condo",
+        "sale_price": 5000000,
+        "lot_area": 28535.0,
+        "building_units": 229.0,
+        "cooks_d": 0.0036261105215608467,
+        "residual": -0.3918358078018702
+      },
+      {
+        "address": "19 ST MARKS PLACE",
+        "neighborhood": "EAST VILLAGE",
+        "tenure": "coop",
+        "sale_price": 35028605,
+        "lot_area": 8801.0,
+        "building_units": null,
+        "cooks_d": 0.003074348473262629,
+        "residual": 3.1778536643284063
+      },
+      {
+        "address": "1623 THIRD AVE, 28J",
+        "neighborhood": "UPPER EAST SIDE (79-96)",
+        "tenure": "condo",
+        "sale_price": 2387500,
+        "lot_area": 73805.0,
+        "building_units": 710.0,
+        "cooks_d": 0.002247027104045577,
+        "residual": 1.4860207193377821
+      }
+    ],
+    "fold_2021": {
+      "rmse_all": 1.3338064794818865,
+      "sales_outside_training_range": 118,
+      "rmse_outside": 12.817393682517302,
+      "rmse_inside": 0.6865587925567533,
+      "train_max_lot_area": 357935.0,
+      "valid_max_lot_area": 4227757.0
+    }
+  },
+  "rf_vs_xgb": {
+    "cv_rmse": {
+      "linear": 0.922150154124265,
+      "random_forest": 0.5374829908140091,
+      "xgboost": 0.5321055390233393
+    },
+    "cv_fold_rmse": {
+      "linear": [
+        1.3338064794818865,
+        0.715933761580653,
+        0.7167102213102555
+      ],
+      "random_forest": [
+        0.5348086603953894,
+        0.5382337660125223,
+        0.5394065460341155
+      ],
+      "xgboost": [
+        0.5295747408410305,
+        0.5274787251279877,
+        0.5392631511009996
+      ]
+    },
+    "holdout_rmse": {
+      "linear": 0.7039900562662285,
+      "random_forest": 0.5173377776730627,
+      "xgboost": 0.5173089185258761
+    },
+    "bootstrap_rf_minus_xgb": {
+      "diff": 2.885914718653293e-05,
+      "ci": [
+        -0.00337517564339555,
+        0.0037739598435841373
+      ],
+      "share_a_better": 0.484
+    },
+    "prediction_corr": 0.9752605235522243,
+    "by_tenure": [
+      {
+        "tenure": "condo",
+        "n": 4339,
+        "random_forest_rmse": 0.5256274421715007,
+        "random_forest_bias": 0.010884431267128257,
+        "xgboost_rmse": 0.5198004216645743,
+        "xgboost_bias": 0.006210791631208023
+      },
+      {
+        "tenure": "coop",
+        "n": 5601,
+        "random_forest_rmse": 0.5108234494689698,
+        "random_forest_bias": -0.008138617006079554,
+        "xgboost_rmse": 0.5153705134677308,
+        "xgboost_bias": 0.0055900812851782155
+      }
+    ],
+    "by_group": [
+      {
+        "group": "comparison",
+        "n": 4388,
+        "random_forest_rmse": 0.5461988695417436,
+        "random_forest_bias": -0.0013664521390882116,
+        "xgboost_rmse": 0.5511658550077772,
+        "xgboost_bias": 0.01390202694421704
+      },
+      {
+        "group": "zone",
+        "n": 5552,
+        "random_forest_rmse": 0.49333441646140846,
+        "random_forest_bias": 0.0013759267657307219,
+        "xgboost_rmse": 0.48889419488843827,
+        "xgboost_bias": -0.0004941325765723296
+      }
+    ],
+    "by_size_band": [
+      {
+        "size_band": "200+",
+        "n": 2898,
+        "random_forest_rmse": 0.45934514267990917,
+        "random_forest_bias": -0.006760166049419903,
+        "xgboost_rmse": 0.4553861553928433,
+        "xgboost_bias": -0.006759058476190104
+      },
+      {
+        "size_band": "50-199",
+        "n": 4346,
+        "random_forest_rmse": 0.5147546344117255,
+        "random_forest_bias": -0.009801957270967459,
+        "xgboost_rmse": 0.5176507268972895,
+        "xgboost_bias": 0.007186167324300368
+      },
+      {
+        "size_band": "<50 units",
+        "n": 2165,
+        "random_forest_rmse": 0.5448487789420241,
+        "random_forest_bias": -0.005626212999857976,
+        "xgboost_rmse": 0.5460241032006856,
+        "xgboost_bias": 0.0007209764608004566
+      },
+      {
+        "size_band": "unknown",
+        "n": 531,
+        "random_forest_rmse": 0.6924142289080587,
+        "random_forest_bias": 0.14315286642665517,
+        "xgboost_rmse": 0.6847948329174525,
+        "xgboost_bias": 0.08484825687580286
+      }
+    ],
+    "by_neighborhood": [
+      {
+        "neighborhood_grouped": "CHELSEA",
+        "n": 645,
+        "random_forest_rmse": 0.5722747795334749,
+        "random_forest_bias": 0.10745887335053093,
+        "xgboost_rmse": 0.5736958442160677,
+        "xgboost_bias": 0.07511168575813848
+      },
+      {
+        "neighborhood_grouped": "FINANCIAL",
+        "n": 229,
+        "random_forest_rmse": 0.3550422798439652,
+        "random_forest_bias": -0.02006102455857234,
+        "xgboost_rmse": 0.34131314409992697,
+        "xgboost_bias": -0.024069366006266933
+      },
+      {
+        "neighborhood_grouped": "FLATIRON",
+        "n": 224,
+        "random_forest_rmse": 0.4783982891006276,
+        "random_forest_bias": 0.06234075117979411,
+        "xgboost_rmse": 0.477288545550235,
+        "xgboost_bias": 0.04569275142234525
+      },
+      {
+        "neighborhood_grouped": "GRAMERCY",
+        "n": 360,
+        "random_forest_rmse": 0.4324108855491076,
+        "random_forest_bias": -0.011297957162349754,
+        "xgboost_rmse": 0.4315024140657764,
+        "xgboost_bias": 0.0063428035299275985
+      },
+      {
+        "neighborhood_grouped": "GREENWICH VILLAGE-CENTRAL",
+        "n": 424,
+        "random_forest_rmse": 0.5017295193324319,
+        "random_forest_bias": 0.013689809505410665,
+        "xgboost_rmse": 0.4768796115216193,
+        "xgboost_bias": -0.034046736772265024
+      },
+      {
+        "neighborhood_grouped": "GREENWICH VILLAGE-WEST",
+        "n": 330,
+        "random_forest_rmse": 0.5448199312796982,
+        "random_forest_bias": 0.07600579938934345,
+        "xgboost_rmse": 0.5572269725660489,
+        "xgboost_bias": 0.07578840881748602
+      },
+      {
+        "neighborhood_grouped": "MIDTOWN EAST",
+        "n": 783,
+        "random_forest_rmse": 0.43099830278664764,
+        "random_forest_bias": -0.01945039093805515,
+        "xgboost_rmse": 0.4279820133675826,
+        "xgboost_bias": -0.005618634109383782
+      },
+      {
+        "neighborhood_grouped": "MIDTOWN WEST",
+        "n": 481,
+        "random_forest_rmse": 0.5576517011464128,
+        "random_forest_bias": -0.03617400262119234,
+        "xgboost_rmse": 0.5550308843511919,
+        "xgboost_bias": -0.026332645177878353
+      },
+      {
+        "neighborhood_grouped": "MURRAY HILL",
+        "n": 437,
+        "random_forest_rmse": 0.36494510415213816,
+        "random_forest_bias": -0.02360671989867719,
+        "xgboost_rmse": 0.37052284131286517,
+        "xgboost_bias": 0.005034250360534889
+      },
+      {
+        "neighborhood_grouped": "Other (pooled)",
+        "n": 1725,
+        "random_forest_rmse": 0.5045717698713219,
+        "random_forest_bias": -0.030747825466446676,
+        "xgboost_rmse": 0.49497559638733635,
+        "xgboost_bias": -0.025062130693694454
+      },
+      {
+        "neighborhood_grouped": "UPPER EAST SIDE (59-79)",
+        "n": 1275,
+        "random_forest_rmse": 0.5847611356014086,
+        "random_forest_bias": -0.013190085120054124,
+        "xgboost_rmse": 0.6051280483513838,
+        "xgboost_bias": -0.04286133987263289
+      },
+      {
+        "neighborhood_grouped": "UPPER EAST SIDE (79-96)",
+        "n": 1136,
+        "random_forest_rmse": 0.5286035586034861,
+        "random_forest_bias": -0.02338659826640662,
+        "xgboost_rmse": 0.5265355666133589,
+        "xgboost_bias": -0.01413819476195927
+      },
+      {
+        "neighborhood_grouped": "UPPER WEST SIDE (59-79)",
+        "n": 1018,
+        "random_forest_rmse": 0.5616969620688634,
+        "random_forest_bias": 0.06159943290000132,
+        "xgboost_rmse": 0.5600291980829849,
+        "xgboost_bias": 0.05724315144396602
+      },
+      {
+        "neighborhood_grouped": "UPPER WEST SIDE (79-96)",
+        "n": 617,
+        "random_forest_rmse": 0.5379918772555091,
+        "random_forest_bias": -0.012461772140747339,
+        "xgboost_rmse": 0.5427756171808548,
+        "xgboost_bias": 0.08867060567217804
+      },
+      {
+        "neighborhood_grouped": "UPPER WEST SIDE (96-116)",
+        "n": 256,
+        "random_forest_rmse": 0.44802168357782224,
+        "random_forest_bias": -0.07619761803432454,
+        "xgboost_rmse": 0.4285938241400512,
+        "xgboost_bias": 0.03146125060390197
+      }
+    ]
+  },
+  "importance_xgboost": [
+    {
+      "feature": "building_units",
+      "permutation_rmse_increase": 0.5857558046968855,
+      "permutation_std": 0.002878352173578565,
+      "mean_abs_shap": 0.3611944317817688
+    },
+    {
+      "feature": "lot_area",
+      "permutation_rmse_increase": 0.2959083661397094,
+      "permutation_std": 0.0016616693123659172,
+      "mean_abs_shap": 0.23422768712043762
+    },
+    {
+      "feature": "building_floors",
+      "permutation_rmse_increase": 0.28085995931787605,
+      "permutation_std": 0.004129881587226614,
+      "mean_abs_shap": 0.22799213230609894
+    },
+    {
+      "feature": "neighborhood",
+      "permutation_rmse_increase": 0.09848127783387237,
+      "permutation_std": 0.003170315977116592,
+      "mean_abs_shap": 0.12155237793922424
+    },
+    {
+      "feature": "tenure",
+      "permutation_rmse_increase": 0.09440417086712508,
+      "permutation_std": 0.0019238342890827008,
+      "mean_abs_shap": 0.22428645193576813
+    },
+    {
+      "feature": "year_built",
+      "permutation_rmse_increase": 0.05407289980395034,
+      "permutation_std": 0.002211860568486669,
+      "mean_abs_shap": 0.09812841564416885
+    },
+    {
+      "feature": "building_age",
+      "permutation_rmse_increase": 0.01754006172260838,
+      "permutation_std": 0.0014307929037960351,
+      "mean_abs_shap": 0.04166773706674576
+    },
+    {
+      "feature": "residential_units",
+      "permutation_rmse_increase": 0.005459380443101724,
+      "permutation_std": 0.00032415469737733047,
+      "mean_abs_shap": 0.01460186019539833
+    },
+    {
+      "feature": "building_class_at_time_of",
+      "permutation_rmse_increase": 0.0035660995249360283,
+      "permutation_std": 0.00043703270462641425,
+      "mean_abs_shap": 0.01104079931974411
+    },
+    {
+      "feature": "category_code",
+      "permutation_rmse_increase": 0.002578093173053131,
+      "permutation_std": 0.0003305721841327016,
+      "mean_abs_shap": 0.014964313246309757
+    },
+    {
+      "feature": "quarter_of_year",
+      "permutation_rmse_increase": 0.0002154925332413571,
+      "permutation_std": 0.0003988805953499201,
+      "mean_abs_shap": 0.008490885607898235
+    },
+    {
+      "feature": "quarter_index",
+      "permutation_rmse_increase": 0.0,
+      "permutation_std": 0.0,
+      "mean_abs_shap": 0.017928946763277054
+    },
+    {
+      "feature": "covid_2020",
+      "permutation_rmse_increase": 0.0,
+      "permutation_std": 0.0,
+      "mean_abs_shap": 0.001141102402471006
+    }
+  ]
+}

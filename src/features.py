@@ -38,6 +38,13 @@ CATEGORICAL_FEATURES = ["category_code", "tenure", "building_class_at_time_of",
                         "neighborhood", "quarter_of_year"]
 TARGET = "log_price"
 
+# Where each numeric feature comes from. Sales-file fields are recorded with
+# the sale. MapPLUTO fields come from the snapshot pulled for this project,
+# so for older sales they describe the building as it is now, which can
+# differ from the building at the time of sale.
+PLUTO_FEATURES = ["building_units", "building_floors", "lot_area"]
+SALE_TIME_FEATURES = [c for c in NUMERIC_FEATURES if c not in PLUTO_FEATURES]
+
 
 def quarter_label(dates):
     """Sale dates -> "2025Q1" style strings."""

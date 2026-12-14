@@ -1122,32 +1122,32 @@
     "reading_rule": "Main analysis uses the official polygon. Report whether adding the 2,155 buffer sales changes the zone\u2013comparison gap by more than 5 log points; if so, boundary rules are material to the toll-effect reading.",
     "did_sensitivity": {
       "polygon_only": {
-        "coef": -0.04674096450498195,
-        "se": 0.024479656318139326,
-        "p": 0.056213097727543744,
-        "pct": -4.566542789619944,
+        "coef": -0.04674096450498233,
+        "se": 0.024479656318135812,
+        "p": 0.05621309772750642,
+        "pct": -4.56654278961998,
         "ci_pct": [
-          -9.03733977611439,
-          0.12399299568768016
+          -9.037339776113798,
+          0.12399299568695275
         ],
-        "mde_pct": 7.094671503274117,
+        "mde_pct": 7.094671503273064,
         "n": 76049,
         "clusters": 31
       },
       "with_buffer": {
-        "coef": -0.04360267030067442,
-        "se": 0.024335621367481002,
-        "p": 0.07317749473188347,
-        "pct": -4.266574075117023,
+        "coef": -0.043602670300685764,
+        "se": 0.024335621367479028,
+        "p": 0.07317749473178543,
+        "pct": -4.266574075118109,
         "ci_pct": [
-          -8.725659891635297,
-          0.4103544154262605
+          -8.72565989163598,
+          0.41035441542473333
         ],
-        "mde_pct": 7.051489159500791,
+        "mde_pct": 7.051489159500199,
         "n": 78197,
         "clusters": 31
       },
-      "pct_point_shift": 0.2999687145029206,
+      "pct_point_shift": 0.2999687145018708,
       "baseline": "official_polygon",
       "reading": "Baseline uses the official polygon. Adding the edge buffer is a sensitivity; a shift under 1 percentage point leaves the association reading unchanged."
     }

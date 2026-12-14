@@ -5,6 +5,72 @@ Draft pipeline, 2026-11-02. Team plan: *Team Plan: Congestion Pricing and Manhat
 ## Question
 Did Manhattan residential sale prices inside the congestion-pricing toll zone change, relative to nearby areas outside it, in the first year after tolling began on **January 5, 2025**? Framing: early impact in the first year, not the long-run effect.
 
+## Change plan after final-draft feedback (2026-12-13)
+
+The instructor's ten comments on the final draft ask for clearer model development, model diagnostics and a report built around one analytical story. Work happens on the branch `final-draft-revisions`; each step lands as its own commit.
+
+**Order of work:** 1 MapPLUTO timing → 2 model diagnostics → 3 cleaning and missing values → 4 report structure → 5 presentation. Step 1 comes first because it can change the model and the residual DiD, and every later figure depends on them.
+
+| Step | Comments | Current state | Change | Status |
+|---|---|---|---|---|
+| 1 | 6 (MapPLUTO leakage) | Lot area, floors and building units come from the current MapPLUTO snapshot and are joined to 2019–2024 sales; missing year built is filled from it | Label each feature by source and timing; refit the tree models and the residual DiD with sale-time fields only; compare with the full feature set; if feasible, compare one archived PLUTO release with the current one | Done (2026-12-13), results below; archived-release comparison open |
+| 2 | 4, 5, 7, 9 (models) | Expanding-window CV with one tuned parameter per model; one SHAP plot; no linear diagnostics | VIF (age vs year built vs era); linear residual, heteroscedasticity and influence diagnostics; RF vs XGBoost with bootstrap RMSE difference, actual vs predicted, errors by tenure and area; permutation importance next to SHAP | Done (2026-12-13), results below |
+| 3 | 1, 2 (cleaning) | Before/after only for price; imputation in code but not explained | Before/after distributions and correlations for every corrected numeric field; explain median + missing-indicator imputation fitted inside each training fold; compare with complete cases and native missing handling | Done (2026-12-13), results below |
+| 4 | 3, 8, 9 (report) | Validation in a separate section; caption cites a feedback point; medians without spread | Move each check into the section it supports; frame the policy result around the comparison-group problem; add IQR and n to grouped plots; remove feedback numbers | Done (2026-12-13), see below |
+| 5 | 10 (presentation) | — | Talking points and Q&A on DiD assumptions, cross-fitting and correlation vs causation, for every team member | Done (2026-12-13): `reports/presentation_notes.md` |
+
+### Step 1 · MapPLUTO timing (`src/leakage.py`, `reports/leakage_results.json`)
+MapPLUTO was pulled on 2026-11-02 and describes each building as it is in that snapshot. Three model features come only from it (lot area, floors, building units), and 8,192 of 99,708 clean sales (8.2%) take their year built from it: 9.3% of zone sales and 8.3% of comparison sales. `clean.attach_pluto` now records `year_built_source` ("sales", "pluto" or "missing"). The check repeats the model protocol (same grids, expanding-window CV, 2024 holdout) and the two DiD estimates with sale-time fields only: sales-file year built and age, residential units, and the time terms.
+
+| Feature set | Best model (CV) | 2024 RMSE (RF / XGB) | 2024 R² (RF / XGB) | Baseline DiD | Residual DiD |
+|---|---|---|---|---|---|
+| Full (with MapPLUTO fields) | XGBoost | 0.517 / 0.517 | 0.655 / 0.655 | −4.6% (−9.0% to +0.1%), p = 0.056 | −4.7% (−8.3% to −1.0%), p = 0.012 |
+| Sale-time fields only | XGBoost | 0.632 / 0.636 | 0.486 / 0.479 | −4.7% (−9.1% to −0.2%), p = 0.043 | −4.3% (−8.7% to +0.3%), p = 0.068 |
+
+**Reading.** The prediction model leans heavily on the MapPLUTO building fields: without them, holdout R² falls from about 0.66 to about 0.48. That drop measures how much the model uses these fields, not how much of it is leakage; most Manhattan buildings do not change lot area or floor count between 2019 and 2026, but the snapshot cannot show which ones did. The policy estimates barely move (baseline −4.6% vs −4.7%, residual −4.7% vs −4.3%), so the DiD reading does not depend on the current-snapshot fields. The linear model's CV RMSE is much worse with the MapPLUTO fields (0.92 vs 0.75) than without them, while its 2024 RMSE is better; this goes to step 2. Archived PLUTO releases would show which buildings changed, but their download location could not be confirmed and the comparison stays open.
+
+**Rerun note.** All numbers above come from one fresh run of `src.clean`, `src.zone`, `src.model` and `src.event_study` on the raw pull of 2026-11-02. Everything that does not use model residuals (baseline DiD, placebos, repeat sales) matches the committed results exactly, and model metrics match to three decimals. The residual DiD is the same in two runs on one machine (−4.7%) but differs from the committed run made on another machine (−4.4%), and the supplementary table below (−3.7%) predates the numeric corrections; small differences between XGBoost fits add up across the seven cross-fitted years. The report must use one run throughout.
+
+### Step 2 · Model diagnostics (`src/model_diagnostics.py`, `reports/model_diagnostics.json`, `reports/figures/models/`)
+Same training years (2019–2023, 54,953 sales) and 2024 holdout (9,940 sales) as `src.model`; each model refit with its CV-selected setting.
+
+**Multicollinearity.** Building age is sale year minus year built, so the two are almost the same variable (r = −0.999). With both in the model, VIF is about 24,000 for each and 29 for the quarter index; without year built every VIF is below 3.1 (21,696 complete training rows). The ridge penalty keeps the linear fit stable, and trees split on either one, so this affects how coefficients and importance are read, not predictions: in the importance table, the credit for building age is split between the two columns. Construction-era dummies (used only in the descriptive OLS of `src.validate_report`) carry the same information as age and are read the same way.
+
+**Linear model.** OLS on the ridge design matrix (ridge with α = 10 on 55,000 rows is practically OLS): training R² 0.37. Residuals are heteroscedastic (Breusch–Pagan on fitted values, LM = 695, p < 0.001), right-skewed (skew 0.51, excess kurtosis 1.2) with a heavy upper tail in the Q–Q plot, and 0.8% of standardized residuals exceed 3. Influence is spread out: 1,759 sales have Cook's D above 4/n, but the largest is 0.036, far below 1; the most influential sale is a $100,000 co-op at 222 Bowery, a likely non-market price that passes the $10,000 screen. The linear model's poor CV mean (0.92) comes from one fold: training on 2019–2020 and validating on 2021, 118 sales lie in buildings larger than any training building (lot area up to 4.2 million sq ft vs 358,000), and their RMSE is 12.8 against 0.69 for the rest. A linear term in raw lot area or unit count extrapolates without bound; trees cannot. Together with the curved age pattern in the EDA and tenure × age interactions, this is the reason for the nonlinear models: they do not need a hand-built functional form and do not extrapolate outside the training range.
+
+**Random forest vs XGBoost.** Holdout RMSE is 0.5173 for both; the paired bootstrap difference (RF − XGB, 1,000 resamples) is +0.00003 (95% CI −0.0034 to +0.0038), and the forest is better in 48% of resamples. Predictions correlate at 0.975. Errors are nearly the same by tenure (condo 0.53 / 0.52, co-op 0.51 / 0.52), by study group (zone 0.49 / 0.49, comparison 0.55 / 0.55), by building size (worst for sales with unknown building size, 0.69 / 0.69) and by neighborhood (largest gaps about 0.02 in Greenwich Village-Central and Upper East Side 59–79, in opposite directions). There is no meaningful advantage to XGBoost. It stays the model of record because it had the lower CV mean (0.532 vs 0.537) under the rule fixed before the holdout was scored; the report should say the two are interchangeable, and the random forest is a sensitivity for the residual DiD.
+
+**Importance (XGBoost, 2024 holdout).** Permutation importance (RMSE increase when one original feature is shuffled, 5 repeats) and mean |SHAP| per original feature (one-hot columns summed) agree on the order: building units (0.59), lot area (0.30) and floors (0.28) lead, then neighborhood (0.10) and tenure (0.09), then year built and age. The three leaders are MapPLUTO whole-building fields; with no apartment area (99.8% missing), the model reads apartment size and building type from them jointly. Alone, each is weakly related to price (Spearman with log price: units −0.18, floors +0.16, lot area +0.04): many units on a given lot or per floor point to smaller apartments, while tall buildings with few units point to large, expensive ones. That interaction is what a tree can use and a linear model in raw units cannot. Tenure and location match the EDA (condo median $1.78M vs co-op $0.85M; neighborhood shifts the level). Tenure ranks higher in SHAP than in permutation because building class and units carry much of the same information, so shuffling tenure alone loses little. The quarter index has zero permutation importance on 2024: trees cannot extrapolate the time trend beyond 2023, so the 2024 level shift ends up in the residuals. Step 1 showed that dropping the MapPLUTO fields lowers R² from 0.66 to 0.48 but barely moves the DiD.
+
+### Step 3 · Cleaning and missing values (`src/cleaning_effects.py`, `reports/cleaning_effects.json`, `reports/figures/cleaning/`)
+"Extracted" is every residential-category sale with MapPLUTO attached (126,498 sales, no price screen, package collapse or numeric correction); "model sample" is the 76,049 zone and comparison sales the price model uses. The two differ both by cleaning and by area, so the comparison shows what the analysis sample looks like relative to the raw extract, not the effect of one rule.
+
+**Distributions (comment 1).** Sale price: 22,619 zero or negative prices (nominal transfers) leave with the $10,000 screen; the median rises from $865,000 to $1.2M and the 1st percentile from $0 to $243,000, while the top is unchanged (the single $250M sale stays and is examined separately). Year built and age: 149 impossible values (year 0 or before 1800, age up to 2,019 years) are gone; within the plausible range the shape is the same, except that buildings completed after 2015 are a smaller share of the model sample. Building units and lot area: 544 and 222 zero or negative values become missing; their log distributions are otherwise unchanged, including the one 8,018-unit, 4.2-million-sq-ft complex that breaks the linear model (step 2). Floors had no invalid values. Residential units in the sales file are 0 or 1 per sale (a unit-level field, not a building count) and are missing for 99% of co-op sales in the model sample.
+
+**Relationships (comment 1).** Spearman correlations with log price change by at most 0.06 (building units −0.13 → −0.18, floors +0.21 → +0.16, lot area +0.02 → +0.04, age −0.18 both); age and year built stay at −0.996. Cleaning removes invalid rows without changing how the fields relate to price.
+
+**How missing values are handled (comment 2).** In the model sample, missing shares are 0.2% for year built and age, 4–5% for the MapPLUTO fields and 55% for residential units. Inside every training fold, the pipeline fills a missing number with that fold's training median and adds a 0/1 missing-indicator column; categorical gaps become a "missing" level. The median and the indicator are learned from training rows only, so validation and 2024 rows never inform the filling. Reasons:
+- Missingness is not random. Residential units are missing for co-ops by construction, so the indicator works as a co-op flag. The MapPLUTO fields are missing mostly for condos (about 10% of condo sales) whose unit lot does not link to a building lot, and those sales are dearer (mean log price 14.79 vs 14.05, about twice the price); the indicator lets the model learn that difference instead of treating the filled median as real.
+- Complete-case analysis is not an option: requiring every numeric field keeps 39% of training sales, drops nearly every co-op from training and leaves no co-op among the 2024 test rows.
+- The filled median itself carries no information (the spike in `median_filling.png`); the indicator does.
+
+**Does the choice matter? (2024 holdout, CV-selected settings).**
+
+| Model | Median + indicator, all test rows | Native missing handling, all test rows | Median + indicator, complete test rows | Complete-case training, complete test rows |
+|---|---|---|---|---|
+| Linear (ridge) | 0.704 | not possible | 0.703 | 0.677 |
+| Random forest | 0.517 | 0.517 | 0.498 | 0.497 |
+| XGBoost | 0.517 | 0.520 | 0.493 | 0.497 |
+
+For the tree models the treatment changes RMSE by at most 0.004. Complete-case training scores well only on complete rows, which are all condos; it cannot predict co-ops at all. The linear model scores better on condo-only data, plausibly because it no longer has to fit co-ops and condos with one set of slopes.
+
+### Step 4 · Report structure (`src/build_report.py` → `reports/drafts/ALY6630_Final_Report.{md,docx,pdf}`)
+The report is now written once, as Markdown, with every number read from the result JSONs; the Word file is converted from that Markdown and `src.build_pdf` renders the PDF from it, so the formats cannot disagree. Figures and tables are numbered automatically and cross-references are filled in at build time. `src/report_supplement.py` (the appended "additional validation" block) is removed; its content now sits in the sections it supports. The 2026-12-05 drafts (`ALY6630_Five_Questions_Draft.*`) are kept as the previous version.
+
+One story, in order: **1 Data and sample** (sources, cleaning with the $250M record and price-screen check, before/after of every numeric field, missing values and how they are handled) → **2 What explains price without floor area** (grouped medians now with IQR whiskers and n, neighborhood heatmap with IQR and n, tenure interactions, VIF) → **3 Price model** (feature sources and timing, preprocessing, expanding-window CV, grids and selection rule, linear diagnostics and why nonlinear, RF vs XGBoost, permutation importance and SHAP linked to the EDA, MapPLUTO timing, cross-fitting explained) → **4 Policy comparison** (DiD and its four assumptions; suitability of the comparison area with placebos, event studies, composition and macro context; boundary and spillover; repeat sales; 311 as context; one ledger of estimates with fixed roles) → **5 Discussion** (correlation vs causation, limitations, recommendations) → conclusion. No figure caption or heading cites a feedback number.
+
+Build: `python -m src.validate_report` (grouped plots), `python -m src.build_report`, then `FONT_DIR=<folder with DejaVuSerif*.ttf> python -m src.build_pdf` (matplotlib ships these fonts in `mpl-data/fonts/ttf`).
+
 ## Change plan after instructor feedback (2026-11-16)
 
 Entries in the original change plan and first-run tables are historical; use the locked specification below and the current generated report for the submitted results.
@@ -245,7 +311,8 @@ fonts; override FONT_DIR if needed). The review does not re-estimate frozen mode
 
 Formal numeric corrections now occur in `src.clean` before model fitting.
 Run `python -m src.clean`, `python -m src.zone`, `python -m src.model`,
-`python -m src.event_study`, `python -m src.deep_validation`,
+`python -m src.event_study`, `python -m src.leakage`, `python -m src.model_diagnostics`,
+`python -m src.cleaning_effects`, `python -m src.deep_validation`,
 `python -m src.validate_report`, `python -m src.build_report`, and
 `python -m src.build_pdf`. The latest audit and new diagnostic JSONs supersede
 the historical frozen-model notes above. The 311 analysis remains archived.

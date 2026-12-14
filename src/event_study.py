@@ -95,7 +95,7 @@ def pct(beta):
 # ---------------------------------------------------------------------------
 # Residuals
 # ---------------------------------------------------------------------------
-def cross_fitted_residuals(frame, name, params):
+def cross_fitted_residuals(frame, name, params, numeric=None):
     """
     residual = log price - out-of-sample prediction, for every row.
 
@@ -108,9 +108,9 @@ def cross_fitted_residuals(frame, name, params):
     for year in sorted(frame["year"].unique()):
         target = frame["year"] == year
         train = frame[pre & ~target]
-        pipe = model.make_pipeline(name).set_params(**params)
-        pipe.fit(*model._xy(train))
-        frame.loc[target, "predicted"] = pipe.predict(model._xy(frame[target])[0])
+        pipe = model.make_pipeline(name, numeric).set_params(**params)
+        pipe.fit(*model._xy(train, numeric))
+        frame.loc[target, "predicted"] = pipe.predict(model._xy(frame[target], numeric)[0])
     frame["residual"] = frame["log_price"] - frame["predicted"]
     return frame
 

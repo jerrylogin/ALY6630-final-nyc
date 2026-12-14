@@ -80,14 +80,24 @@ GRIDS = {
 }
 
 
-def make_pipeline(name):
-    """Preprocessing plus one regressor; everything is fitted on training rows only."""
-    numeric = Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
-                        ("scale", StandardScaler())])
+def make_pipeline(name, numeric=None, impute=True):
+    """Preprocessing plus one regressor; everything is fitted on training rows only.
+
+    numeric: numeric feature list (default features.NUMERIC_FEATURES).
+    impute:  True fills missing numbers with the training median and adds a
+             missing-indicator column; False leaves them missing for the
+             tree models, which route missing values in each split.
+    """
+    numeric_features = features.NUMERIC_FEATURES if numeric is None else numeric
+    if impute:
+        numeric_steps = Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
+                                  ("scale", StandardScaler())])
+    else:
+        numeric_steps = Pipeline([("scale", StandardScaler())])
     categorical = Pipeline([("impute", SimpleImputer(strategy="constant", fill_value="missing")),
                             ("onehot", OneHotEncoder(handle_unknown="infrequent_if_exist",
                                                      min_frequency=20, sparse_output=False))])
-    preprocess = ColumnTransformer([("num", numeric, features.NUMERIC_FEATURES),
+    preprocess = ColumnTransformer([("num", numeric_steps, numeric_features),
                                     ("cat", categorical, features.CATEGORICAL_FEATURES)],
                                    verbose_feature_names_out=False)
     models = {
@@ -99,8 +109,9 @@ def make_pipeline(name):
     return Pipeline([("prep", preprocess), ("model", models[name])])
 
 
-def _xy(frame):
-    columns = features.NUMERIC_FEATURES + features.CATEGORICAL_FEATURES
+def _xy(frame, numeric=None):
+    numeric_features = features.NUMERIC_FEATURES if numeric is None else numeric
+    columns = numeric_features + features.CATEGORICAL_FEATURES
     x = frame[columns].copy()
     for column in features.CATEGORICAL_FEATURES:
         x[column] = x[column].astype("object").where(x[column].notna(), np.nan)
@@ -114,24 +125,24 @@ def evaluate(y_true, y_pred):
             "r2": float(r2_score(y_true, y_pred))}
 
 
-def rolling_cv(frame, name, params, folds=CV_FOLDS):
+def rolling_cv(frame, name, params, folds=CV_FOLDS, numeric=None):
     """RMSE on each validation year for one model setting."""
     scores = []
     for last_train, valid_year in folds:
         train = frame[frame["year"] <= last_train]
         valid = frame[frame["year"] == valid_year]
-        pipe = make_pipeline(name).set_params(**params)
-        pipe.fit(*_xy(train))
-        x_valid, y_valid = _xy(valid)
+        pipe = make_pipeline(name, numeric).set_params(**params)
+        pipe.fit(*_xy(train, numeric))
+        x_valid, y_valid = _xy(valid, numeric)
         scores.append(evaluate(y_valid, pipe.predict(x_valid))["rmse"])
     return scores
 
 
-def tune(frame, name, grid=None):
+def tune(frame, name, grid=None, numeric=None):
     """Run rolling_cv for every setting; return them sorted best first."""
     results = []
     for params in grid or GRIDS[name]:
-        scores = rolling_cv(frame, name, params)
+        scores = rolling_cv(frame, name, params, numeric=numeric)
         results.append({"params": params, "rmse_mean": float(np.mean(scores)),
                         "rmse_std": float(np.std(scores)), "fold_rmse": scores})
     return sorted(results, key=lambda r: r["rmse_mean"])
