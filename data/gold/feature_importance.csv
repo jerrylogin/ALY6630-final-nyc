@@ -1,0 +1,14 @@
+feature,permutation_rmse_increase,permutation_std,mean_abs_shap
+building_units,0.5858,0.0029,0.3612
+lot_area,0.2959,0.0017,0.2342
+building_floors,0.2809,0.0041,0.2280
+neighborhood,0.0985,0.0032,0.1216
+tenure,0.0944,0.0019,0.2243
+year_built,0.0541,0.0022,0.0981
+building_age,0.0175,0.0014,0.0417
+residential_units,0.0055,0.0003,0.0146
+building_class_at_time_of,0.0036,0.0004,0.0110
+category_code,0.0026,0.0003,0.0150
+quarter_of_year,0.0002,0.0004,0.0085
+quarter_index,0.0000,0.0000,0.0179
+covid_2020,0.0000,0.0000,0.0011

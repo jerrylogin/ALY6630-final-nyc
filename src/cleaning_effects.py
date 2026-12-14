@@ -62,7 +62,7 @@ PERCENTILES = [0.01, 0.25, 0.5, 0.75, 0.99]
 # ---------------------------------------------------------------------------
 # Part 1: cleaning
 # ---------------------------------------------------------------------------
-def extracted_sales(raw_dir=ingest.RAW_DIR):
+def extracted_sales(raw_dir=ingest.BRONZE_DIR):
     """
     Residential sales with MapPLUTO attached, before the price screens,
     package collapse and numeric corrections. Year built keeps the sales

@@ -5,6 +5,23 @@ Draft pipeline, 2026-11-02. Team plan: *Team Plan: Congestion Pricing and Manhat
 ## Question
 Did Manhattan residential sale prices inside the congestion-pricing toll zone change, relative to nearby areas outside it, in the first year after tolling began on **January 5, 2025**? Framing: early impact in the first year, not the long-run effect.
 
+## Data engineering, dashboard and CI/CD (requested by the instructor, plan agreed 2026-12-13)
+
+The instructor asked for an interactive dashboard, a GitHub workflow that shows version control and team collaboration, data layers from a public source (bronze, silver, gold), a pipeline, and a simple CI/CD setup. Work is on the branch `data-layers-dashboard` (stacked on `final-draft-revisions` until PR #3 merges).
+
+| Phase | Requirement | Change | Status |
+|---|---|---|---|
+| 1 | CI | `.github/workflows/ci.yml`: install requirements, run pytest (synthetic data only), gold schema tests, dashboard smoke test, on every push and pull request | Done: four checks, see README |
+| 2 | Data layers | `data/raw` → `data/bronze` (API pulls), `data/processed` → `data/silver` (cleaned, zoned); new `src/gold.py` writes small aggregate tables to `data/gold/` (committed; the dashboard reads only these); `tests/test_gold.py` checks their schema | Done: 11 gold tables (0.6 MB), 17 tests |
+| 3 | Pipeline | `src/pipeline.py`: one command for bronze → silver → gold → analysis → report, with `--from` to start at a later stage | Done: full run from silver in about 2.5 min |
+| 4 | Dashboard | Streamlit app in `dashboard/` reading `data/gold/`: overview, price trends with filters, map, policy results with caveats, model and data quality | Done: 5 pages, smoke-tested in CI |
+| 5 | CD | Streamlit Community Cloud deploys `main` on every merge (needs a team member's sign-in) | Setup steps in README; needs sign-in |
+| 6 | Collaboration | README (layers, how to run, dashboard link, roles), pull request template, issues per phase, branch protection on `main` (CI must pass, one review) | README and PR template done; issues and branch protection to do |
+
+Bronze and silver stay out of git (128 MB, reproducible from the API); gold is small and versioned so CI and the deployed dashboard can use it without the raw data.
+
+Rerun check (2026-12-13): `python -m src.pipeline --from silver` reproduced every policy result exactly. The 311 Poisson DiD moved from −6.7% to −6.9% (95% CI −17.8% to +5.4%). The earlier value came from a run on another machine; two runs here give the same value. The report and presentation notes now use this run.
+
 ## Change plan after final-draft feedback (2026-12-13)
 
 The instructor's ten comments on the final draft ask for clearer model development, model diagnostics and a report built around one analytical story. Work happens on the branch `final-draft-revisions`; each step lands as its own commit.

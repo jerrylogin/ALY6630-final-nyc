@@ -1,0 +1,5 @@
+# Minimal set for the deployed dashboard (reads data/gold/ only).
+pandas==3.0.6
+pyarrow==26.0.0
+streamlit==1.68.0
+plotly==7.1.0

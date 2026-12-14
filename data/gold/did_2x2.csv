@@ -1,0 +1,5 @@
+group,period,mean_log_price,n,geometric_mean_price
+zone,before,14.1001,37152,1329277
+zone,after,14.0923,6176,1318826
+comparison,before,14.0492,27775,1263219
+comparison,after,14.1365,4946,1378520

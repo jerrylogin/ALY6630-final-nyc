@@ -310,7 +310,7 @@ Comparing the same apartment sold twice removes differences in what sold. The re
 
 ### 4.5 311 requests as a mechanism check
 
-If the toll changed street life in the zone, traffic complaints might fall there. A Poisson DiD on traffic-topic 311 requests gives -6.7% (95% CI -17.5% to +5.5%, p = 0.270). Complaints are not traffic counts: they depend on who reports and how, the topic labels have not been checked against the hand-labelled sample, and the 311 window runs to 2026. This is context, not evidence of a mechanism.
+If the toll changed street life in the zone, traffic complaints might fall there. A Poisson DiD on traffic-topic 311 requests gives -6.9% (95% CI -17.8% to +5.4%, p = 0.261). Complaints are not traffic counts: they depend on who reports and how, the topic labels have not been checked against the hand-labelled sample, and the 311 window runs to 2026. This is context, not evidence of a mechanism.
 
 ![Figure 24](../figures/eda/09_311_topic_shift.png)
 

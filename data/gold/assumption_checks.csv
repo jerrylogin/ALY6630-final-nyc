@@ -1,0 +1,11 @@
+assumption,check,estimate,unit,ci_low,ci_high,p,clusters
+No spillover,Comparison sales within 400 m of the boundary vs farther away,-7.8672,%,-15.1346,0.0226,0.0506,8
+No spillover,DiD without sales within 200 m of the boundary,-5.7469,%,-10.7656,-0.4458,0.0340,31
+No spillover,DiD without sales within 400 m of the boundary,-7.1036,%,-12.8881,-0.9351,0.0247,30
+No anticipation,"Zone change from the pause to the toll start (Jun 5, 2024 – Jan 4, 2025)",1.1225,%,-2.1515,4.5060,0.5062,
+No anticipation,"Toll start moved to June 5, 2024 (pause announced)",-2.3420,%,-5.5049,0.9268,0.1583,31
+No anticipation,"Toll start moved to November 14, 2024 (revived at $9)",-3.2672,%,-7.3625,1.0091,0.1323,31
+Stable composition,"Zone share of top-quintile prices, after vs before",-3.1760,points,-5.9168,-0.4351,0.0231,
+Stable composition,"Zone share of new construction, after vs before",-2.9607,points,-6.7816,0.8602,0.1288,
+Stable composition,"Zone share of condominiums, after vs before",-2.8899,points,-7.8725,2.0927,0.2556,
+Other design,Repeat sales of the same unit,-3.5919,%,-7.9460,0.9681,0.1208,

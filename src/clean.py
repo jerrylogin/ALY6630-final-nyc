@@ -1,7 +1,7 @@
 """
 NYC congestion pricing and Manhattan sale prices - cleaning step.
 
-Turns data/raw/raw_sales.parquet into one row per residential market
+Turns data/bronze/raw_sales.parquet (bronze) into one row per residential market
 sale, with building attributes from MapPLUTO attached. Each step returns
 (frame, summary) so run_cleaning can write a cleaning log of how many
 rows were kept and why.
@@ -33,11 +33,11 @@ from pathlib import Path
 import pandas as pd
 
 # Local imports
-from src import ingest
+from src import ingest, layers
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
-CLEAN_PATH = PROJECT_DIR / "data" / "processed" / "sales_clean.parquet"
+CLEAN_PATH = layers.SILVER_DIR / "sales_clean.parquet"
 CLEANING_LOG_PATH = PROJECT_DIR / "reports" / "cleaning_log.json"
 
 MIN_MARKET_PRICE = 10_000
@@ -240,7 +240,7 @@ def correct_numeric_fields(sales):
                      year_examples=examples, sale_price_nonpositive=int((out["sale_price"] <= 0).sum()) if "sale_price" in out else 0)
 
 
-def run_cleaning(raw_dir=ingest.RAW_DIR, out_path=CLEAN_PATH, log_path=CLEANING_LOG_PATH):
+def run_cleaning(raw_dir=ingest.BRONZE_DIR, out_path=CLEAN_PATH, log_path=CLEANING_LOG_PATH):
     """
     Every cleaning step on the raw files; write the clean table and the log.
 

@@ -115,7 +115,7 @@ For prediction, no. For interpretation, yes: VIF is about 24,000 with both, so t
 Building class and unit counts carry much of the same information as ownership type. Shuffling ownership type alone loses little, but SHAP still credits it inside each prediction.
 
 **What does the 311 analysis add?**
-Context only. Traffic-topic complaints changed by −6.7% relative to the comparison (95% CI −17.5% to +5.5%), but complaints are not traffic counts and the topic labels are not validated.
+Context only. Traffic-topic complaints changed by −6.9% relative to the comparison (95% CI −17.8% to +5.4%), but complaints are not traffic counts and the topic labels are not validated.
 
 **What should a buyer or the city take from this?**
 Buyers: use local comparable sales, not a zone-wide percentage. The city: no housing benefit or harm can be claimed from this evidence; track prices and sale mix alongside traffic measures.
