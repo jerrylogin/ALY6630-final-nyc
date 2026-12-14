@@ -74,6 +74,31 @@ def vif_table(frame):
             for i, column in enumerate(x.columns) if column != "const"}
 
 
+def construction_period_vif(train):
+    """Age versus the same five construction periods used in report EDA.
+
+    Use complete age/year rows in the training sample, omit one reference
+    period to avoid the dummy-variable trap, and remove raw year built.
+    Individual dummy VIFs depend on the reference; age VIF tests the whole
+    period block. Compare age-only VIF (1) with age plus period indicators.
+    """
+    rows = train[["building_age", "year_built"]].dropna()
+    era = pd.cut(rows["year_built"], [0, 1919, 1945, 1979, 1999, 2030],
+                 labels=["pre-1920", "1920–45", "1946–79", "1980–99", "2000+"])
+    rows = rows.loc[era.notna()]
+    era = era.loc[rows.index].cat.remove_unused_categories()
+    counts = era.value_counts(sort=False)
+    if len(counts) < 2 or rows["building_age"].nunique() < 2:
+        return {"rows": len(rows), "status": "insufficient variation"}
+    indicators = pd.get_dummies(era, prefix="period", drop_first=True, dtype=float)
+    design = pd.concat([rows[["building_age"]], indicators], axis=1)
+    values = vif_table(design)
+    return {"rows": len(rows), "status": "computed", "reference_period": str(counts.index[0]),
+            "period_counts": {str(k): int(v) for k, v in counts.items()},
+            "age_only_vif": 1.0, "age_and_period_vif": {
+                k: (v if np.isfinite(v) else None) for k, v in values.items()}}
+
+
 def multicollinearity(train):
     """VIF with every varying numeric feature, then without year built."""
     numeric = [c for c in features.NUMERIC_FEATURES if train[c].nunique() > 1]
@@ -82,7 +107,8 @@ def multicollinearity(train):
             "rows": int(train[numeric].dropna().shape[0]),
             "all_numeric": vif_table(train[numeric]),
             "without_year_built": vif_table(train[without_year]),
-            "corr_age_year_built": float(train["building_age"].corr(train["year_built"]))}
+            "corr_age_year_built": float(train["building_age"].corr(train["year_built"])),
+            "construction_period": construction_period_vif(train)}
 
 
 # ---------------------------------------------------------------------------

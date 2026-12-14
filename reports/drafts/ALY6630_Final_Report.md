@@ -51,7 +51,7 @@ Cleaning keeps 99,708 of 151,996 extracted sales (65.6%). Most removals are nomi
 
 *Figure 1. Sale prices of residential sales at three stages: before the price screen, after removing package rows and the $250 million record, and after the $10,000 screen. Display capped at $10 million; medians use all sales.*
 
-The $10,000 screen is a judgement, so it was checked against thresholds of $0, $1,000 and $100,000: the zone-minus-comparison gap in log median price moves by only 0.009 across the four (from 0.021 to 0.030), and the DiD estimate in Section 4 moves by less than one percentage point (Table 11).
+The $10,000 screen is a judgement, so it was checked against thresholds of $0, $1,000 and $100,000: the zone-minus-comparison gap in log median price moves by only 0.009 across the four (from 0.021 to 0.030), and the DiD estimate in Section 4 moves by less than one percentage point (Table 12).
 
 ### 1.3 How cleaning changed the numeric fields
 
@@ -128,6 +128,20 @@ The zone and the comparison area differ in what they sell: the zone's condominiu
 
 **Collinearity.** Building age is the sale year minus the year built, so the two are almost the same variable (r = -0.999). With both in a model, each has a variance inflation factor (VIF) of about 24,000, and the quarter index 29; without year built no VIF exceeds 3.0 (21,696 complete training sales). Construction period is a binned version of the same information. Collinearity does not harm prediction, and the ridge penalty keeps the linear fit stable, but it means no coefficient or importance score can separate age from year built: their contributions should be read together.
 
+**Direct age–construction-period check.** On 54,851 complete training sales, we replace year built with the same five construction periods used in the exploratory plots (reference: pre-1920). The age-only VIF is 1; with the period indicators it is 27.85. This explicitly measures redundancy with the entire period block, not only with raw year built. Individual dummy VIFs depend on the chosen reference; the diagnostic does not change the fitted price model or establish causality.
+
+**Table 5.** Age and construction-period VIF (training sales; reference category omitted).
+
+| Variable | VIF |
+|---|---|
+| building_age | 27.85 |
+| period_1920–45 | 3.96 |
+| period_1946–79 | 16.26 |
+| period_1980–99 | 12.68 |
+| period_2000+ | 38.20 |
+
+Public sources re-pulled 2026-12-14; cleaned with the branch pipeline. Training and holdout counts match the archived run (54,953 and 9,940); source snapshots may differ.
+
 **What this means for modelling.** Price depends on combinations of type, age, location and building scale, with curved and overlapping patterns. A linear model needs each of those combinations written in by hand; tree models can find them. Section 3 tests whether that difference matters.
 
 ## 3. Predicting price: how the models were built and checked
@@ -136,7 +150,7 @@ The price model has one job in this project: to predict what a sale would have f
 
 ### 3.1 Development
 
-**Table 5.** Model features, their source and timing, and the share non-missing in the modelling sample.
+**Table 6.** Model features, their source and timing, and the share non-missing in the modelling sample.
 
 | Feature | Source | Timing | Non-missing |
 |---|---|---|---|
@@ -157,7 +171,7 @@ The price model has one job in this project: to predict what a sale would have f
 
 **Validation scheme.** Sales are ordered in time, so random cross-validation would let a model learn from sales after the ones it predicts. We use expanding-window cross-validation inside 2019–2023: train on 2019–2020 and validate on 2021, then train through 2021 and validate on 2022, then through 2022 and validate on 2023. The setting with the lowest mean RMSE is refitted on 2019–2023 and scored once on the untouched 2024 holdout (9,940 sales; 54,953 training sales).
 
-**Table 6.** Tuning grids, selected settings, cross-validation and 2024 holdout results (RMSE in log price).
+**Table 7.** Tuning grids, selected settings, cross-validation and 2024 holdout results (RMSE in log price).
 
 | Model | Grid | Selected | CV fold RMSE (2021, 2022, 2023) | CV mean | 2024 RMSE | 2024 R² |
 |---|---|---|---|---|---|---|
@@ -189,9 +203,9 @@ The linear model's CV mean (0.92) is driven by one fold. Training on 2019–2020
 
 *Figure 11. 2024 holdout: actual against predicted log price (top) and residuals against predicted (bottom) for the random forest and XGBoost.*
 
-The two models reach the same holdout RMSE (0.5173 and 0.5173). A paired bootstrap of the difference (random forest minus XGBoost, 1,000 resamples of the 2024 sales) gives +0.00003 (95% CI -0.0034 to +0.0038); the forest is better in 48% of resamples. Their predictions correlate at 0.975, and both residual plots are centred on zero with the same spread. Errors are also alike by ownership type, study group and building size (Table 7) and by neighborhood (Figure 12), where the largest gaps are about 0.02 in either direction. Both are worst for sales with no MapPLUTO building size.
+The two models reach the same holdout RMSE (0.5173 and 0.5173). A paired bootstrap of the difference (random forest minus XGBoost, 1,000 resamples of the 2024 sales) gives +0.00003 (95% CI -0.0034 to +0.0038); the forest is better in 48% of resamples. Their predictions correlate at 0.975, and both residual plots are centred on zero with the same spread. Errors are also alike by ownership type, study group and building size (Table 8) and by neighborhood (Figure 12), where the largest gaps are about 0.02 in either direction. Both are worst for sales with no MapPLUTO building size.
 
-**Table 7.** 2024 holdout RMSE and mean residual (actual minus predicted, log price) by segment.
+**Table 8.** 2024 holdout RMSE and mean residual (actual minus predicted, log price) by segment.
 
 | Segment | Sales | RF RMSE | XGB RMSE | RF mean residual | XGB mean residual |
 |---|---|---|---|---|---|
@@ -222,9 +236,9 @@ The three leaders are whole-building MapPLUTO fields. With no apartment area, th
 
 ### 3.5 Are the building attributes from the right time?
 
-MapPLUTO is a current snapshot: lot area, floors and building units describe each building as it is now, not on the sale date, and year built is taken from MapPLUTO when the sales file has none (8,192 of 99,708 sales; 9.3% of zone and 8.3% of comparison sales). A building that was extended, converted or rebuilt after a sale would lend its later attributes to the earlier price. Most Manhattan buildings do not change lot area or height in a few years, but the snapshot cannot say which did. To bound the problem we repeated the whole model protocol, and both DiD estimates, with sale-time fields only: sales-file year built and age, residential units, and the time terms (Table 8).
+MapPLUTO is a current snapshot: lot area, floors and building units describe each building as it is now, not on the sale date, and year built is taken from MapPLUTO when the sales file has none (8,192 of 99,708 sales; 9.3% of zone and 8.3% of comparison sales). A building that was extended, converted or rebuilt after a sale would lend its later attributes to the earlier price. Most Manhattan buildings do not change lot area or height in a few years, but the snapshot cannot say which did. To bound the problem we repeated the whole model protocol, and both DiD estimates, with sale-time fields only: sales-file year built and age, residential units, and the time terms (Table 9).
 
-**Table 8.** Price model and DiD estimates with and without the MapPLUTO snapshot fields.
+**Table 9.** Price model and DiD estimates with and without the MapPLUTO snapshot fields.
 
 | Features | 2024 RMSE (RF / XGB) | 2024 R² (RF / XGB) | Baseline DiD | Residual DiD |
 |---|---|---|---|---|
@@ -245,7 +259,7 @@ Difference-in-differences compares the change in log price inside the zone, from
 
 ### 4.2 Is the comparison area a suitable comparison?
 
-**Table 9.** Pre-toll sales (2019 to January 4, 2025) by group.
+**Table 10.** Pre-toll sales (2019 to January 4, 2025) by group.
 
 | Group | N | Median price | Condo share | Median age | New construction |
 |---|---|---|---|---|---|
@@ -256,7 +270,7 @@ Difference-in-differences compares the change in log price inside the zone, from
 
 *Figure 14. Annual sales and housing composition by study group.*
 
-The two areas sell different homes. Before tolling, the zone sold a much higher condominium share and twice the share of new construction (Table 9, Figure 14). Their median prices are close, but they are medians of different mixes. Different housing stock can follow different price paths, which is what parallel trends rules out.
+The two areas sell different homes. Before tolling, the zone sold a much higher condominium share and twice the share of new construction (Table 10, Figure 14). Their median prices are close, but they are medians of different mixes. Different housing stock can follow different price paths, which is what parallel trends rules out.
 
 ![Figure 15](../figures/eda/06_zone_comparison_gap.png)
 
@@ -318,7 +332,7 @@ If the toll changed street life in the zone, traffic complaints might fall there
 
 ### 4.6 Estimates
 
-**Table 10.** DiD estimates of the relative change in zone sale prices after tolling (log points as %).
+**Table 11.** DiD estimates of the relative change in zone sale prices after tolling (log points as %).
 
 | Specification | Estimate | 95% CI | p | Role |
 |---|---|---|---|---|
@@ -338,7 +352,7 @@ If the toll changed street life in the zone, traffic complaints might fall there
 
 *Note.* The roles were fixed before the results were seen. The headline is not replaced by a more significant row.
 
-**Table 11.** Baseline DiD under other sample rules.
+**Table 12.** Baseline DiD under other sample rules.
 
 | Sample rule | Estimate | Sales |
 |---|---|---|
@@ -350,7 +364,7 @@ If the toll changed street life in the zone, traffic complaints might fall there
 | Exclude packages | -4.47% | 74,979 |
 | Exclude both | -4.46% | 74,978 |
 
-The headline association is -4.6% (95% CI -9.0% to +0.1%, p = 0.056), on 76,049 sales in 31 neighborhood clusters. With only 31 clusters, conventional clustered errors can be too narrow, so a wild cluster bootstrap was also run; its interval (-8.9% to -0.2%) excludes zero by a small margin. The supplementary estimates, fixed in advance, are -2.7% from 2023 on and -4.7% on cross-fitted residuals. Across sample rules the estimate stays between -5.1% and -4.5% (Table 11), and the minimum detectable effect at 80% power is about 7%, larger than the estimate itself: this design cannot reliably detect a change of the size observed.
+The headline association is -4.6% (95% CI -9.0% to +0.1%, p = 0.056), on 76,049 sales in 31 neighborhood clusters. With only 31 clusters, conventional clustered errors can be too narrow, so a wild cluster bootstrap was also run; its interval (-8.9% to -0.2%) excludes zero by a small margin. The supplementary estimates, fixed in advance, are -2.7% from 2023 on and -4.7% on cross-fitted residuals. Across sample rules the estimate stays between -5.1% and -4.5% (Table 12), and the minimum detectable effect at 80% power is about 7%, larger than the estimate itself: this design cannot reliably detect a change of the size observed.
 
 Every row is negative, but agreement among estimates that share the same comparison area does not fix that comparison area. The placebo estimates in Section 4.2 are of the same sign and similar size, so the post-toll gap cannot be separated from a gap that was already opening.
 

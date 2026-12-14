@@ -360,6 +360,27 @@ def build_markdown(cleaning, policy, validation, zone, text311, models=None, dia
         "period is a binned version of the same information. Collinearity does not harm prediction, and the ridge "
         "penalty keeps the linear fit stable, but it means no coefficient or importance score can separate age "
         "from year built: their contributions should be read together.")
+    period = vif.get("construction_period", {})
+    if period.get("status") == "computed":
+        vals = period["age_and_period_vif"]
+        def show_vif(value):
+            return "infinite" if value is None else f"{value:.2f}"
+        d.p(f"**Direct age–construction-period check.** On {period['rows']:,} complete training sales, "
+            f"we replace year built with the same five construction periods used in the exploratory plots "
+            f"(reference: {period['reference_period']}). The age-only VIF is 1; with the period indicators "
+            f"it is {show_vif(vals['building_age'])}. This explicitly measures redundancy with the entire "
+            "period block, not only with raw year built. Individual dummy VIFs depend on the chosen reference; "
+            "the diagnostic does not change the fitted price model or establish causality.")
+        d.table("Age and construction-period VIF (training sales; reference category omitted).",
+                ["Variable", "VIF"], [[name, show_vif(value)] for name, value in vals.items()],
+                key="period_vif")
+        if period.get("sample_note"):
+            d.p(period["sample_note"])
+    else:
+        d.p("**Direct age–construction-period check.** The code now supports a separate VIF diagnostic "
+            "with reference-coded construction periods and building age. The archived result files do not "
+            "contain this calculation; rerun the diagnostic on the original training sample before reporting "
+            "a numeric result. The existing age/year-built VIF remains a separate check.")
     d.p("**What this means for modelling.** Price depends on combinations of type, age, location and building "
         "scale, with curved and overlapping patterns. A linear model needs each of those combinations written in "
         "by hand; tree models can find them. Section 3 tests whether that difference matters.")

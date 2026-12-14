@@ -25,7 +25,28 @@
       "quarter_index": 1.1644691467066874,
       "covid_2020": 1.0989887504749507
     },
-    "corr_age_year_built": -0.9993345622234435
+    "corr_age_year_built": -0.9993345622234435,
+    "construction_period": {
+      "rows": 54851,
+      "status": "computed",
+      "reference_period": "pre-1920",
+      "period_counts": {
+        "pre-1920": 8466,
+        "1920–45": 14143,
+        "1946–79": 16762,
+        "1980–99": 4941,
+        "2000+": 10539
+      },
+      "age_only_vif": 1.0,
+      "age_and_period_vif": {
+        "building_age": 27.847244051784443,
+        "period_1920–45": 3.9564645436014905,
+        "period_1946–79": 16.256804795846005,
+        "period_1980–99": 12.678034883200933,
+        "period_2000+": 38.197964533330854
+      },
+      "sample_note": "Public sources re-pulled 2026-12-14; cleaned with the branch pipeline. Training and holdout counts match the archived run (54,953 and 9,940); source snapshots may differ."
+    }
   },
   "linear": {
     "rows": 54953,

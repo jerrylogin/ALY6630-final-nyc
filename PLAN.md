@@ -341,3 +341,10 @@ flag counts, MapPLUTO replacement count and year examples. `src.validate_report`
 reads that audit rather than recounting the already corrected zoned data.
 Run `python -m src.clean` before validation if the audit is missing or stale;
 no model refit is required for this reporting-only fix.
+
+## Follow-up review (2026-12-14; zoe-review-v2)
+
+- Added direct age–construction-period VIF using the five exploratory construction periods, reference-coded, without raw year built. Public sources were re-pulled and cleaned; training/holdout counts match the archived run (54,953/9,940). Age VIF is 27.85 on 54,851 complete training sales. Source snapshots may differ; other saved model results were not replaced.
+- The public Streamlit URL is now in README. Deployment is confirmed live, but the configured production branch and branch protection must be verified by the owner/admin. Merge the existing PR #3 before PR #4; review this follow-up branch against PR #4 before merging it.
+- Preserve the distinction between sale-time sensitivity and historical MapPLUTO verification. The latter remains unperformed; do not claim zero leakage.
+- Presentation notes now cover the direct period VIF and reinforce the MapPLUTO caveat.

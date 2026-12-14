@@ -46,3 +46,17 @@ def test_error_by_group_reports_n_and_bias():
     assert rows["condo"]["n"] == 2
     assert rows["coop"]["random_forest_bias"] == 1.0
     assert rows["coop"]["xgboost_rmse"] == 0.0
+
+
+def test_construction_period_vif_reference_and_age():
+    from src.model_diagnostics import construction_period_vif
+    import pandas as pd
+    frame = pd.DataFrame({"year_built": [1900, 1910, 1930, 1940, 1960, 1970, 1990, 1995, 2005, 2015, None],
+                          "building_age": [120, 110, 90, 80, 60, 50, 30, 25, 15, 5, None]})
+    result = construction_period_vif(frame)
+    assert result["status"] == "computed"
+    assert result["rows"] == 10
+    assert result["reference_period"] == "pre-1920"
+    assert len(result["age_and_period_vif"]) == 5
+    assert result["age_and_period_vif"]["building_age"] > 1
+    assert sum(result["period_counts"].values()) == 10

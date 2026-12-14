@@ -6,7 +6,7 @@ New York's congestion pricing began on January 5, 2025 for Manhattan south of 60
 
 **Main finding.** Zone prices fell by about 4.6% relative to the comparison area (95% CI −9.0% to +0.1%). However, the same comparison shows declines of similar size before the toll existed. That makes this an association, not an effect of the toll. The full argument is in [`reports/drafts/ALY6630_Final_Report.md`](reports/drafts/ALY6630_Final_Report.md).
 
-- **Dashboard:** *link added after the first deployment* (see [Deployment](#deployment))
+- **Dashboard:** [Live Streamlit dashboard](https://aly6630-final-nyc-bkuuan4ci8apfmp2eneybu.streamlit.app/)
 - **Status:** ![CI](https://github.com/jerrylogin/ALY6630-final-nyc/actions/workflows/ci.yml/badge.svg)
 
 ## Data layers
@@ -93,7 +93,7 @@ pytest
 
 ## Deployment
 
-The dashboard is deployed on Streamlit Community Cloud from `main`. Every merge to `main` redeploys it automatically, so CI checks a change before it merges and the merge itself deploys it.
+The public Streamlit dashboard is live at the URL above. The intended production branch is `main`; its actual configured branch must be verified by the Streamlit app owner in app settings. Until PR #3 and #4 are merged and the deployment is verified, the public app must not be assumed to track `main`. With the intended configuration, each merge to `main` triggers redeployment.
 
 One-time setup (done by a repository owner):
 1. Sign in at share.streamlit.io with GitHub and authorize access to this repository.
@@ -102,4 +102,5 @@ One-time setup (done by a repository owner):
    - branch `main`
    - main file `dashboard/app.py`
 3. Under advanced settings, choose Python 3.12 or later. The app installs `dashboard/requirements.txt`.
-4. Paste the app URL at the top of this README.
+4. Confirm the configured branch and entry point in app settings, then verify the five pages and the displayed headline against the merged gold ledger. The live URL is documented above.
+5. Configure branch protection for `main` to require a passing CI check and one teammate review (repository administrator). Merge PR #3 before PR #4; the follow-up review branch is based on PR #4.
