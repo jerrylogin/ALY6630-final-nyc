@@ -100,7 +100,7 @@ It is missing or zero for 99.8% of sales. Building-level fields (units, floors, 
 Median filling plus a 0/1 missing indicator, learned inside each training fold. The indicator matters because missingness is informative (missing unit counts mark co-ops; condos missing building data sell higher). Dropping incomplete rows would remove almost every co-op. Tree results change by at most 0.004 RMSE under other treatments.
 
 **Is there data leakage from MapPLUTO?**
-MapPLUTO is a 2026 snapshot, so for older sales it can describe a building as it is now. Refitting with sale-time fields only lowers R² from 0.66 to 0.48 but moves the DiD from −4.6% to −4.7%. The policy reading does not depend on it.
+MapPLUTO is a 2026 snapshot, so for older sales it can describe a building as it is now. Refitting with sale-time fields only lowers R² from 0.66 to 0.48 but moves the DiD from −4.6% to −4.7%. The policy reading is insensitive to this exclusion, but we did not match individual buildings to archived MapPLUTO versions. This is a sensitivity check, not proof that the historical attributes were accurate.
 
 **Why did the linear model do so badly in cross-validation?**
 In the fold that trains on 2019–2020 and validates on 2021, 118 sales are in a building complex larger than anything in training (4.2 million sq ft of lot area). A straight line extrapolates without limit (RMSE 12.8 on those sales); trees do not.
@@ -129,3 +129,6 @@ Buyers: use local comparable sales, not a zone-wide percentage. The city: no hou
 | "the comparison area was already diverging" | "pre-trends are parallel" |
 | "the models perform the same" | "XGBoost is better" |
 | "predicts", "is associated with" (for features) | "drives", "increases price" (for features) |
+
+### Follow-up review: age and construction period
+The five-period dummy-variable check on 54,851 complete training sales (fresh source pull; training counts match the archived run) gives an age VIF of 27.85 versus 1 for age alone. The reference is pre-1920; the four period VIFs are 3.96, 16.26, 12.68 and 38.20. Age and period contain overlapping information; do not interpret their individual coefficients as independent effects. This check does not change the selected model.
